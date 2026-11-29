@@ -311,9 +311,7 @@ fn fm_w1_ctx_dialog_post_mount_on_open_change_policy_sync_and_close_focus() {
     advance_frame_and_pump(&mut harness, 0.02);
     assert!(harness.query("#w1-ctx-dlg-content").is_some());
     assert_eq!(
-        harness
-            .attr("#w1-ctx-dlg-content", "aria-modal")
-            .as_deref(),
+        harness.attr("#w1-ctx-dlg-content", "aria-modal").as_deref(),
         Some("true")
     );
     assert_eq!(harness.text_content("#w1-dlg-cb1"), "1");
@@ -323,9 +321,7 @@ fn fm_w1_ctx_dialog_post_mount_on_open_change_policy_sync_and_close_focus() {
     click_and_pump(&mut harness, "#w1-ctx-dlg-swap-inside");
     advance_frame_and_pump(&mut harness, 0.02);
     assert_eq!(
-        harness
-            .attr("#w1-ctx-dlg-content", "aria-modal")
-            .as_deref(),
+        harness.attr("#w1-ctx-dlg-content", "aria-modal").as_deref(),
         Some("false"),
         "H-6: DialogRoot must sync runtime_sig when mode changes even if open is unchanged"
     );
@@ -347,4 +343,3 @@ fn fm_w1_ctx_dialog_post_mount_on_open_change_policy_sync_and_close_focus() {
     );
     assert_native_focus_id(&harness, "w1-ctx-dlg-trig");
 }
-

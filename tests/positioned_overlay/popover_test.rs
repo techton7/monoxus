@@ -179,14 +179,8 @@ fn popover_reuses_the_shared_state_composition_and_overlay_backbone() {
     assert_eq!(geometry.namespace(), "popover");
     assert_eq!(geometry.get("--ui-popover-floating-x"), Some(76.0));
     assert_eq!(geometry.get("--ui-popover-floating-y"), Some(10.0));
-    assert_eq!(
-        geometry.get("--ui-popover-transform-origin-x"),
-        Some(0.0),
-    );
-    assert_eq!(
-        geometry.get("--ui-popover-transform-origin-y"),
-        Some(20.0),
-    );
+    assert_eq!(geometry.get("--ui-popover-transform-origin-x"), Some(0.0),);
+    assert_eq!(geometry.get("--ui-popover-transform-origin-y"), Some(20.0),);
     let monoxus_geometry = geometry.with_css_prefix("monoxus");
     assert_eq!(
         monoxus_geometry.get("--monoxus-popover-floating-x"),
@@ -375,7 +369,6 @@ fn fm_w1_pop_pre_placement_content_and_arrow_respect_overrides_and_closed_force_
     assert_eq!(snap.arrow_align, "start");
 }
 
-
 #[cfg(feature = "native")]
 mod native_stage2a_tests {
     use std::sync::{
@@ -428,7 +421,8 @@ mod native_stage2a_tests {
     }
 
     #[test]
-    fn fm_api_3_popover_content_merge_global_attributes_preserves_css_vars_and_merges_class_style() {
+    fn fm_api_3_popover_content_merge_global_attributes_preserves_css_vars_and_merges_class_style()
+    {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut harness = mount_native_scenario(PopoverAttrMergeScenario);
         advance_frame_and_pump(&mut harness, 0.02);

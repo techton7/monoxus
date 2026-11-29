@@ -94,7 +94,10 @@ fn dialog_scroll_lock_policy_defaults_to_modal_exit_duration_and_supports_overri
 
     let policy = DialogScrollLockPolicy::enabled();
     assert!(policy.is_enabled());
-    assert_eq!(policy.restore_delay(), Some(DEFAULT_DIALOG_RESTORE_DELAY_MS));
+    assert_eq!(
+        policy.restore_delay(),
+        Some(DEFAULT_DIALOG_RESTORE_DELAY_MS)
+    );
     assert_eq!(policy.restore_delay(), Some(200));
 
     let overridden = policy.with_restore_delay(Some(350));
@@ -107,6 +110,12 @@ fn dialog_scroll_lock_policy_defaults_to_modal_exit_duration_and_supports_overri
     assert!(!disabled.is_enabled());
     assert_eq!(disabled.restore_delay(), None);
 
-    let dialog = Dialog::new(ScopeHandle::root("dialog").child("default-scroll-lock"), false);
-    assert_eq!(dialog.lifecycle().scroll_lock_policy().restore_delay(), Some(200));
+    let dialog = Dialog::new(
+        ScopeHandle::root("dialog").child("default-scroll-lock"),
+        false,
+    );
+    assert_eq!(
+        dialog.lifecycle().scroll_lock_policy().restore_delay(),
+        Some(200)
+    );
 }

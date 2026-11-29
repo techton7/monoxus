@@ -6,9 +6,7 @@ use ui_sdk::kernel::{ChangeContext, ChangeEvent, ChangeReason, ChangeSource};
 use crate::{
     agent::{cancel_current_agent_action, current_change_context},
     calendar::{
-        attrs::CalendarRootAttrs,
-        runtime::CalendarBaseRuntime,
-        types::CalendarSelectOption,
+        attrs::CalendarRootAttrs, runtime::CalendarBaseRuntime, types::CalendarSelectOption,
     },
     foundation::{
         date_time::{
@@ -230,11 +228,7 @@ impl RangeCalendarRuntime {
             }
         }
         if let Some(completed) = update.range_completed
-            && let Some(handler) = self
-                .on_range_select
-                .try_read()
-                .ok()
-                .and_then(|slot| *slot)
+            && let Some(handler) = self.on_range_select.try_read().ok().and_then(|slot| *slot)
         {
             handler.call(completed);
         }
@@ -296,13 +290,10 @@ impl RangeCalendarRuntime {
         let def = self.def.read().clone();
         let start = *self.start_value.peek();
         let end = *self.end_value.peek();
-        let update = reconcile_exclude_disabled(
-            start,
-            end,
-            def.exclude_disabled,
-            &def.locale,
-            |d| self.is_date_disabled(d),
-        );
+        let update =
+            reconcile_exclude_disabled(start, end, def.exclude_disabled, &def.locale, |d| {
+                self.is_date_disabled(d)
+            });
         if let Some(update) = update {
             self.commit_update(update);
         }
@@ -317,7 +308,8 @@ impl RangeCalendarRuntime {
     }
 
     pub fn root_attrs(&self, custom_id: Option<String>) -> CalendarRootAttrs {
-        self.base.root_attrs_with_invalid(self.is_invalid(), custom_id)
+        self.base
+            .root_attrs_with_invalid(self.is_invalid(), custom_id)
     }
 
     pub fn cell_attrs(

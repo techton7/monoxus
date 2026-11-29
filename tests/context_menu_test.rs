@@ -63,15 +63,16 @@ fn test_context_menu_defaults_to_modal_and_mounts_cleanly() {
     let probe = Rc::new(RefCell::new(ContextProbeSnapshot::default()));
     let mut dom = VirtualDom::new_with_props(
         ContextVdomSample,
-        ContextVdomSampleProps {
-            out: probe.clone(),
-        },
+        ContextVdomSampleProps { out: probe.clone() },
     );
     dom.rebuild_in_place();
 
     let snap = probe.borrow();
     assert!(snap.open);
-    assert!(snap.modal, "3B D-1: ContextMenu must default to modal = true");
+    assert!(
+        snap.modal,
+        "3B D-1: ContextMenu must default to modal = true"
+    );
     assert_eq!(snap.trigger_id, "cm-vdom-trig");
     assert_eq!(snap.content_id, "cm-vdom-content");
 }
@@ -443,7 +444,11 @@ mod native_tests {
             "cm-scroll-echo",
             "cm-scroll-foxtrot",
         ] {
-            send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+            send_key_and_pump(
+                &mut harness,
+                Key::Named(NamedKey::ArrowDown),
+                Code::ArrowDown,
+            );
             assert_native_focus_id(&harness, expected);
         }
         advance_frame_and_pump(&mut harness, 0.02);
@@ -461,7 +466,8 @@ mod native_tests {
         let foxtrot_rect = harness.layout_rect("#cm-scroll-foxtrot");
         assert!(
             foxtrot_rect.y >= content_rect.y - 1.0
-                && foxtrot_rect.y + foxtrot_rect.height <= content_rect.y + content_rect.height + 1.0,
+                && foxtrot_rect.y + foxtrot_rect.height
+                    <= content_rect.y + content_rect.height + 1.0,
             "Foxtrot {foxtrot_rect:?} must be visible inside {content_rect:?}"
         );
 
@@ -517,7 +523,11 @@ mod native_tests {
         // Case 1: Nothing focused prior to right-click -> Escape leaves non-tabbable trigger unfocused
         right_click_at(&mut harness, rect.x + 20.0, rect.y + 20.0);
         assert!(harness.query("#cm-scroll-content").is_some());
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "cm-scroll-alpha");
 
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
@@ -537,7 +547,11 @@ mod native_tests {
         focus_node(&mut harness, "#cm-esc-outside");
         right_click_at(&mut harness, rect.x + 20.0, rect.y + 20.0);
         assert!(harness.query("#cm-scroll-content").is_some());
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "cm-scroll-alpha");
 
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
@@ -769,11 +783,15 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#cm-d6-guides-ind", "data-disabled").as_deref(),
+            harness
+                .attr("#cm-d6-guides-ind", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cm-d6-r-light-ind", "data-disabled").as_deref(),
+            harness
+                .attr("#cm-d6-r-light-ind", "data-disabled")
+                .as_deref(),
             Some("")
         );
     }

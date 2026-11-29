@@ -100,10 +100,7 @@ pub struct CommandDialogProps {
 }
 
 #[component]
-fn CommandDialogAutoFocus(
-    enabled: bool,
-    ctx_slot: CopyValue<Option<CommandContext>>,
-) -> Element {
+fn CommandDialogAutoFocus(enabled: bool, ctx_slot: CopyValue<Option<CommandContext>>) -> Element {
     let ctx = use_context::<CommandContext>();
     let mut slot = ctx_slot;
     let _ = slot.try_write().map(|mut w| *w = Some(ctx));
@@ -174,7 +171,10 @@ pub fn CommandDialog(props: CommandDialogProps) -> Element {
         let had_filter = prev_had_filter.try_read().is_ok_and(|had| *had);
         prev_had_filter.set(has_filter);
         if has_filter || had_filter {
-            let next = filter_rev.try_read().map(|r| r.wrapping_add(1)).unwrap_or(1);
+            let next = filter_rev
+                .try_read()
+                .map(|r| r.wrapping_add(1))
+                .unwrap_or(1);
             filter_rev.set(next);
         }
     } else {
@@ -216,13 +216,15 @@ pub fn CommandDialog(props: CommandDialogProps) -> Element {
         })
     });
     let stable_filter: CommandFilterCallback = use_hook(|| {
-        Callback::new(move |(val, query, keywords): (String, String, Vec<String>)| {
-            if let Some(cb) = filter_slot.try_read().ok().and_then(|s| *s) {
-                cb.call((val, query, keywords))
-            } else {
-                compute_command_score(&val, &query, &keywords)
-            }
-        })
+        Callback::new(
+            move |(val, query, keywords): (String, String, Vec<String>)| {
+                if let Some(cb) = filter_slot.try_read().ok().and_then(|s| *s) {
+                    cb.call((val, query, keywords))
+                } else {
+                    compute_command_score(&val, &query, &keywords)
+                }
+            },
+        )
     });
 
     let command_label = props.label.unwrap_or_else(|| props.title.clone());
@@ -282,58 +284,61 @@ pub fn CommandDialog(props: CommandDialogProps) -> Element {
                 ])
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "open" => {
-                    let outcome = open_ctl.set_with_context(true, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "close" => {
-                    let outcome = open_ctl.set_with_context(false, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "input" => {
-                    let Some(SnapshotValue::Text(q)) = dispatch.args.get("value") else {
-                        return DispatchExecResult::ok()
-                            .with_host_error("missing or invalid `value` argument");
-                    };
-                    if let Some(mut ctx) = cmd_ctx_slot.try_read().ok().and_then(|g| *g) {
-                        ctx.set_search(q.clone());
-                        DispatchExecResult::ok()
-                    } else {
-                        DispatchExecResult::ok().with_host_error("command dialog is not open")
-                    }
-                }
-                "select" => {
-                    let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
-                        return DispatchExecResult::ok()
-                            .with_host_error("missing or invalid `value` argument");
-                    };
-                    if let Some(mut ctx) = cmd_ctx_slot.try_read().ok().and_then(|g| *g) {
-                        let outcome = ctx.set_value_with_context(v.clone(), false, dispatch.ctx);
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "open" => {
+                        let outcome = open_ctl.set_with_context(true, dispatch.ctx);
                         if outcome.is_canceled() {
                             cancel_current_agent_action();
                             DispatchExecResult::ok().with_canceled(true)
                         } else {
-                            let _ = ctx.activate_selected();
                             DispatchExecResult::ok()
                         }
-                    } else {
-                        DispatchExecResult::ok().with_host_error("command dialog is not open")
                     }
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported command action: {other}")),
-            })
+                    "close" => {
+                        let outcome = open_ctl.set_with_context(false, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    "input" => {
+                        let Some(SnapshotValue::Text(q)) = dispatch.args.get("value") else {
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid `value` argument");
+                        };
+                        if let Some(mut ctx) = cmd_ctx_slot.try_read().ok().and_then(|g| *g) {
+                            ctx.set_search(q.clone());
+                            DispatchExecResult::ok()
+                        } else {
+                            DispatchExecResult::ok().with_host_error("command dialog is not open")
+                        }
+                    }
+                    "select" => {
+                        let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid `value` argument");
+                        };
+                        if let Some(mut ctx) = cmd_ctx_slot.try_read().ok().and_then(|g| *g) {
+                            let outcome =
+                                ctx.set_value_with_context(v.clone(), false, dispatch.ctx);
+                            if outcome.is_canceled() {
+                                cancel_current_agent_action();
+                                DispatchExecResult::ok().with_canceled(true)
+                            } else {
+                                let _ = ctx.activate_selected();
+                                DispatchExecResult::ok()
+                            }
+                        } else {
+                            DispatchExecResult::ok().with_host_error("command dialog is not open")
+                        }
+                    }
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported command action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );

@@ -234,7 +234,12 @@ pub fn AvatarImage(props: AvatarImageProps) -> Element {
     push_attr_opt(&mut base, "alt", props.alt);
     push_attr_opt(&mut base, "crossorigin", props.crossorigin);
     push_attr_opt(&mut base, "referrerpolicy", props.referrerpolicy);
-    base.push(Attribute::new("data-status", attrs.data_status, None, false));
+    base.push(Attribute::new(
+        "data-status",
+        attrs.data_status,
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "data-avatar-image",
         attrs.data_avatar_image,

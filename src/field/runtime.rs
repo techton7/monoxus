@@ -552,9 +552,11 @@ pub fn use_field_control_with_id(explicit_id: Option<String>) -> Option<FieldCon
     };
 
     let aria_labelledby = if let Some(ctrl_ctx) = control_ctx {
-        ctrl_ctx
-            .mounted_label_id()
-            .or_else(|| (!field_ctx.is_fieldset()).then(|| field_ctx.aria_labelledby()).flatten())
+        ctrl_ctx.mounted_label_id().or_else(|| {
+            (!field_ctx.is_fieldset())
+                .then(|| field_ctx.aria_labelledby())
+                .flatten()
+        })
     } else {
         field_ctx.aria_labelledby()
     };

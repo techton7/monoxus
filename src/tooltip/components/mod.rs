@@ -6,12 +6,8 @@ pub mod root;
 pub mod trigger;
 
 pub use self::{
-    arrow::TooltipArrow,
-    content::TooltipContent,
-    portal::TooltipPortal,
-    provider::TooltipProvider,
-    root::TooltipRoot,
-    trigger::TooltipTrigger,
+    arrow::TooltipArrow, content::TooltipContent, portal::TooltipPortal, provider::TooltipProvider,
+    root::TooltipRoot, trigger::TooltipTrigger,
 };
 
 use dioxus::prelude::*;

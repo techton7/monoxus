@@ -170,10 +170,8 @@ pub fn MenuCheckboxItem(props: MenuCheckboxItemProps) -> Element {
         local_checked.get()
     };
 
-    let effective_disabled = props.disabled
-        || group_ctx
-            .as_ref()
-            .is_some_and(|g| *g.disabled.read());
+    let effective_disabled =
+        props.disabled || group_ctx.as_ref().is_some_and(|g| *g.disabled.read());
 
     use_menu_item_registration(
         &surface,

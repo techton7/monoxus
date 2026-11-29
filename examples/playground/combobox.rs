@@ -421,7 +421,12 @@ fn ScrollableComboboxScenario() -> Element {
     let mut alignment = use_signal(|| ComboboxScrollAlignment::Nearest);
 
     let all_items: Vec<(String, String)> = (1..=24)
-        .map(|i| (format!("item-{i:02}"), format!("Option {i:02} — Scrollable Entry")))
+        .map(|i| {
+            (
+                format!("item-{i:02}"),
+                format!("Option {i:02} — Scrollable Entry"),
+            )
+        })
         .collect();
 
     let items_data: Vec<ComboboxItemData> = all_items

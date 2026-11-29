@@ -57,7 +57,8 @@ fn test_toggle_state_pure_matrix() {
 fn test_project_toggle_as_child_projection() {
     let toggle = Toggle::new().with_pressed(true);
     let slottable = Slottable::new("Slotted child content");
-    let (target, attrs, content) = project_attrs_as_child(&toggle.attributes(), "custom-button", slottable);
+    let (target, attrs, content) =
+        project_attrs_as_child(&toggle.attributes(), "custom-button", slottable);
 
     assert_eq!(target, "custom-button");
     assert_eq!(content, "Slotted child content");
@@ -173,15 +174,27 @@ mod native_tests {
         click_and_pump(&mut harness, "#native-toggle");
         let probe_id = harness.node("#click-probe");
         assert_eq!(
-            harness.base().get_node(probe_id).unwrap().attr("data-clicks".into()),
+            harness
+                .base()
+                .get_node(probe_id)
+                .unwrap()
+                .attr("data-clicks".into()),
             Some("1")
         );
         assert_eq!(
-            harness.base().get_node(id).unwrap().attr("aria-pressed".into()),
+            harness
+                .base()
+                .get_node(id)
+                .unwrap()
+                .attr("aria-pressed".into()),
             Some("true")
         );
         assert_eq!(
-            harness.base().get_node(id).unwrap().attr("data-state".into()),
+            harness
+                .base()
+                .get_node(id)
+                .unwrap()
+                .attr("data-state".into()),
             Some("on")
         );
     }

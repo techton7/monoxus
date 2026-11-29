@@ -14,9 +14,7 @@ use super::{
         PaginationRootAttributes,
     },
     relationships::PaginationRelationships,
-    types::{
-        PageItem, PageRange, PaginationItemRegistration, PaginationPart, PaginationSnapshot,
-    },
+    types::{PageItem, PageRange, PaginationItemRegistration, PaginationPart, PaginationSnapshot},
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]

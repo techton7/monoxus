@@ -169,12 +169,26 @@ pub fn CalendarDay(props: CalendarDayProps) -> Element {
     let mut base = Vec::with_capacity(20);
     base.push(Attribute::new("id", day_attrs.id, None, false));
     base.push(Attribute::new("role", day_attrs.role, None, false));
-    base.push(Attribute::new("aria-label", day_attrs.aria_label, None, false));
-    base.push(Attribute::new("aria-disabled", day_attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-label",
+        day_attrs.aria_label,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "aria-disabled",
+        day_attrs.aria_disabled,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "tabindex", day_attrs.tabindex);
     push_attr_opt(&mut base, "data-unavailable", day_attrs.data_unavailable);
     push_attr_opt(&mut base, "data-today", day_attrs.data_today);
-    push_attr_opt(&mut base, "data-outside-month", day_attrs.data_outside_month);
+    push_attr_opt(
+        &mut base,
+        "data-outside-month",
+        day_attrs.data_outside_month,
+    );
     push_attr_opt(
         &mut base,
         "data-outside-visible-months",
@@ -182,8 +196,18 @@ pub fn CalendarDay(props: CalendarDayProps) -> Element {
     );
     push_attr_opt(&mut base, "data-focused", day_attrs.data_focused);
     push_attr_opt(&mut base, "data-selected", day_attrs.data_selected);
-    base.push(Attribute::new("data-value", day_attrs.data_value, None, false));
-    base.push(Attribute::new("data-type", day_attrs.data_type, None, false));
+    base.push(Attribute::new(
+        "data-value",
+        day_attrs.data_value,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-type",
+        day_attrs.data_type,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-disabled", day_attrs.data_disabled);
     base.push(Attribute::new(
         "data-calendar-day",

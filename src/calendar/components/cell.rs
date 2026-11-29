@@ -68,8 +68,18 @@ pub fn CalendarCell(props: CalendarCellProps) -> Element {
     let mut base = Vec::with_capacity(14);
     base.push(Attribute::new("id", cell_attrs.id, None, false));
     base.push(Attribute::new("role", cell_attrs.role, None, false));
-    base.push(Attribute::new("aria-selected", cell_attrs.aria_selected, None, false));
-    base.push(Attribute::new("aria-disabled", cell_attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-selected",
+        cell_attrs.aria_selected,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "aria-disabled",
+        cell_attrs.aria_disabled,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-unavailable", cell_attrs.data_unavailable);
     push_attr_opt(&mut base, "data-today", cell_attrs.data_today);
     push_attr_opt(
@@ -84,8 +94,18 @@ pub fn CalendarCell(props: CalendarCellProps) -> Element {
     );
     push_attr_opt(&mut base, "data-focused", cell_attrs.data_focused);
     push_attr_opt(&mut base, "data-selected", cell_attrs.data_selected);
-    base.push(Attribute::new("data-value", cell_attrs.data_value, None, false));
-    base.push(Attribute::new("data-type", cell_attrs.data_type, None, false));
+    base.push(Attribute::new(
+        "data-value",
+        cell_attrs.data_value,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-type",
+        cell_attrs.data_type,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-disabled", cell_attrs.data_disabled);
     base.push(Attribute::new(
         "data-calendar-cell",

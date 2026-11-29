@@ -65,13 +65,28 @@ fn pure_roving_focus_contracts_cover_priority_tabindex_and_directional_navigatio
         .with_loop_focus(true)
         .with_enabled(true);
 
-    assert_eq!(compute_tab_index(&cfg_enabled, "item-3", true, Some("item-3")), 0);
-    assert_eq!(compute_tab_index(&cfg_enabled, "item-2", true, Some("item-3")), -1);
-    assert_eq!(compute_tab_index(&cfg_enabled, "item-1", false, Some("item-3")), -1);
+    assert_eq!(
+        compute_tab_index(&cfg_enabled, "item-3", true, Some("item-3")),
+        0
+    );
+    assert_eq!(
+        compute_tab_index(&cfg_enabled, "item-2", true, Some("item-3")),
+        -1
+    );
+    assert_eq!(
+        compute_tab_index(&cfg_enabled, "item-1", false, Some("item-3")),
+        -1
+    );
 
     let cfg_disabled = cfg_enabled.with_enabled(false);
-    assert_eq!(compute_tab_index(&cfg_disabled, "item-2", true, Some("item-3")), 0);
-    assert_eq!(compute_tab_index(&cfg_disabled, "item-1", false, Some("item-3")), -1);
+    assert_eq!(
+        compute_tab_index(&cfg_disabled, "item-2", true, Some("item-3")),
+        0
+    );
+    assert_eq!(
+        compute_tab_index(&cfg_disabled, "item-1", false, Some("item-3")),
+        -1
+    );
 
     // RTL Horizontal: ArrowLeft advances from item-2 -> item-3; PageUp/PageDown jump to boundaries
     assert_eq!(
@@ -231,7 +246,11 @@ mod native_tests {
             harness.query("#tg-dynamic-root > span").is_none(),
             "ToggleGroupRoot must not wrap items in extra <span> elements"
         );
-        assert!(harness.query("#tg-dynamic-root > #tg-item-middle").is_some());
+        assert!(
+            harness
+                .query("#tg-dynamic-root > #tg-item-middle")
+                .is_some()
+        );
 
         // Dynamically prepend an item at the start of the DOM (registered AFTER middle & last!)
         click_and_pump(&mut harness, "#prepend-btn");
@@ -239,7 +258,11 @@ mod native_tests {
 
         // Focus "middle" and press ArrowLeft -> DOM order sync puts "prepended" before "middle"!
         focus_node(&mut harness, "#tg-item-middle");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "tg-item-prepended");
         assert_eq!(
             harness.attr("#tg-item-prepended", "tabindex").as_deref(),

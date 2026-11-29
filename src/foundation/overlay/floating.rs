@@ -149,21 +149,46 @@ pub fn compute_virtual_overlay_position(
     let platform = oxidase::floating::HostFloatingPlatform::current()?;
 
     let placement = match (config.side, config.align) {
-        (PlacementSide::Top, PlacementAlign::Start) => oxidase_floating_ui::geometry::Placement::TopStart,
-        (PlacementSide::Top, PlacementAlign::Center) => oxidase_floating_ui::geometry::Placement::Top,
-        (PlacementSide::Top, PlacementAlign::End) => oxidase_floating_ui::geometry::Placement::TopEnd,
-        (PlacementSide::Right, PlacementAlign::Start) => oxidase_floating_ui::geometry::Placement::RightStart,
-        (PlacementSide::Right, PlacementAlign::Center) => oxidase_floating_ui::geometry::Placement::Right,
-        (PlacementSide::Right, PlacementAlign::End) => oxidase_floating_ui::geometry::Placement::RightEnd,
-        (PlacementSide::Bottom, PlacementAlign::Start) => oxidase_floating_ui::geometry::Placement::BottomStart,
-        (PlacementSide::Bottom, PlacementAlign::Center) => oxidase_floating_ui::geometry::Placement::Bottom,
-        (PlacementSide::Bottom, PlacementAlign::End) => oxidase_floating_ui::geometry::Placement::BottomEnd,
-        (PlacementSide::Left, PlacementAlign::Start) => oxidase_floating_ui::geometry::Placement::LeftStart,
-        (PlacementSide::Left, PlacementAlign::Center) => oxidase_floating_ui::geometry::Placement::Left,
-        (PlacementSide::Left, PlacementAlign::End) => oxidase_floating_ui::geometry::Placement::LeftEnd,
+        (PlacementSide::Top, PlacementAlign::Start) => {
+            oxidase_floating_ui::geometry::Placement::TopStart
+        }
+        (PlacementSide::Top, PlacementAlign::Center) => {
+            oxidase_floating_ui::geometry::Placement::Top
+        }
+        (PlacementSide::Top, PlacementAlign::End) => {
+            oxidase_floating_ui::geometry::Placement::TopEnd
+        }
+        (PlacementSide::Right, PlacementAlign::Start) => {
+            oxidase_floating_ui::geometry::Placement::RightStart
+        }
+        (PlacementSide::Right, PlacementAlign::Center) => {
+            oxidase_floating_ui::geometry::Placement::Right
+        }
+        (PlacementSide::Right, PlacementAlign::End) => {
+            oxidase_floating_ui::geometry::Placement::RightEnd
+        }
+        (PlacementSide::Bottom, PlacementAlign::Start) => {
+            oxidase_floating_ui::geometry::Placement::BottomStart
+        }
+        (PlacementSide::Bottom, PlacementAlign::Center) => {
+            oxidase_floating_ui::geometry::Placement::Bottom
+        }
+        (PlacementSide::Bottom, PlacementAlign::End) => {
+            oxidase_floating_ui::geometry::Placement::BottomEnd
+        }
+        (PlacementSide::Left, PlacementAlign::Start) => {
+            oxidase_floating_ui::geometry::Placement::LeftStart
+        }
+        (PlacementSide::Left, PlacementAlign::Center) => {
+            oxidase_floating_ui::geometry::Placement::Left
+        }
+        (PlacementSide::Left, PlacementAlign::End) => {
+            oxidase_floating_ui::geometry::Placement::LeftEnd
+        }
     };
 
-    let mut middlewares: Vec<Box<dyn oxidase_floating_ui::types::Middleware<String, ()>>> = Vec::new();
+    let mut middlewares: Vec<Box<dyn oxidase_floating_ui::types::Middleware<String, ()>>> =
+        Vec::new();
 
     middlewares.push(Box::new(oxidase_floating_ui::middleware::Offset::new(
         oxidase_floating_ui::middleware::OffsetOptions::Values(
@@ -179,8 +204,9 @@ pub fn compute_virtual_overlay_position(
             oxidase_floating_ui::detect_overflow::DetectOverflowOptions::default()
                 .padding(oxidase_floating_ui::geometry::Padding::All(padding as f64));
         if let Some(bid) = config.boundary_id {
-            overflow_opts = overflow_opts
-                .boundary(oxidase_floating_ui::types::Boundary::Element(bid.to_string()));
+            overflow_opts = overflow_opts.boundary(oxidase_floating_ui::types::Boundary::Element(
+                bid.to_string(),
+            ));
         } else {
             overflow_opts =
                 overflow_opts.boundary(oxidase_floating_ui::types::Boundary::ClippingAncestors);
@@ -200,18 +226,24 @@ pub fn compute_virtual_overlay_position(
 
     if let Some(aid) = config.arrow_id {
         middlewares.push(Box::new(oxidase_floating_ui::middleware::Arrow::new(
-            oxidase_floating_ui::middleware::ArrowOptions::new(aid.to_string())
-                .padding(oxidase_floating_ui::geometry::Padding::All(config.arrow_padding as f64)),
+            oxidase_floating_ui::middleware::ArrowOptions::new(aid.to_string()).padding(
+                oxidase_floating_ui::geometry::Padding::All(config.arrow_padding as f64),
+            ),
         )));
     }
 
     // `oxidase-floating-ui v0.4.7` resolves `VirtualPoint` + `Hide` safely even when `context_element_id` is `None`.
     if config.hide_when_detached {
-        let mut hide_overflow = oxidase_floating_ui::detect_overflow::DetectOverflowOptions::default();
+        let mut hide_overflow =
+            oxidase_floating_ui::detect_overflow::DetectOverflowOptions::default();
         if let Some(bid) = config.boundary_id {
             hide_overflow = hide_overflow
-                .boundary(oxidase_floating_ui::types::Boundary::Element(bid.to_string()))
-                .padding(oxidase_floating_ui::geometry::Padding::All(config.collision_padding as f64));
+                .boundary(oxidase_floating_ui::types::Boundary::Element(
+                    bid.to_string(),
+                ))
+                .padding(oxidase_floating_ui::geometry::Padding::All(
+                    config.collision_padding as f64,
+                ));
         } else {
             hide_overflow = hide_overflow
                 .boundary(oxidase_floating_ui::types::Boundary::ClippingAncestors)
@@ -262,7 +294,9 @@ pub fn compute_virtual_overlay_position(
     } else {
         oxidase_floating_ui::types::Boundary::ClippingAncestors
     };
-    let clip_rect = platform.get_clipping_rect(&content_str, boundary).unwrap_or_default();
+    let clip_rect = platform
+        .get_clipping_rect(&content_str, boundary)
+        .unwrap_or_default();
 
     let compute_config = oxidase_floating_ui::types::ComputePositionConfig::new(&platform)
         .placement(placement)
@@ -280,8 +314,7 @@ pub fn compute_virtual_overlay_position(
                 context_element_id,
             },
         ) => {
-            let virtual_rect =
-                FloatingRect::new(x as f64, y as f64, width as f64, height as f64);
+            let virtual_rect = FloatingRect::new(x as f64, y as f64, width as f64, height as f64);
             let mut virtual_el =
                 DefaultVirtualElement::new(Rc::new(move || ClientRectObject::from(virtual_rect)));
             if let Some(ctx_id) = context_element_id {
@@ -294,18 +327,42 @@ pub fn compute_virtual_overlay_position(
     let result = oxidase_floating_ui::compute_position(reference, &content_str, compute_config);
 
     let (side, align) = match result.placement {
-        oxidase_floating_ui::geometry::Placement::Top => (PlacementSide::Top, PlacementAlign::Center),
-        oxidase_floating_ui::geometry::Placement::TopStart => (PlacementSide::Top, PlacementAlign::Start),
-        oxidase_floating_ui::geometry::Placement::TopEnd => (PlacementSide::Top, PlacementAlign::End),
-        oxidase_floating_ui::geometry::Placement::Right => (PlacementSide::Right, PlacementAlign::Center),
-        oxidase_floating_ui::geometry::Placement::RightStart => (PlacementSide::Right, PlacementAlign::Start),
-        oxidase_floating_ui::geometry::Placement::RightEnd => (PlacementSide::Right, PlacementAlign::End),
-        oxidase_floating_ui::geometry::Placement::Bottom => (PlacementSide::Bottom, PlacementAlign::Center),
-        oxidase_floating_ui::geometry::Placement::BottomStart => (PlacementSide::Bottom, PlacementAlign::Start),
-        oxidase_floating_ui::geometry::Placement::BottomEnd => (PlacementSide::Bottom, PlacementAlign::End),
-        oxidase_floating_ui::geometry::Placement::Left => (PlacementSide::Left, PlacementAlign::Center),
-        oxidase_floating_ui::geometry::Placement::LeftStart => (PlacementSide::Left, PlacementAlign::Start),
-        oxidase_floating_ui::geometry::Placement::LeftEnd => (PlacementSide::Left, PlacementAlign::End),
+        oxidase_floating_ui::geometry::Placement::Top => {
+            (PlacementSide::Top, PlacementAlign::Center)
+        }
+        oxidase_floating_ui::geometry::Placement::TopStart => {
+            (PlacementSide::Top, PlacementAlign::Start)
+        }
+        oxidase_floating_ui::geometry::Placement::TopEnd => {
+            (PlacementSide::Top, PlacementAlign::End)
+        }
+        oxidase_floating_ui::geometry::Placement::Right => {
+            (PlacementSide::Right, PlacementAlign::Center)
+        }
+        oxidase_floating_ui::geometry::Placement::RightStart => {
+            (PlacementSide::Right, PlacementAlign::Start)
+        }
+        oxidase_floating_ui::geometry::Placement::RightEnd => {
+            (PlacementSide::Right, PlacementAlign::End)
+        }
+        oxidase_floating_ui::geometry::Placement::Bottom => {
+            (PlacementSide::Bottom, PlacementAlign::Center)
+        }
+        oxidase_floating_ui::geometry::Placement::BottomStart => {
+            (PlacementSide::Bottom, PlacementAlign::Start)
+        }
+        oxidase_floating_ui::geometry::Placement::BottomEnd => {
+            (PlacementSide::Bottom, PlacementAlign::End)
+        }
+        oxidase_floating_ui::geometry::Placement::Left => {
+            (PlacementSide::Left, PlacementAlign::Center)
+        }
+        oxidase_floating_ui::geometry::Placement::LeftStart => {
+            (PlacementSide::Left, PlacementAlign::Start)
+        }
+        oxidase_floating_ui::geometry::Placement::LeftEnd => {
+            (PlacementSide::Left, PlacementAlign::End)
+        }
     };
 
     let mut x = result.x as f32;
@@ -314,9 +371,11 @@ pub fn compute_virtual_overlay_position(
 
     if config.avoid_collisions && clip_rect.width > 0.0 && clip_rect.height > 0.0 {
         let min_x = clip_rect.x as f32 + pad;
-        let max_x = ((clip_rect.x + clip_rect.width) as f32 - content_size.width() - pad).max(min_x);
+        let max_x =
+            ((clip_rect.x + clip_rect.width) as f32 - content_size.width() - pad).max(min_x);
         let min_y = clip_rect.y as f32 + pad;
-        let max_y = ((clip_rect.y + clip_rect.height) as f32 - content_size.height() - pad).max(min_y);
+        let max_y =
+            ((clip_rect.y + clip_rect.height) as f32 - content_size.height() - pad).max(min_y);
         x = x.clamp(min_x, max_x);
         y = y.clamp(min_y, max_y);
     }
@@ -386,16 +445,18 @@ pub fn compute_virtual_overlay_position(
     )
     .with_css_prefix("monoxus");
 
-    let hide_data: Option<oxidase_floating_ui::middleware::HideData> =
-        result.middleware_data.get_as(oxidase_floating_ui::middleware::HIDE_NAME);
+    let hide_data: Option<oxidase_floating_ui::middleware::HideData> = result
+        .middleware_data
+        .get_as(oxidase_floating_ui::middleware::HIDE_NAME);
     let reference_hidden = if config.sticky {
         false
     } else {
         hide_data.and_then(|h| h.reference_hidden).unwrap_or(false)
     };
 
-    let arrow_data: Option<oxidase_floating_ui::middleware::ArrowData> =
-        result.middleware_data.get_as(oxidase_floating_ui::middleware::ARROW_NAME);
+    let arrow_data: Option<oxidase_floating_ui::middleware::ArrowData> = result
+        .middleware_data
+        .get_as(oxidase_floating_ui::middleware::ARROW_NAME);
     let arrow = if reference_hidden {
         FloatingArrowPosition::new(None, None, true)
     } else if let Some(data) = arrow_data {
@@ -404,17 +465,16 @@ pub fn compute_virtual_overlay_position(
         let hidden = arrow_x.is_none() && arrow_y.is_none();
         FloatingArrowPosition::new(arrow_x, arrow_y, hidden)
     } else {
-        arrow_position(
-            side,
-            anchor_rect,
-            content_size,
-            x,
-            y,
-            config.arrow_padding,
-        )
+        arrow_position(side, anchor_rect, content_size, x, y, config.arrow_padding)
     };
 
-    Some(FloatingPlacement::new(side, align, geometry, arrow, reference_hidden))
+    Some(FloatingPlacement::new(
+        side,
+        align,
+        geometry,
+        arrow,
+        reference_hidden,
+    ))
 }
 
 /// Scroll reaction policy for [`use_floating_layer`].
@@ -845,59 +905,62 @@ pub fn use_floating_layer(
 
     use_context_provider(|| PortalTeleportRecalcContext(handle));
 
-    use_effect(use_reactive((&active, &spec), move |(is_active, cur_spec)| {
-        let _ = handle.arrow_id.read();
-        if !is_active {
-            handle.watcher.clear();
-            return;
-        }
+    use_effect(use_reactive(
+        (&active, &spec),
+        move |(is_active, cur_spec)| {
+            let _ = handle.arrow_id.read();
+            if !is_active {
+                handle.watcher.clear();
+                return;
+            }
 
-        handle.refresh();
+            handle.refresh();
 
-        let anchor_ids: Vec<String> = match &cur_spec.virtual_anchor {
-            Some((_, _, _, _, Some(ctx_id))) if !ctx_id.is_empty() => vec![ctx_id.clone()],
-            Some(_) => Vec::new(),
-            None if !cur_spec.anchor_id.is_empty() => vec![cur_spec.anchor_id.clone()],
-            None => Vec::new(),
-        };
-        let content_id = cur_spec.effective_measurement_id().to_owned();
-        let scroll_policy = cur_spec.scroll_policy;
+            let anchor_ids: Vec<String> = match &cur_spec.virtual_anchor {
+                Some((_, _, _, _, Some(ctx_id))) if !ctx_id.is_empty() => vec![ctx_id.clone()],
+                Some(_) => Vec::new(),
+                None if !cur_spec.anchor_id.is_empty() => vec![cur_spec.anchor_id.clone()],
+                None => Vec::new(),
+            };
+            let content_id = cur_spec.effective_measurement_id().to_owned();
+            let scroll_policy = cur_spec.scroll_policy;
 
-        handle.watcher.arm_with(move |expected_gen| {
-            let anchor_refs: Vec<&str> = anchor_ids.iter().map(String::as_str).collect();
-            start_floating_auto_update_monitor(&anchor_refs, &content_id, move |event| {
-                if !handle.alive.try_read().is_ok_and(|a| *a)
-                    || handle.watcher.generation() != expected_gen
-                {
-                    return;
-                }
-                match event {
-                    FloatingAutoUpdateEvent::Scroll => match scroll_policy {
-                        FloatingScrollPolicy::Reposition => {
+            handle.watcher.arm_with(move |expected_gen| {
+                let anchor_refs: Vec<&str> = anchor_ids.iter().map(String::as_str).collect();
+                start_floating_auto_update_monitor(&anchor_refs, &content_id, move |event| {
+                    if !handle.alive.try_read().is_ok_and(|a| *a)
+                        || handle.watcher.generation() != expected_gen
+                    {
+                        return;
+                    }
+                    match event {
+                        FloatingAutoUpdateEvent::Scroll => match scroll_policy {
+                            FloatingScrollPolicy::Reposition => {
+                                let _ = handle.recalculate_sync();
+                            }
+                            FloatingScrollPolicy::CloseOnScrollUnlessGuarded => {
+                                let guarded = handle
+                                    .focus_scroll_guard
+                                    .try_read()
+                                    .map(|g| *g)
+                                    .unwrap_or(false);
+                                if guarded {
+                                    let _ = handle.recalculate_sync();
+                                } else if let Some(cb) =
+                                    handle.on_scroll_close.try_read().ok().and_then(|s| *s)
+                                {
+                                    cb.call(());
+                                }
+                            }
+                        },
+                        FloatingAutoUpdateEvent::Update => {
                             let _ = handle.recalculate_sync();
                         }
-                        FloatingScrollPolicy::CloseOnScrollUnlessGuarded => {
-                            let guarded = handle
-                                .focus_scroll_guard
-                                .try_read()
-                                .map(|g| *g)
-                                .unwrap_or(false);
-                            if guarded {
-                                let _ = handle.recalculate_sync();
-                            } else if let Some(cb) =
-                                handle.on_scroll_close.try_read().ok().and_then(|s| *s)
-                            {
-                                cb.call(());
-                            }
-                        }
-                    },
-                    FloatingAutoUpdateEvent::Update => {
-                        let _ = handle.recalculate_sync();
                     }
-                }
-            })
-        });
-    }));
+                })
+            });
+        },
+    ));
 
     use_drop(move || {
         if let Ok(mut flag) = alive.try_write() {
@@ -969,10 +1032,8 @@ mod tests {
             let root_id = base.root_node().id;
             let mut mutator = base.mutate();
             let html = mutator.create_element(qname("html"), vec![]);
-            let body = mutator.create_element(
-                qname("body"),
-                vec![attr("style", "margin: 0; padding: 0;")],
-            );
+            let body = mutator
+                .create_element(qname("body"), vec![attr("style", "margin: 0; padding: 0;")]);
             let ctx_trigger = mutator.create_element(
                 qname("div"),
                 vec![
@@ -1086,10 +1147,8 @@ mod tests {
             let root_id = base.root_node().id;
             let mut mutator = base.mutate();
             let html = mutator.create_element(qname("html"), vec![]);
-            let body = mutator.create_element(
-                qname("body"),
-                vec![attr("style", "margin: 0; padding: 0;")],
-            );
+            let body = mutator
+                .create_element(qname("body"), vec![attr("style", "margin: 0; padding: 0;")]);
             let anchor = mutator.create_element(
                 qname("div"),
                 vec![

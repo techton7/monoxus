@@ -10,8 +10,8 @@ use monoxus::foundation::{
         PlacementAlign, PlacementSide, PortalHost, Presence, PresenceState, Rect, Size,
     },
     shared::{
-        CollectionRegistry, Direction, Orientation, resolve_direction, RovingFocusController,
-        RovingFocusKey, ScopeHandle, use_stable_id,
+        CollectionRegistry, Direction, Orientation, RovingFocusController, RovingFocusKey,
+        ScopeHandle, resolve_direction, use_stable_id,
     },
     state::{self, DataState},
 };
@@ -161,14 +161,8 @@ fn positioned_overlay_lane_publishes_wrapper_safe_overlay_hooks_and_geometry() {
     );
     assert_eq!(geometry.get("--ui-popover-floating-x"), Some(100.0));
     assert_eq!(geometry.get("--ui-popover-floating-y"), Some(34.0));
-    assert_eq!(
-        geometry.get("--ui-popover-transform-origin-x"),
-        Some(20.0)
-    );
-    assert_eq!(
-        geometry.get("--ui-popover-transform-origin-y"),
-        Some(0.0)
-    );
+    assert_eq!(geometry.get("--ui-popover-transform-origin-x"), Some(20.0));
+    assert_eq!(geometry.get("--ui-popover-transform-origin-y"), Some(0.0));
     let monoxus_geometry = floating
         .with_css_prefix("monoxus")
         .geometry_vars(Rect::new(80.0, 20.0, 40.0, 10.0), Size::new(20.0, 30.0));
@@ -194,7 +188,7 @@ fn positioned_overlay_lane_publishes_wrapper_safe_overlay_hooks_and_geometry() {
 fn foundation_remediation_f1_to_f6_contracts() {
     use monoxus::foundation::{
         overlay::OverlayBranchContext,
-        shared::{data_disabled_attr, Direction},
+        shared::{Direction, data_disabled_attr},
     };
 
     // F-1: Direction as_str and data_disabled_attr

@@ -313,11 +313,7 @@ fn push_base_slot(slots: &mut Vec<MergedSlot>, attr: Attribute) {
     }
 }
 
-fn push_user_slot(
-    slots: &mut Vec<MergedSlot>,
-    attr: Attribute,
-    config: &MergePropsConfig<'_>,
-) {
+fn push_user_slot(slots: &mut Vec<MergedSlot>, attr: Attribute, config: &MergePropsConfig<'_>) {
     match attr.value {
         AttributeValue::Listener(listener) => {
             if let Some(MergedSlot::Listener { user, volatile, .. }) = slots.iter_mut().find(|s| {
@@ -594,9 +590,9 @@ pub fn merge_aria_describedby<'a>(
 /// without emitting duplicate HTML attributes.
 #[allow(dead_code)]
 pub(crate) fn extract_aria_invalid_and_describedby(attrs: Vec<Attribute>) -> ExtractedAriaAttrs {
-    let has_target = attrs
-        .iter()
-        .any(|attr| attr.namespace.is_none() && matches!(attr.name, "aria-invalid" | "aria-describedby"));
+    let has_target = attrs.iter().any(|attr| {
+        attr.namespace.is_none() && matches!(attr.name, "aria-invalid" | "aria-describedby")
+    });
 
     if !has_target {
         return ExtractedAriaAttrs {
@@ -642,11 +638,8 @@ pub(crate) fn extract_aria_invalid_and_describedby(attrs: Vec<Attribute>) -> Ext
         }
     }
 
-    let aria_describedby = merge_aria_describedby(
-        describedby_parts
-            .iter()
-            .map(|part| Some(part.as_str())),
-    );
+    let aria_describedby =
+        merge_aria_describedby(describedby_parts.iter().map(|part| Some(part.as_str())));
 
     ExtractedAriaAttrs {
         aria_invalid,
@@ -727,11 +720,8 @@ pub(crate) fn resolve_invalid_and_describedby(
         .or(attr_invalid)
         .or(field_invalid)
         .unwrap_or(default_invalid);
-    let describedby = merge_aria_describedby([
-        field_describedby,
-        attr_describedby,
-        explicit_describedby,
-    ]);
+    let describedby =
+        merge_aria_describedby([field_describedby, attr_describedby, explicit_describedby]);
     (invalid, describedby)
 }
 
@@ -920,15 +910,8 @@ mod tests {
         assert!(!inv);
         assert_eq!(desc.as_deref(), Some("desc-1 err-1 attr-1 ext-1"));
 
-        let (inv2, _) = resolve_invalid_and_describedby(
-            None,
-            None,
-            Some(true),
-            false,
-            None,
-            None,
-            None,
-        );
+        let (inv2, _) =
+            resolve_invalid_and_describedby(None, None, Some(true), false, None, None, None);
         assert!(inv2);
     }
 
@@ -1016,9 +999,12 @@ mod tests {
     fn merge_props_merges_aria_describedby_deduplicated_in_order() {
         use super::merge_props;
 
-        let base = vec![
-            Attribute::new("aria-describedby", "field-desc  tooltip-id", None, false),
-        ];
+        let base = vec![Attribute::new(
+            "aria-describedby",
+            "field-desc  tooltip-id",
+            None,
+            false,
+        )];
         let user = vec![
             Attribute::new(
                 "aria-describedby",
@@ -1166,13 +1152,19 @@ mod tests {
         assert!(!should_check_default_prevented("onresize", &default_cfg));
         assert!(!should_check_default_prevented("onvisible", &default_cfg));
         assert!(should_check_default_prevented("onclick", &default_cfg));
-        assert!(should_check_default_prevented("onpointermove", &default_cfg));
+        assert!(should_check_default_prevented(
+            "onpointermove",
+            &default_cfg
+        ));
 
         let custom_cfg = MergePropsConfig {
             invariant_attrs: &[],
             bookkeeping_events: &["onpointermove"],
         };
-        assert!(!should_check_default_prevented("onpointermove", &custom_cfg));
+        assert!(!should_check_default_prevented(
+            "onpointermove",
+            &custom_cfg
+        ));
         assert!(should_check_default_prevented("onclick", &custom_cfg));
     }
 }

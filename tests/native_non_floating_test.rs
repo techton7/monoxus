@@ -4,14 +4,11 @@
 //! Blitz test harness over shared scenarios directly from `examples/playground/`.
 
 use crate::common;
-use common::native_fixture::*;
+use crate::playground_fixtures::{playground_accordion, playground_collapsible, playground_tabs};
 use blitz_test_harness::Harness;
+use common::native_fixture::*;
 use dioxus::prelude::*;
-use crate::playground_fixtures::{playground_collapsible, playground_accordion, playground_tabs};
 use keyboard_types::{Code, Key, NamedKey};
-
-
-
 
 /// Test 1: Collapsible Live Layout and Toggle
 ///
@@ -25,7 +22,9 @@ fn test_native_collapsible_live_layout_and_toggle() {
     // Initial state: trigger exists with non-empty rect, closed state, content unmounted
     assert_rect_non_empty(&harness, "#collapsible-trigger");
     assert_eq!(
-        harness.attr("#collapsible-trigger", "data-state").as_deref(),
+        harness
+            .attr("#collapsible-trigger", "data-state")
+            .as_deref(),
         Some("closed"),
         "Trigger should initially have data-state='closed'"
     );
@@ -39,19 +38,28 @@ fn test_native_collapsible_live_layout_and_toggle() {
 
     // Open state assertions
     assert_eq!(
-        harness.attr("#collapsible-trigger", "data-state").as_deref(),
+        harness
+            .attr("#collapsible-trigger", "data-state")
+            .as_deref(),
         Some("open"),
         "Trigger should have data-state='open' after click"
     );
     assert_rect_non_empty(&harness, "#collapsible-content");
-    assert_relative_below(&harness, "#collapsible-trigger", "#collapsible-content", 10.0);
+    assert_relative_below(
+        &harness,
+        "#collapsible-trigger",
+        "#collapsible-content",
+        10.0,
+    );
 
     // Interaction 2: Click trigger again to collapse
     click_and_pump(&mut harness, "#collapsible-trigger");
 
     // Closed state assertions
     assert_eq!(
-        harness.attr("#collapsible-trigger", "data-state").as_deref(),
+        harness
+            .attr("#collapsible-trigger", "data-state")
+            .as_deref(),
         Some("closed"),
         "Trigger should return to data-state='closed' after second click"
     );
@@ -76,23 +84,31 @@ fn test_native_accordion_single_and_multiple_expansion() {
 
     // Initial state: closed
     assert_eq!(
-        single_harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("closed")
     );
     assert_eq!(
-        single_harness.attr("#accordion-content-1", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-content-1", "data-state")
+            .as_deref(),
         Some("closed")
     );
 
     // Click item 1 -> opens item 1
     click_and_pump(&mut single_harness, "#accordion-trigger-1");
     assert_eq!(
-        single_harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 1 trigger should be open after click"
     );
     assert_eq!(
-        single_harness.attr("#accordion-content-1", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-content-1", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 1 content should be open after click"
     );
@@ -101,24 +117,32 @@ fn test_native_accordion_single_and_multiple_expansion() {
     // Click item 2 -> opens item 2 and closes item 1 (mutual exclusion)
     click_and_pump(&mut single_harness, "#accordion-trigger-2");
     assert_eq!(
-        single_harness.attr("#accordion-trigger-2", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-trigger-2", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 2 trigger should be open after click"
     );
     assert_eq!(
-        single_harness.attr("#accordion-content-2", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-content-2", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 2 content should be open after click"
     );
     assert_rect_non_empty(&single_harness, "#accordion-content-2");
 
     assert_eq!(
-        single_harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("closed"),
         "Item 1 trigger should close when item 2 opens in single mode"
     );
     assert_eq!(
-        single_harness.attr("#accordion-content-1", "data-state").as_deref(),
+        single_harness
+            .attr("#accordion-content-1", "data-state")
+            .as_deref(),
         Some("closed"),
         "Item 1 content should close when item 2 opens in single mode"
     );
@@ -130,23 +154,31 @@ fn test_native_accordion_single_and_multiple_expansion() {
 
     // Initial state: closed
     assert_eq!(
-        multi_harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("closed")
     );
     assert_eq!(
-        multi_harness.attr("#accordion-trigger-2", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-trigger-2", "data-state")
+            .as_deref(),
         Some("closed")
     );
 
     // Click item 1 -> opens item 1
     click_and_pump(&mut multi_harness, "#accordion-trigger-1");
     assert_eq!(
-        multi_harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 1 trigger should be open"
     );
     assert_eq!(
-        multi_harness.attr("#accordion-content-1", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-content-1", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 1 content should be open"
     );
@@ -154,22 +186,30 @@ fn test_native_accordion_single_and_multiple_expansion() {
     // Click item 2 -> opens item 2 while keeping item 1 open
     click_and_pump(&mut multi_harness, "#accordion-trigger-2");
     assert_eq!(
-        multi_harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 1 trigger must stay open in multiple mode"
     );
     assert_eq!(
-        multi_harness.attr("#accordion-content-1", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-content-1", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 1 content must stay open in multiple mode"
     );
     assert_eq!(
-        multi_harness.attr("#accordion-trigger-2", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-trigger-2", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 2 trigger must be open in multiple mode"
     );
     assert_eq!(
-        multi_harness.attr("#accordion-content-2", "data-state").as_deref(),
+        multi_harness
+            .attr("#accordion-content-2", "data-state")
+            .as_deref(),
         Some("open"),
         "Item 2 content must be open in multiple mode"
     );
@@ -222,7 +262,11 @@ fn test_native_tabs_arrow_navigation_and_roving_focus() {
     assert_native_focus_id(&harness, "tabs-trigger-1");
 
     // Keyboard navigation: ArrowRight -> moves roving focus and active tab to #tabs-trigger-2
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowRight),
+        Code::ArrowRight,
+    );
 
     assert_eq!(
         harness.attr("#tabs-trigger-2", "data-state").as_deref(),
@@ -285,7 +329,11 @@ fn test_native_tabs_arrow_navigation_and_roving_focus() {
     assert_native_focus_id(&harness, "tabs-trigger-1");
 
     // Navigation: ArrowLeft -> wraps to #tabs-trigger-3 (looping focus)
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowLeft),
+        Code::ArrowLeft,
+    );
     assert_eq!(
         harness.attr("#tabs-trigger-3", "data-state").as_deref(),
         Some("active"),
@@ -456,7 +504,9 @@ fn test_native_accordion_roving_and_enter_space_toggle() {
 
     // Initial state: Item 1 closed
     assert_eq!(
-        harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("closed")
     );
 
@@ -464,29 +514,41 @@ fn test_native_accordion_roving_and_enter_space_toggle() {
     focus_node(&mut harness, "#accordion-trigger-1");
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
     assert_eq!(
-        harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("open")
     );
 
     // ArrowDown roves focus to Item 2
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     assert_native_focus_id(&harness, "accordion-trigger-2");
 
     // Space on Item 2 -> opens Item 2, closes Item 1 in single mode
     send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
     assert_eq!(
-        harness.attr("#accordion-trigger-2", "data-state").as_deref(),
+        harness
+            .attr("#accordion-trigger-2", "data-state")
+            .as_deref(),
         Some("open")
     );
     assert_eq!(
-        harness.attr("#accordion-trigger-1", "data-state").as_deref(),
+        harness
+            .attr("#accordion-trigger-1", "data-state")
+            .as_deref(),
         Some("closed")
     );
 
     // Space again on Item 2 -> collapses Item 2 (collapsible: true, zero double-fire)
     send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
     assert_eq!(
-        harness.attr("#accordion-trigger-2", "data-state").as_deref(),
+        harness
+            .attr("#accordion-trigger-2", "data-state")
+            .as_deref(),
         Some("closed")
     );
 }
@@ -548,7 +610,9 @@ fn test_native_tabs_manual_activation_mode_space_and_enter() {
         Some("active")
     );
     assert_eq!(
-        harness.attr("#tabs-vert-profile", "aria-selected").as_deref(),
+        harness
+            .attr("#tabs-vert-profile", "aria-selected")
+            .as_deref(),
         Some("true")
     );
     assert!(harness.query("#tabs-vert-content-profile").is_some());
@@ -558,10 +622,16 @@ fn test_native_tabs_manual_activation_mode_space_and_enter() {
     focus_node(&mut harness, "#tabs-vert-profile");
 
     // ArrowDown roves focus to notifications tab, but manual mode does NOT activate
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     assert_native_focus_id(&harness, "tabs-vert-notifications");
     assert_eq!(
-        harness.attr("#tabs-vert-notifications", "data-state").as_deref(),
+        harness
+            .attr("#tabs-vert-notifications", "data-state")
+            .as_deref(),
         Some("inactive"),
         "Notifications tab must remain inactive until explicit Space/Enter in manual mode"
     );
@@ -574,18 +644,26 @@ fn test_native_tabs_manual_activation_mode_space_and_enter() {
     // Press Space on focused notifications tab -> selects and activates!
     send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
     assert_eq!(
-        harness.attr("#tabs-vert-notifications", "data-state").as_deref(),
+        harness
+            .attr("#tabs-vert-notifications", "data-state")
+            .as_deref(),
         Some("active")
     );
     assert_eq!(
-        harness.attr("#tabs-vert-notifications", "aria-selected").as_deref(),
+        harness
+            .attr("#tabs-vert-notifications", "aria-selected")
+            .as_deref(),
         Some("true")
     );
     assert!(harness.query("#tabs-vert-content-notifications").is_some());
     assert!(harness.query("#tabs-vert-content-profile").is_none());
 
     // ArrowDown to billing tab
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     assert_native_focus_id(&harness, "tabs-vert-billing");
     assert_eq!(
         harness.attr("#tabs-vert-billing", "data-state").as_deref(),
@@ -599,7 +677,9 @@ fn test_native_tabs_manual_activation_mode_space_and_enter() {
         Some("active")
     );
     assert_eq!(
-        harness.attr("#tabs-vert-billing", "aria-selected").as_deref(),
+        harness
+            .attr("#tabs-vert-billing", "aria-selected")
+            .as_deref(),
         Some("true")
     );
     assert!(harness.query("#tabs-vert-content-billing").is_some());

@@ -253,7 +253,8 @@ pub fn MenuItem(props: MenuItemProps) -> Element {
 
     let highlighted =
         !props.disabled && surface.current_highlighted_id().as_deref() == Some(id.as_str());
-    let attrs = MenuItemAttributes::from_parts(id.clone(), props.disabled, highlighted, root.variant);
+    let attrs =
+        MenuItemAttributes::from_parts(id.clone(), props.disabled, highlighted, root.variant);
     let part_attr = MenuPart::Item.static_data_attr_name(root.variant);
 
     let on_select = props.on_select;

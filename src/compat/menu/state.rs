@@ -50,8 +50,7 @@ mod tests {
             (MenuVariant::ContextMenu, "radix-context-menu"),
             (MenuVariant::Menubar, "radix-menubar"),
         ] {
-            let layer =
-                FloatingLayer::new(PlacementSide::Bottom).with_namespace(variant.as_str());
+            let layer = FloatingLayer::new(PlacementSide::Bottom).with_namespace(variant.as_str());
             let geometry =
                 layer.geometry_vars(Rect::new(10.0, 20.0, 80.0, 30.0), Size::new(160.0, 120.0));
             let vars = menu_css_vars(&geometry, variant);
@@ -59,21 +58,26 @@ mod tests {
             let monoxus_prefix = format!("--monoxus-{}", variant.as_str());
             let radix_prefix = format!("--{expected_radix}");
 
-            assert!(vars
-                .iter()
-                .any(|(k, _)| k == &format!("{monoxus_prefix}-content-transform-origin")));
-            assert!(vars
-                .iter()
-                .any(|(k, _)| k == &format!("{monoxus_prefix}-content-available-width")));
-            assert!(vars
-                .iter()
-                .any(|(k, _)| k == &format!("{monoxus_prefix}-anchor-width")));
-            assert!(vars
-                .iter()
-                .any(|(k, _)| k == &format!("{radix_prefix}-content-transform-origin")));
-            assert!(vars
-                .iter()
-                .any(|(k, _)| k == &format!("{radix_prefix}-trigger-width")));
+            assert!(
+                vars.iter()
+                    .any(|(k, _)| k == &format!("{monoxus_prefix}-content-transform-origin"))
+            );
+            assert!(
+                vars.iter()
+                    .any(|(k, _)| k == &format!("{monoxus_prefix}-content-available-width"))
+            );
+            assert!(
+                vars.iter()
+                    .any(|(k, _)| k == &format!("{monoxus_prefix}-anchor-width"))
+            );
+            assert!(
+                vars.iter()
+                    .any(|(k, _)| k == &format!("{radix_prefix}-content-transform-origin"))
+            );
+            assert!(
+                vars.iter()
+                    .any(|(k, _)| k == &format!("{radix_prefix}-trigger-width"))
+            );
 
             let unique_count = {
                 let mut keys: Vec<&str> = vars.iter().map(|(k, _)| k.as_str()).collect();

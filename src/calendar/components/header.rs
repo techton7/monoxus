@@ -40,7 +40,11 @@ pub fn CalendarHeader(props: CalendarHeaderProps) -> Element {
 
     let mut base = Vec::with_capacity(5);
     base.push(Attribute::new("id", attrs.id, None, false));
-    push_attr_opt(&mut base, "data-calendar-header", attrs.data_calendar_header);
+    push_attr_opt(
+        &mut base,
+        "data-calendar-header",
+        attrs.data_calendar_header,
+    );
     push_attr_opt(
         &mut base,
         "data-range-calendar-header",

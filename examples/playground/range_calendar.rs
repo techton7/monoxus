@@ -126,7 +126,8 @@ const RANGE_CALENDAR_PLAYGROUND_CSS: &str = r#"
 const CARD_STYLE: &str = "border-radius: 1rem; border: 1px solid #e2e8f0; background-color: #ffffff; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;";
 const CAL_CARD_STYLE: &str = "display: inline-flex; flex-direction: column; gap: 0.75rem; padding: 1rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background-color: #ffffff;";
 const HEADER_STYLE: &str = "display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;";
-const TABLE_STYLE: &str = "border-collapse: collapse; table-layout: fixed; width: 252px; align-self: center;";
+const TABLE_STYLE: &str =
+    "border-collapse: collapse; table-layout: fixed; width: 252px; align-self: center;";
 const TH_STYLE: &str = "width: 36px; height: 28px; text-align: center; font-size: 0.75rem; font-weight: 600; color: #64748b; padding: 0;";
 const TD_STYLE: &str = "width: 36px; height: 36px; padding: 2px 0; text-align: center;";
 const BADGE_STYLE: &str = "display: inline-flex; align-items: center; border-radius: 0.25rem; padding: 0.125rem 0.5rem; background-color: #f1f5f9; color: #334155; font-size: 0.75rem; font-weight: 700; font-family: monospace;";
@@ -168,7 +169,8 @@ pub fn RangeCalendarPlayground() -> Element {
 
 #[component]
 fn BasicRangeCalendarScenario() -> Element {
-    let mut range = use_signal(|| DateRange::new(Some(rc_date(2024, 1, 8)), Some(rc_date(2024, 1, 14))));
+    let mut range =
+        use_signal(|| DateRange::new(Some(rc_date(2024, 1, 8)), Some(rc_date(2024, 1, 14))));
     let mut commits = use_signal(|| 0usize);
 
     rsx! {
@@ -574,7 +576,8 @@ fn render_custom_range_select(
 
 #[component]
 fn CustomSelectRangeCalendarScenario() -> Element {
-    let mut range = use_signal(|| DateRange::new(Some(rc_date(2024, 1, 8)), Some(rc_date(2024, 1, 14))));
+    let mut range =
+        use_signal(|| DateRange::new(Some(rc_date(2024, 1, 8)), Some(rc_date(2024, 1, 14))));
     let mut placeholder = use_signal(|| rc_date(2024, 1, 1));
     let mut commits = use_signal(|| 0usize);
 

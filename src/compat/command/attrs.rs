@@ -17,7 +17,9 @@ pub struct CommandListAttrs {
 
 impl CommandListAttrs {
     pub fn new(id: impl Into<String>, aria_label: Option<&str>) -> Self {
-        Self::from(ui_sdk::command::attrs::CommandListAttrs::new(id, aria_label))
+        Self::from(ui_sdk::command::attrs::CommandListAttrs::new(
+            id, aria_label,
+        ))
     }
 
     pub fn format_height_style(height_px: Option<f64>, extra_style: Option<&str>) -> String {

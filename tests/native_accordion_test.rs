@@ -9,7 +9,6 @@ use common::native_fixture::*;
 use dioxus::prelude::*;
 use monoxus::accordion::*;
 
-
 #[test]
 fn test_native_accordion_height_transition_lifecycle() {
     let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());

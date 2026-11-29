@@ -47,7 +47,10 @@ fn date_range_picker_public_contracts_all_24_parts_and_vdom_smoke() {
     clear_active_overlay_stack();
     assert_eq!(DATE_RANGE_PICKER_PARTS.len(), 11);
     assert_eq!(DateRangePickerPart::Portal.as_str(), "portal");
-    assert_eq!(DateRangePickerPart::ContentStatic.as_str(), "content-static");
+    assert_eq!(
+        DateRangePickerPart::ContentStatic.as_str(),
+        "content-static"
+    );
     assert_eq!(
         DATE_RANGE_PICKER_OPEN_FOCUS_SELECTOR,
         "[data-range-calendar-day][data-focused]"
@@ -551,7 +554,9 @@ mod native_tests {
             Some("2026-04-22")
         );
         assert_eq!(
-            harness.attr("[data-date-range-field-root]", "data-invalid").as_deref(),
+            harness
+                .attr("[data-date-range-field-root]", "data-invalid")
+                .as_deref(),
             Some("")
         );
 
@@ -565,7 +570,10 @@ mod native_tests {
             harness.attr("input[name='rem_end']", "value").as_deref(),
             Some("2026-04-15")
         );
-        assert_eq!(harness.attr("[data-date-range-field-root]", "data-invalid"), None);
+        assert_eq!(
+            harness.attr("[data-date-range-field-root]", "data-invalid"),
+            None
+        );
 
         clear_active_overlay_stack();
     }
@@ -662,7 +670,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#drp-pu-start-input", "data-invalid").as_deref(),
+            harness
+                .attr("#drp-pu-start-input", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#drp-pu-end-input", "data-invalid"), None);
@@ -832,7 +842,9 @@ mod native_tests {
         // 1st Escape: closes MonthSelect ONLY (picker open, partial start intact)
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
         assert_eq!(
-            harness.attr("[role='combobox']", "aria-expanded").as_deref(),
+            harness
+                .attr("[role='combobox']", "aria-expanded")
+                .as_deref(),
             Some("false")
         );
         assert_eq!(
@@ -866,7 +878,9 @@ mod native_tests {
         // 3rd Escape: closes picker and restores focus to trigger
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
         assert_eq!(
-            harness.attr("#drp-3esc-trigger", "aria-expanded").as_deref(),
+            harness
+                .attr("#drp-3esc-trigger", "aria-expanded")
+                .as_deref(),
             Some("false")
         );
         assert_native_focus_id(&harness, "drp-3esc-trigger");
@@ -1256,10 +1270,15 @@ mod native_tests {
         send_key_and_pump(&mut harness, Key::Character("6".to_string()), Code::Digit6);
 
         assert_eq!(
-            harness.attr("input[name='drp_pred_start']", "value").as_deref(),
+            harness
+                .attr("input[name='drp_pred_start']", "value")
+                .as_deref(),
             Some("2026-04-22")
         );
-        assert_eq!(harness.attr("[data-date-range-field-root]", "data-invalid"), None);
+        assert_eq!(
+            harness.attr("[data-date-range-field-root]", "data-invalid"),
+            None
+        );
         assert_eq!(harness.attr("#drp-pred-start-input", "data-invalid"), None);
 
         // Swap is_date_unavailable Some(cb1) -> Some(cb2) (blocks day 22) without changing value/placeholder
@@ -1271,7 +1290,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#drp-pred-start-input", "data-invalid").as_deref(),
+            harness
+                .attr("#drp-pred-start-input", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#drp-pred-end-input", "data-invalid"), None);
@@ -1282,7 +1303,10 @@ mod native_tests {
 
         // Swap back Some(cb2) -> Some(cb1) -> invalid state clears immediately
         click_and_pump(&mut harness, "#drp-pred-swap");
-        assert_eq!(harness.attr("[data-date-range-field-root]", "data-invalid"), None);
+        assert_eq!(
+            harness.attr("[data-date-range-field-root]", "data-invalid"),
+            None
+        );
         assert_eq!(harness.attr("#drp-pred-start-input", "data-invalid"), None);
 
         clear_active_overlay_stack();

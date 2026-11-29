@@ -11,7 +11,15 @@ fn positioned_overlay_family_boundary_matches_the_phase_3_2_inventory() {
     assert_eq!(
         popover_parts,
         vec![
-            "root", "trigger", "portal", "content", "arrow", "anchor", "close", "title", "description"
+            "root",
+            "trigger",
+            "portal",
+            "content",
+            "arrow",
+            "anchor",
+            "close",
+            "title",
+            "description"
         ],
     );
     assert_eq!(

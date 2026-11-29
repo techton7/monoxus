@@ -10,7 +10,7 @@ use crate::common;
 use crate::playground_fixtures::playground_select;
 use blitz_traits::events::{
     BlitzPointerEvent, BlitzPointerId, BlitzWheelDelta, BlitzWheelEvent, BlitzWheelPhase,
-    BlitzWheelSource, MouseEventButton, MouseEventButtons, PointerCoords, PointerDetails, Point,
+    BlitzWheelSource, MouseEventButton, MouseEventButtons, Point, PointerCoords, PointerDetails,
     UiEvent,
 };
 use common::native_fixture::*;
@@ -673,8 +673,8 @@ fn test_native_select_pointer_highlight_does_not_force_viewport_scroll() {
             let target_rect = harness.layout_rect(&format!("[data-value='{}']", pair[0]));
             let next_rect = harness.layout_rect(&format!("[data-value='{}']", pair[1]));
             let visible_top = target_rect.y.max(viewport_rect.y);
-            let visible_bottom = (target_rect.y + target_rect.height)
-                .min(viewport_rect.y + viewport_rect.height);
+            let visible_bottom =
+                (target_rect.y + target_rect.height).min(viewport_rect.y + viewport_rect.height);
             if visible_bottom - visible_top >= 4.0
                 && next_rect.y + next_rect.height > viewport_rect.y + viewport_rect.height
             {

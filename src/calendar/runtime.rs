@@ -1,4 +1,9 @@
-use std::{cell::RefCell, collections::HashMap, ops::{Deref, DerefMut}, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    ops::{Deref, DerefMut},
+    rc::Rc,
+};
 
 use dioxus::prelude::keyboard_types::{Key, NamedKey};
 use dioxus::prelude::*;
@@ -76,18 +81,12 @@ where
                 let start = if s.trim().is_empty() {
                     None
                 } else {
-                    Some(
-                        parse(s.trim())
-                            .ok_or_else(|| format!("invalid ISO {kind_label}: {s}"))?,
-                    )
+                    Some(parse(s.trim()).ok_or_else(|| format!("invalid ISO {kind_label}: {s}"))?)
                 };
                 let end = if e.trim().is_empty() {
                     None
                 } else {
-                    Some(
-                        parse(e.trim())
-                            .ok_or_else(|| format!("invalid ISO {kind_label}: {e}"))?,
-                    )
+                    Some(parse(e.trim()).ok_or_else(|| format!("invalid ISO {kind_label}: {e}"))?)
                 };
                 Ok((start, end))
             } else {
@@ -102,12 +101,17 @@ where
     }
 }
 
-pub(crate) fn range_snapshot_value(start: Option<String>, end: Option<String>) -> crate::agent::SnapshotValue {
+pub(crate) fn range_snapshot_value(
+    start: Option<String>,
+    end: Option<String>,
+) -> crate::agent::SnapshotValue {
     use crate::agent::SnapshotValue;
     let mut map = std::collections::BTreeMap::new();
     map.insert(
         String::from("start"),
-        start.map(SnapshotValue::Text).unwrap_or(SnapshotValue::Null),
+        start
+            .map(SnapshotValue::Text)
+            .unwrap_or(SnapshotValue::Null),
     );
     map.insert(
         String::from("end"),
@@ -155,8 +159,7 @@ pub fn translate_calendar_nav_key(key: &Key, shift: bool) -> Option<CalendarNavK
 
 /// Returns `true` when `key` activates a focused calendar day cell (`Enter` or `Space`).
 pub fn is_calendar_activate_key(key: &Key) -> bool {
-    matches!(key, Key::Named(NamedKey::Enter))
-        || matches!(key, Key::Character(ch) if ch == " ")
+    matches!(key, Key::Named(NamedKey::Enter)) || matches!(key, Key::Character(ch) if ch == " ")
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -424,7 +427,9 @@ impl CalendarBaseRuntime {
     }
 
     pub fn unregister_day_id(&self, month_idx: usize, date: CalendarDate) {
-        self.day_id_overrides.borrow_mut().remove(&(month_idx, date));
+        self.day_id_overrides
+            .borrow_mut()
+            .remove(&(month_idx, date));
     }
 
     pub fn resolve_day_id(&self, month_idx: usize, date: CalendarDate) -> String {
@@ -475,9 +480,8 @@ impl CalendarBaseRuntime {
     pub fn ensure_valid_initial_placeholder(&mut self) {
         let placeholder = *self.placeholder.peek();
         let months = self.months.peek().clone();
-        let next = ensure_non_disabled_placeholder(placeholder, &months, |d| {
-            self.is_date_disabled(d)
-        });
+        let next =
+            ensure_non_disabled_placeholder(placeholder, &months, |d| self.is_date_disabled(d));
         if next != placeholder {
             self.set_placeholder_internal(next, false);
         }
@@ -833,8 +837,9 @@ impl CalendarRuntime {
                 ) else {
                     return;
                 };
-                let ctx = current_change_context()
-                    .unwrap_or_else(|| ChangeContext::new(ChangeReason::Selection, ChangeSource::Mouse));
+                let ctx = current_change_context().unwrap_or_else(|| {
+                    ChangeContext::new(ChangeReason::Selection, ChangeSource::Mouse)
+                });
                 let outcome = self.value_ctl.set_with_context(update.next_value, ctx);
                 if outcome.is_canceled() {
                     cancel_current_agent_action();
@@ -848,11 +853,8 @@ impl CalendarRuntime {
                 }
                 if outcome.is_accepted()
                     && let Some(selected) = update.date_selected
-                    && let Some(handler) = self
-                        .on_date_select
-                        .try_read()
-                        .ok()
-                        .and_then(|slot| *slot)
+                    && let Some(handler) =
+                        self.on_date_select.try_read().ok().and_then(|slot| *slot)
                 {
                     handler.call(selected);
                 }
@@ -870,8 +872,9 @@ impl CalendarRuntime {
                 ) else {
                     return;
                 };
-                let ctx = current_change_context()
-                    .unwrap_or_else(|| ChangeContext::new(ChangeReason::Selection, ChangeSource::Mouse));
+                let ctx = current_change_context().unwrap_or_else(|| {
+                    ChangeContext::new(ChangeReason::Selection, ChangeSource::Mouse)
+                });
                 let outcome = self.values_ctl.set_with_context(update.next_values, ctx);
                 if outcome.is_canceled() {
                     cancel_current_agent_action();
@@ -891,7 +894,8 @@ impl CalendarRuntime {
     }
 
     pub fn root_attrs(&self, custom_id: Option<String>) -> CalendarRootAttrs {
-        self.base.root_attrs_with_invalid(self.is_invalid(), custom_id)
+        self.base
+            .root_attrs_with_invalid(self.is_invalid(), custom_id)
     }
 
     pub fn cell_attrs(

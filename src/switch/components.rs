@@ -150,8 +150,7 @@ pub fn SwitchRoot(props: SwitchRootProps) -> Element {
     );
     let is_checked = checked_ctl.get();
 
-    let initial_checked_for_reset =
-        use_hook(|| props.checked.unwrap_or(props.default_checked));
+    let initial_checked_for_reset = use_hook(|| props.checked.unwrap_or(props.default_checked));
     let (should_render_input, reset_epoch) = use_form_control_sync_with_epoch(
         &root_id,
         effective_name.as_deref(),
@@ -164,15 +163,13 @@ pub fn SwitchRoot(props: SwitchRootProps) -> Element {
         },
     );
 
-    let agent_label = effective_name
-        .clone()
-        .unwrap_or_else(|| root_id.clone());
+    let agent_label = effective_name.clone().unwrap_or_else(|| root_id.clone());
     use_agent_surface(
         props.agent.as_ref(),
         SurfaceMetaDefaults::new(),
         || {
-            let mut snap = ComponentSnapshot::new()
-                .with_field("checked", SnapshotValue::Bool(is_checked));
+            let mut snap =
+                ComponentSnapshot::new().with_field("checked", SnapshotValue::Bool(is_checked));
             if effective_read_only {
                 snap = snap.with_field("read_only", SnapshotValue::Bool(true));
             }
@@ -198,8 +195,7 @@ pub fn SwitchRoot(props: SwitchRootProps) -> Element {
                     "toggle" => {
                         let next = !checked_ctl.peek();
                         let outcome = checked_ctl.set_with_context(next, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("checked", SnapshotValue::Bool(next));
                         }
@@ -211,14 +207,12 @@ pub fn SwitchRoot(props: SwitchRootProps) -> Element {
                             .get("checked")
                             .or_else(|| dispatch.args.get("value"))
                         else {
-                            return DispatchExecResult::ok().with_host_error(
-                                "missing or invalid boolean argument 'checked'",
-                            );
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid boolean argument 'checked'");
                         };
                         let next = *next;
                         let outcome = checked_ctl.set_with_context(next, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("checked", SnapshotValue::Bool(next));
                         }
@@ -279,7 +273,12 @@ pub fn SwitchRoot(props: SwitchRootProps) -> Element {
     push_attr_opt(&mut base, "id", attrs.id);
     base.push(Attribute::new("type", attrs.r#type, None, false));
     base.push(Attribute::new("role", attrs.role, None, false));
-    base.push(Attribute::new("aria-checked", attrs.aria_checked, None, false));
+    base.push(Attribute::new(
+        "aria-checked",
+        attrs.aria_checked,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-required", attrs.aria_required);
     push_attr_opt(&mut base, "aria-readonly", attrs.aria_readonly);
     push_attr_opt(&mut base, "aria-invalid", attrs.aria_invalid);
@@ -381,7 +380,10 @@ pub struct SwitchThumbProps {
 #[component]
 pub fn SwitchThumb(props: SwitchThumbProps) -> Element {
     let ctx = use_switch_context();
-    let thumb_id = props.id.clone().unwrap_or_else(|| ctx.thumb_id().to_string());
+    let thumb_id = props
+        .id
+        .clone()
+        .unwrap_or_else(|| ctx.thumb_id().to_string());
 
     let attrs = SwitchThumbAttributes::new(
         Some(thumb_id),

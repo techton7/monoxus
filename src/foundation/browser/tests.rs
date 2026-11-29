@@ -158,8 +158,8 @@ fn test_batch2_browser_foundation_mock_helpers() {
 #[cfg(feature = "native")]
 mod native_tests {
     use super::super::{
-        get_element_offset_rect, get_tabbable_candidates, remove_from_tab_order,
-        restore_tab_order, start_keyboard_modality_monitor, start_window_blur_monitor,
+        get_element_offset_rect, get_tabbable_candidates, remove_from_tab_order, restore_tab_order,
+        start_keyboard_modality_monitor, start_window_blur_monitor,
     };
     use blitz_dom::{Attribute, BaseDocument, DocumentConfig, LocalName, QualName, ns};
     use blitz_traits::events::{
@@ -213,10 +213,8 @@ mod native_tests {
             let root_id = base.root_node().id;
             let mut mutator = base.mutate();
             let html = mutator.create_element(qname("html"), vec![]);
-            let body = mutator.create_element(
-                qname("body"),
-                vec![attr("style", "margin: 0; padding: 0;")],
-            );
+            let body = mutator
+                .create_element(qname("body"), vec![attr("style", "margin: 0; padding: 0;")]);
             let parent = mutator.create_element(
                 qname("div"),
                 vec![attr(

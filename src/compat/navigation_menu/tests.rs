@@ -100,7 +100,10 @@ fn hover_machine_executes_3_timer_model_and_skip_delay_window() {
     let t6 = machine.dispatch(NavigationMenuHoverAction::ContentEnter {
         activation_mode: NavigationMenuActivationMode::Automatic,
     });
-    assert_eq!(t6.commands, vec![NavigationMenuTimerCommand::CancelCloseTimer]);
+    assert_eq!(
+        t6.commands,
+        vec![NavigationMenuTimerCommand::CancelCloseTimer]
+    );
 
     // Immediate switch to sibling trigger "b" while open skips 200ms delay.
     let t7 = machine.dispatch(NavigationMenuHoverAction::TriggerEnter {
@@ -189,7 +192,10 @@ fn hover_machine_respects_manual_mode_and_open_on_hover_false() {
     assert_eq!(t_item_off.next_value, None);
     assert!(t_item_off.commands.is_empty());
 
-    assert!(!is_item_hover_enabled(NavigationMenuActivationMode::Manual, None));
+    assert!(!is_item_hover_enabled(
+        NavigationMenuActivationMode::Manual,
+        None
+    ));
     assert!(!is_item_hover_enabled(
         NavigationMenuActivationMode::Automatic,
         Some(false)
@@ -212,13 +218,27 @@ fn motion_direction_handles_initial_open_close_ltr_rtl_and_3_item_preservation()
 
     // Full close -> None
     assert_eq!(
-        compute_motion_direction(&items, Direction::Ltr, "", "a", "a", Some(NavigationMenuMotion::FromStart)),
+        compute_motion_direction(
+            &items,
+            Direction::Ltr,
+            "",
+            "a",
+            "a",
+            Some(NavigationMenuMotion::FromStart)
+        ),
         None
     );
 
     // Empty-state reset
     assert_eq!(
-        compute_motion_direction(&items, Direction::Ltr, "", "", "c", Some(NavigationMenuMotion::FromEnd)),
+        compute_motion_direction(
+            &items,
+            Direction::Ltr,
+            "",
+            "",
+            "c",
+            Some(NavigationMenuMotion::FromEnd)
+        ),
         None
     );
 
@@ -279,7 +299,10 @@ fn sub_menu_inherits_direction_and_activation_mode_and_honors_disable_toggle() {
 
     assert!(!sub_def.is_root_menu());
     assert_eq!(sub_def.dir(), Direction::Rtl);
-    assert_eq!(sub_def.activation_mode(), NavigationMenuActivationMode::Manual);
+    assert_eq!(
+        sub_def.activation_mode(),
+        NavigationMenuActivationMode::Manual
+    );
     assert!(sub_def.disable_toggle());
     assert_eq!(sub_def.aria_label(), None);
 
@@ -399,11 +422,12 @@ fn attrs_relationships_css_vars_and_as_child_match_contract() {
     );
     assert!(ind_attrs.style().contains("transition: transform 200ms;"));
 
-    let geom = NavigationMenuGeometryVars::new(Orientation::Vertical)
-        .with_indicator_position(Some(NavigationMenuIndicatorPosition {
+    let geom = NavigationMenuGeometryVars::new(Orientation::Vertical).with_indicator_position(
+        Some(NavigationMenuIndicatorPosition {
             size: 32.0,
             offset: 64.0,
-        }));
+        }),
+    );
     let ind_vars = geom.indicator_css_variables();
     assert_eq!(ind_vars.len(), 2);
     assert_eq!(
@@ -416,14 +440,12 @@ fn attrs_relationships_css_vars_and_as_child_match_contract() {
     );
 
     // AsChild projections
-    let (rt, ra, rc) =
-        project_attrs_as_child(&root_attrs, "nav", Slottable::new("body"));
+    let (rt, ra, rc) = project_attrs_as_child(&root_attrs, "nav", Slottable::new("body"));
     assert_eq!(rt, "nav");
     assert_eq!(ra, root_attrs);
     assert_eq!(rc, "body");
 
-    let (_, ta, _) =
-        project_attrs_as_child(&open_trigger, "button", Slottable::new("t"));
+    let (_, ta, _) = project_attrs_as_child(&open_trigger, "button", Slottable::new("t"));
     assert_eq!(ta, open_trigger);
 
     let content_attrs = def.content_attributes(
@@ -435,18 +457,14 @@ fn attrs_relationships_css_vars_and_as_child_match_contract() {
         None,
         None,
     );
-    let (_, ca, _) =
-        project_attrs_as_child(&content_attrs, "section", Slottable::new("c"));
+    let (_, ca, _) = project_attrs_as_child(&content_attrs, "section", Slottable::new("c"));
     assert_eq!(ca.data_motion(), Some("from-end"));
 
-    let (_, la, _) =
-        project_attrs_as_child(&active_link, "a", Slottable::new("l"));
+    let (_, la, _) = project_attrs_as_child(&active_link, "a", Slottable::new("l"));
     assert_eq!(la, active_link);
-    let (_, ia, _) =
-        project_attrs_as_child(&ind_attrs, "div", Slottable::new("i"));
+    let (_, ia, _) = project_attrs_as_child(&ind_attrs, "div", Slottable::new("i"));
     assert_eq!(ia, ind_attrs);
-    let (_, va, _) =
-        project_attrs_as_child(&vp_attrs, "section", Slottable::new("v"));
+    let (_, va, _) = project_attrs_as_child(&vp_attrs, "section", Slottable::new("v"));
     assert_eq!(va, vp_attrs);
 }
 

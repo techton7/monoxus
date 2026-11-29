@@ -331,8 +331,7 @@ pub fn PinInputRoot(props: PinInputRootProps) -> Element {
                         let max_len = *rt.max_length.peek();
                         let pat = rt.pattern.borrow().clone();
                         let sanitized = sanitize_pin_value(raw, max_len, &pat);
-                        let outcome =
-                            rt.commit_value_with_context(sanitized, dispatch.ctx);
+                        let outcome = rt.commit_value_with_context(sanitized, dispatch.ctx);
                         DispatchExecResult::ok().with_canceled(outcome.is_canceled())
                     }
                     "clear" => {

@@ -117,11 +117,15 @@ mod native_tests {
 
         // data-time-field-segment="" emitted (5C D-4)
         assert_eq!(
-            harness.attr("#tf-seg-0", "data-time-field-segment").as_deref(),
+            harness
+                .attr("#tf-seg-0", "data-time-field-segment")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("input[name='meeting_time']", "value").as_deref(),
+            harness
+                .attr("input[name='meeting_time']", "value")
+                .as_deref(),
             Some("09:15:00")
         );
 
@@ -131,7 +135,9 @@ mod native_tests {
         send_key_and_pump(&mut harness, Key::Character("p".into()), Code::KeyP);
         assert_eq!(harness.text_content("#tf-seg-4"), "PM");
         assert_eq!(
-            harness.attr("input[name='meeting_time']", "value").as_deref(),
+            harness
+                .attr("input[name='meeting_time']", "value")
+                .as_deref(),
             Some("21:15:00")
         );
 
@@ -139,7 +145,9 @@ mod native_tests {
         focus_node(&mut harness, "#tf-seg-2");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Delete), Code::Delete);
         assert_eq!(
-            harness.attr("input[name='meeting_time']", "value").as_deref(),
+            harness
+                .attr("input[name='meeting_time']", "value")
+                .as_deref(),
             Some("")
         );
     }
@@ -240,7 +248,9 @@ mod native_tests {
 
         // DEF-5C-07 & DEF-5C-15: custom label id & required attrs
         assert_eq!(
-            harness.attr("#tf-empty-input", "aria-labelledby").as_deref(),
+            harness
+                .attr("#tf-empty-input", "aria-labelledby")
+                .as_deref(),
             Some("tf-custom-lbl")
         );
         assert_eq!(
@@ -255,7 +265,9 @@ mod native_tests {
         // DEF-5C-01: Empty 12h starts with placeholder "AM", typing 09 30 commits immediately
         assert_eq!(harness.text_content("#tf-empty-seg-4"), "AM");
         assert_eq!(
-            harness.attr("#tf-empty-seg-4", "data-placeholder").as_deref(),
+            harness
+                .attr("#tf-empty-seg-4", "data-placeholder")
+                .as_deref(),
             Some("")
         );
         focus_node(&mut harness, "#tf-empty-seg-0");
@@ -283,7 +295,11 @@ mod native_tests {
 
         // DEF-5C-16: Backspace on 12h "10" (22:30 PM) immediately displays "01" and commits 13:30:00
         focus_node(&mut harness, "#tf-bs-seg-0");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::Backspace), Code::Backspace);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::Backspace),
+            Code::Backspace,
+        );
         assert_eq!(harness.text_content("#tf-bs-seg-0"), "01");
         assert_eq!(
             harness.attr("input[name='bs_12h']", "value").as_deref(),

@@ -122,8 +122,7 @@ pub fn Toggle(props: ToggleProps) -> Element {
             AgentSurface::new("toggle", agent_label)
                 .with_disabled(effective_disabled)
                 .with_snapshot(
-                    ComponentSnapshot::new()
-                        .with_field("pressed", SnapshotValue::Bool(is_pressed)),
+                    ComponentSnapshot::new().with_field("pressed", SnapshotValue::Bool(is_pressed)),
                 )
                 .with_actions(vec![
                     ActionDescriptor::new("toggle", "Toggle pressed state", false),
@@ -147,9 +146,8 @@ pub fn Toggle(props: ToggleProps) -> Element {
                         .get("pressed")
                         .or_else(|| dispatch.args.get("value"))
                     else {
-                        return DispatchExecResult::ok().with_host_error(
-                            "missing or invalid boolean argument 'pressed'",
-                        );
+                        return DispatchExecResult::ok()
+                            .with_host_error("missing or invalid boolean argument 'pressed'");
                     };
                     let next = *next;
                     let outcome = pressed_ctl.set_with_context(next, dispatch.ctx);
@@ -190,7 +188,12 @@ pub fn Toggle(props: ToggleProps) -> Element {
     if attrs.disabled {
         base.push(Attribute::new("disabled", true, None, false));
     }
-    base.push(Attribute::new("aria-pressed", attrs.aria_pressed, None, false));
+    base.push(Attribute::new(
+        "aria-pressed",
+        attrs.aria_pressed,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-invalid", attrs.aria_invalid);
     push_attr_opt(&mut base, "aria-describedby", attrs.aria_describedby);
     base.push(Attribute::new(

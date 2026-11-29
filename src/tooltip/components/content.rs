@@ -204,9 +204,23 @@ pub fn TooltipContent(props: TooltipContentProps) -> Element {
         None,
         false,
     ));
-    base.push(Attribute::new("data-side", content.data_side(), None, false));
-    base.push(Attribute::new("data-align", content.data_align(), None, false));
-    push_attr_opt(&mut base, "data-starting-style", runtime.data_starting_style());
+    base.push(Attribute::new(
+        "data-side",
+        content.data_side(),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-align",
+        content.data_align(),
+        None,
+        false,
+    ));
+    push_attr_opt(
+        &mut base,
+        "data-starting-style",
+        runtime.data_starting_style(),
+    );
     push_attr_opt(&mut base, "data-ending-style", runtime.data_ending_style());
     base.push(Attribute::new("tabindex", "-1", None, false));
     base.push(Attribute::new(

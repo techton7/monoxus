@@ -45,7 +45,10 @@ pub fn PopoverDescription(props: PopoverDescriptionProps) -> Element {
             .map(|id| id.as_deref() == Some(cleanup_id.as_str()))
             .unwrap_or(false)
         {
-            let _ = cleanup_ctx.description_id.try_write().map(|mut w| *w = None);
+            let _ = cleanup_ctx
+                .description_id
+                .try_write()
+                .map(|mut w| *w = None);
         }
     });
 

@@ -319,7 +319,10 @@ pub fn use_webmcp_bridge(handle: AgentBridgeHandle, enabled: bool) {
 
     use_effect(use_reactive((&enabled,), move |(is_enabled,)| {
         if !is_enabled {
-            let prev = active_eval.try_write().ok().and_then(|mut slot| slot.take());
+            let prev = active_eval
+                .try_write()
+                .ok()
+                .and_then(|mut slot| slot.take());
             if let Some(eval_handle) = prev {
                 let _ = eval_handle.send(WebMcpTeardownMessage { teardown: true });
             }
@@ -378,7 +381,10 @@ pub fn use_webmcp_bridge(handle: AgentBridgeHandle, enabled: bool) {
     }));
 
     use_drop(move || {
-        let prev = active_eval.try_write().ok().and_then(|mut slot| slot.take());
+        let prev = active_eval
+            .try_write()
+            .ok()
+            .and_then(|mut slot| slot.take());
         if let Some(eval_handle) = prev {
             let _ = eval_handle.send(WebMcpTeardownMessage { teardown: true });
         }

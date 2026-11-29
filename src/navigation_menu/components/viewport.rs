@@ -76,11 +76,7 @@ pub fn NavigationMenuViewport(props: NavigationMenuViewportProps) -> Element {
     let resize_guard = use_watcher_slot();
 
     let should_render = desired_present || presence.should_render();
-    let active_content_value = if is_open {
-        current_val
-    } else {
-        previous_val
-    };
+    let active_content_value = if is_open { current_val } else { previous_val };
 
     let entries = ctx.viewport_contents.read().clone();
     let active_content_id = if !active_content_value.is_empty() {

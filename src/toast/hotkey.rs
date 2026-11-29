@@ -79,8 +79,7 @@ pub(crate) fn handle_post_dismiss_focus(
             let fallback_vp = fallback_viewport_id.to_string();
             spawn_root_task(async move {
                 let _ = oxidase::frame::next_frame().await;
-                if TOAST_STORE.peek().has_active_toasts()
-                    && is_focus_within_element(&toast_dom_id)
+                if TOAST_STORE.peek().has_active_toasts() && is_focus_within_element(&toast_dom_id)
                 {
                     let vp = resolve_enclosing_viewport_id(&toast_dom_id).unwrap_or(fallback_vp);
                     let opts = FocusOptions::with_focus_visible(true, Some(true));
@@ -220,8 +219,7 @@ pub fn focus_landmark_viewport(viewport_id: &str) -> bool {
                 if let Some(el) = doc.element_by_id(&target_id)
                     && el.focus_with_options(opts).await.is_ok()
                 {
-                    if is_focus_within_element(&target_id)
-                        && TOAST_STORE.peek().has_active_toasts()
+                    if is_focus_within_element(&target_id) && TOAST_STORE.peek().has_active_toasts()
                     {
                         TOAST_STORE.write().set_focused(true);
                     }

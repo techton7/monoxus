@@ -19,7 +19,12 @@ impl SelectRuntime {
         !buf.search().is_empty() && (now_ms - last_time) <= SELECT_TYPEAHEAD_WINDOW_MS
     }
 
-    fn push_select_typeahead_char(&self, ch: char, now_ms: f64, include_select_def: bool) -> Option<String> {
+    fn push_select_typeahead_char(
+        &self,
+        ch: char,
+        now_ms: f64,
+        include_select_def: bool,
+    ) -> Option<String> {
         let last_time = *self.state.last_key_timestamp_ms.read();
         let mut ta_sig = self.state.typeahead;
 

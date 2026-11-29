@@ -68,52 +68,45 @@ pub(crate) fn render_pagination_step_button(spec: PaginationStepButtonSpec) -> E
         NEXT_ROVING_KEY
     };
 
-    let (
-        btn_id,
-        btn_type,
-        aria_disabled,
-        disabled,
-        data_disabled,
-        prev_marker,
-        next_marker,
-    ) = match spec.kind {
-        PaginationStepKind::Prev => {
-            let attrs = runtime.prev_button_attributes(spec.id, spec.disabled);
-            let effective_disabled = attrs.is_disabled();
-            use_roving_focus_item(
-                runtime.roving,
-                PREV_ROVING_KEY,
-                RovingItemMeta::new(attrs.id.clone(), !effective_disabled, false),
-            );
-            (
-                attrs.id,
-                attrs.r#type,
-                attrs.aria_disabled,
-                attrs.disabled,
-                attrs.data_disabled,
-                Some(attrs.data_monoxus_pagination_prev),
-                None,
-            )
-        }
-        PaginationStepKind::Next => {
-            let attrs = runtime.next_button_attributes(spec.id, spec.disabled);
-            let effective_disabled = attrs.is_disabled();
-            use_roving_focus_item(
-                runtime.roving,
-                NEXT_ROVING_KEY,
-                RovingItemMeta::new(attrs.id.clone(), !effective_disabled, false),
-            );
-            (
-                attrs.id,
-                attrs.r#type,
-                attrs.aria_disabled,
-                attrs.disabled,
-                attrs.data_disabled,
-                None,
-                Some(attrs.data_monoxus_pagination_next),
-            )
-        }
-    };
+    let (btn_id, btn_type, aria_disabled, disabled, data_disabled, prev_marker, next_marker) =
+        match spec.kind {
+            PaginationStepKind::Prev => {
+                let attrs = runtime.prev_button_attributes(spec.id, spec.disabled);
+                let effective_disabled = attrs.is_disabled();
+                use_roving_focus_item(
+                    runtime.roving,
+                    PREV_ROVING_KEY,
+                    RovingItemMeta::new(attrs.id.clone(), !effective_disabled, false),
+                );
+                (
+                    attrs.id,
+                    attrs.r#type,
+                    attrs.aria_disabled,
+                    attrs.disabled,
+                    attrs.data_disabled,
+                    Some(attrs.data_monoxus_pagination_prev),
+                    None,
+                )
+            }
+            PaginationStepKind::Next => {
+                let attrs = runtime.next_button_attributes(spec.id, spec.disabled);
+                let effective_disabled = attrs.is_disabled();
+                use_roving_focus_item(
+                    runtime.roving,
+                    NEXT_ROVING_KEY,
+                    RovingItemMeta::new(attrs.id.clone(), !effective_disabled, false),
+                );
+                (
+                    attrs.id,
+                    attrs.r#type,
+                    attrs.aria_disabled,
+                    attrs.disabled,
+                    attrs.data_disabled,
+                    None,
+                    Some(attrs.data_monoxus_pagination_next),
+                )
+            }
+        };
 
     let effective_disabled = disabled;
     let runtime_click = runtime.clone();
@@ -179,11 +172,9 @@ pub(crate) fn render_pagination_step_button(spec: PaginationStepButtonSpec) -> E
                     return;
                 }
                 if kb_evt.default_action_enabled() {
-                    runtime_key.roving.handle_keydown(
-                        Some(roving_key),
-                        &kb_evt,
-                        None::<fn(&str)>,
-                    );
+                    runtime_key
+                        .roving
+                        .handle_keydown(Some(roving_key), &kb_evt, None::<fn(&str)>);
                 }
             })
             .erase(),

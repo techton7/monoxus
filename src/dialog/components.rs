@@ -76,9 +76,7 @@ pub(crate) fn use_dialog_nesting(is_open: bool) -> (bool, usize) {
                 .child_counts
                 .try_peek()
                 .is_ok_and(|map| map.get(&own_dialog_id).copied() != Some(report_count));
-            if needs_update
-                && let Ok(mut map) = parent.child_counts.try_write()
-            {
+            if needs_update && let Ok(mut map) = parent.child_counts.try_write() {
                 map.insert(own_dialog_id, report_count);
             }
             if reported_open.try_read().is_ok_and(|flag| !*flag) {
@@ -89,9 +87,7 @@ pub(crate) fn use_dialog_nesting(is_open: bool) -> (bool, usize) {
                 .child_counts
                 .try_peek()
                 .is_ok_and(|map| map.contains_key(&own_dialog_id));
-            if has_entry
-                && let Ok(mut map) = parent.child_counts.try_write()
-            {
+            if has_entry && let Ok(mut map) = parent.child_counts.try_write() {
                 map.remove(&own_dialog_id);
             }
             reported_open.set(false);
@@ -205,28 +201,27 @@ pub(crate) fn use_dialog_agent_surface(
                 .with_action(ActionDescriptor::new("close", "Close dialog", false))
         },
         || {
-            let dispatcher: ActionDispatcher = Rc::new(move |dispatch| match dispatch.action.as_str()
-            {
-                "open" => {
-                    let ctx = current_change_context()
-                        .unwrap_or_else(|| ChangeContext::agent(ChangeReason::Open));
-                    let outcome = open_ctl.set_with_context(true, ctx);
-                    DispatchExecResult::ok()
-                        .with_canceled(outcome.is_canceled())
-                        .with_expected("open", SnapshotValue::Bool(true))
-                }
-                "close" => {
-                    let ctx = current_change_context()
-                        .unwrap_or_else(|| ChangeContext::agent(ChangeReason::Close));
-                    let outcome = open_ctl.set_with_context(false, ctx);
-                    DispatchExecResult::ok()
-                        .with_canceled(outcome.is_canceled())
-                        .with_expected("open", SnapshotValue::Bool(false))
-                }
-                other => {
-                    DispatchExecResult::ok().with_host_error(format!("unsupported action `{other}`"))
-                }
-            });
+            let dispatcher: ActionDispatcher =
+                Rc::new(move |dispatch| match dispatch.action.as_str() {
+                    "open" => {
+                        let ctx = current_change_context()
+                            .unwrap_or_else(|| ChangeContext::agent(ChangeReason::Open));
+                        let outcome = open_ctl.set_with_context(true, ctx);
+                        DispatchExecResult::ok()
+                            .with_canceled(outcome.is_canceled())
+                            .with_expected("open", SnapshotValue::Bool(true))
+                    }
+                    "close" => {
+                        let ctx = current_change_context()
+                            .unwrap_or_else(|| ChangeContext::agent(ChangeReason::Close));
+                        let outcome = open_ctl.set_with_context(false, ctx);
+                        DispatchExecResult::ok()
+                            .with_canceled(outcome.is_canceled())
+                            .with_expected("open", SnapshotValue::Bool(false))
+                    }
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported action `{other}`")),
+                });
             dispatcher
         },
         || {
@@ -439,7 +434,9 @@ pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
     let _handle_version = use_overlay_handle_version(effective_handle.as_ref());
 
     if ctx.is_none() && effective_handle.is_none() {
-        panic!("DialogTrigger must be rendered inside a DialogRoot/AlertDialogRoot or provided a `handle`");
+        panic!(
+            "DialogTrigger must be rendered inside a DialogRoot/AlertDialogRoot or provided a `handle`"
+        );
     }
 
     let runtime = ctx.map(|c| c.runtime.read().clone());
@@ -477,8 +474,10 @@ pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
             }
         };
         if needs_rebind {
-            if let Some((prev_h, prev_id)) =
-                registered_handle.try_write().ok().and_then(|mut g| g.take())
+            if let Some((prev_h, prev_id)) = registered_handle
+                .try_write()
+                .ok()
+                .and_then(|mut g| g.take())
             {
                 prev_h.unregister_trigger(&prev_id);
             }
@@ -493,8 +492,10 @@ pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
     }
 
     use_drop(move || {
-        if let Some((prev_h, prev_id)) =
-            registered_handle.try_write().ok().and_then(|mut g| g.take())
+        if let Some((prev_h, prev_id)) = registered_handle
+            .try_write()
+            .ok()
+            .and_then(|mut g| g.take())
         {
             prev_h.unregister_trigger(&prev_id);
         }
@@ -920,23 +921,25 @@ pub fn DialogContent(props: DialogContentProps) -> Element {
         let open_for_dismiss = ctx.open;
         let open_ctl_for_dismiss = ctx.open_ctl;
         let runtime_sig = ctx.runtime;
-        EventHandler::new(move |(evt, change_evt): (DismissEvent, ChangeEvent<bool>)| {
-            let is_currently_open = open_for_dismiss.try_peek().map(|o| *o).unwrap_or(false);
-            if !is_currently_open {
-                return;
-            }
-            let was_pointer = matches!(evt, DismissEvent::PointerDownOutside);
-            let rt_close = runtime_sig.peek().clone();
-            if was_pointer {
-                rt_close.mark_pointer_dismiss();
-            } else {
-                rt_close.clear_pointer_dismiss();
-            }
-            let outcome = open_ctl_for_dismiss.set_with_event(false, &change_evt);
-            if outcome.is_canceled() {
-                rt_close.clear_pointer_dismiss();
-            }
-        })
+        EventHandler::new(
+            move |(evt, change_evt): (DismissEvent, ChangeEvent<bool>)| {
+                let is_currently_open = open_for_dismiss.try_peek().map(|o| *o).unwrap_or(false);
+                if !is_currently_open {
+                    return;
+                }
+                let was_pointer = matches!(evt, DismissEvent::PointerDownOutside);
+                let rt_close = runtime_sig.peek().clone();
+                if was_pointer {
+                    rt_close.mark_pointer_dismiss();
+                } else {
+                    rt_close.clear_pointer_dismiss();
+                }
+                let outcome = open_ctl_for_dismiss.set_with_event(false, &change_evt);
+                if outcome.is_canceled() {
+                    rt_close.clear_pointer_dismiss();
+                }
+            },
+        )
     });
     runtime.set_dismiss_details_callback(ctx.is_alert_dialog, Some(dismiss_details_handler));
 
@@ -1512,11 +1515,7 @@ pub fn AlertDialogCancel(props: AlertDialogCancelProps) -> Element {
             let label = aria_label.unwrap_or_else(|| cancel_id.clone());
             AgentSurface::new("button", label)
                 .with_snapshot(ComponentSnapshot::new())
-                .with_action(ActionDescriptor::new(
-                    "press",
-                    "Cancel alert dialog",
-                    false,
-                ))
+                .with_action(ActionDescriptor::new("press", "Cancel alert dialog", false))
         },
         || {
             let dispatcher: ActionDispatcher = Rc::new(move |dispatch| {

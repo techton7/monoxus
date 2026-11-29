@@ -47,7 +47,5 @@ pub fn replace_pin_value_from_paste_with_callbacks(
     pattern: &PinInputPattern,
 ) -> Option<(String, usize)> {
     let transform = paste_transformer.map(|cb| move |raw: &str| cb.call(raw.to_string()));
-    replace_pin_value_from_paste_with(raw_paste, max_length, transform, |s| {
-        pattern.matches_str(s)
-    })
+    replace_pin_value_from_paste_with(raw_paste, max_length, transform, |s| pattern.matches_str(s))
 }

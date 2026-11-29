@@ -209,9 +209,10 @@ mod native_tests {
         let mut ext_checked = use_signal(|| true);
         let mut anon_checked = use_signal(|| false);
 
-        let render_enclosed = use_form_control_sync("enclosed-btn", Some("opt_a"), None, move || {
-            enclosed_checked.set(false);
-        });
+        let render_enclosed =
+            use_form_control_sync("enclosed-btn", Some("opt_a"), None, move || {
+                enclosed_checked.set(false);
+            });
         let render_ext =
             use_form_control_sync("ext-btn", Some("opt_ext"), Some("named-form"), move || {
                 ext_checked.set(true);
@@ -325,7 +326,11 @@ mod native_tests {
 
         // Anonymous `<form>` ancestor was detected even without `name` or `form` prop
         assert_eq!(
-            harness.base().get_node(anon_id).unwrap().attr("data-has-input".into()),
+            harness
+                .base()
+                .get_node(anon_id)
+                .unwrap()
+                .attr("data-has-input".into()),
             Some("true")
         );
         assert!(harness.query("#anon-hidden").is_some());
@@ -346,15 +351,27 @@ mod native_tests {
         click_and_pump(&mut harness, "#anon-btn");
 
         assert_eq!(
-            harness.base().get_node(enclosed_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(enclosed_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("true")
         );
         assert_eq!(
-            harness.base().get_node(ext_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(ext_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("false")
         );
         assert_eq!(
-            harness.base().get_node(anon_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(anon_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("true")
         );
         assert_eq!(
@@ -373,17 +390,29 @@ mod native_tests {
         advance_frame_and_pump(&mut harness, 0.016);
 
         assert_eq!(
-            harness.base().get_node(enclosed_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(enclosed_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("false"),
             "Enclosed control must reset cleanly outside VDOM turn without panic"
         );
         assert_eq!(
-            harness.base().get_node(ext_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(ext_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("true"),
             "External `form=\"named-form\"` control must reset cleanly"
         );
         assert_eq!(
-            harness.base().get_node(anon_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(anon_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("true"),
             "Anonymous form control must remain untouched by `#named-form` reset"
         );
@@ -392,16 +421,28 @@ mod native_tests {
         click_and_pump(&mut harness, "#enclosed-btn");
         click_and_pump(&mut harness, "#ext-btn");
         assert_eq!(
-            harness.base().get_node(enclosed_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(enclosed_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("true")
         );
         click_and_pump(&mut harness, "#named-reset-btn");
         assert_eq!(
-            harness.base().get_node(enclosed_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(enclosed_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("false")
         );
         assert_eq!(
-            harness.base().get_node(ext_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(ext_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("true")
         );
         assert_eq!(
@@ -416,7 +457,11 @@ mod native_tests {
         // 3. Click `<Button r#type=ButtonType::Reset>` inside anonymous `<form>` -> resets `#anon-btn`
         click_and_pump(&mut harness, "#anon-reset-btn");
         assert_eq!(
-            harness.base().get_node(anon_id).unwrap().attr("data-checked".into()),
+            harness
+                .base()
+                .get_node(anon_id)
+                .unwrap()
+                .attr("data-checked".into()),
             Some("false")
         );
     }

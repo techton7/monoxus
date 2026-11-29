@@ -192,9 +192,7 @@ pub fn PaginationRoot(props: PaginationRootProps) -> Element {
         || Rc::new(move || build_page_snap(&agent_rt_reader)),
     );
     let root_attrs = runtime.root_attributes(Some(resolved_id));
-    let resolved_role = props
-        .role
-        .unwrap_or_else(|| root_attrs.role().to_string());
+    let resolved_role = props.role.unwrap_or_else(|| root_attrs.role().to_string());
 
     let body = if let Some(ref render_children) = props.render_children {
         render_children.call(snapshot)
@@ -205,7 +203,12 @@ pub fn PaginationRoot(props: PaginationRootProps) -> Element {
     let mut base = Vec::with_capacity(6);
     base.push(Attribute::new("id", root_attrs.id, None, false));
     base.push(Attribute::new("role", resolved_role, None, false));
-    base.push(Attribute::new("aria-label", root_attrs.aria_label, None, false));
+    base.push(Attribute::new(
+        "aria-label",
+        root_attrs.aria_label,
+        None,
+        false,
+    ));
     base.push(Attribute::new("dir", root_attrs.dir, None, false));
     base.push(Attribute::new(
         "data-orientation",

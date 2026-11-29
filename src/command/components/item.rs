@@ -118,11 +118,8 @@ pub(crate) fn render_command_item_surface(spec: CommandItemSurfaceSpec) -> Eleme
         }
     });
 
-    let should_render = ctx.should_render_item_value(
-        &normalized_value,
-        spec.force_mount,
-        group_force_mount,
-    );
+    let should_render =
+        ctx.should_render_item_value(&normalized_value, spec.force_mount, group_force_mount);
     let visual_order = ctx.item_visual_order(&normalized_value);
     let base_style = merge_ranked_item_style(should_render, visual_order, None);
 

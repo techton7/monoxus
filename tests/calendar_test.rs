@@ -5,8 +5,8 @@ use monoxus::{
         CalendarGridHead, CalendarGridRow, CalendarHeadCell, CalendarHeader, CalendarHeading,
         CalendarMode, CalendarMonthSelect, CalendarNextButton, CalendarPart, CalendarPrevButton,
         CalendarRelationships, CalendarRoot, CalendarSnapshot, CalendarYearSelect,
-        build_calendar_month_options, build_calendar_year_options, resolve_selected_calendar_option,
-        use_calendar_context,
+        build_calendar_month_options, build_calendar_year_options,
+        resolve_selected_calendar_option, use_calendar_context,
     },
     foundation::{
         compose::Slottable,
@@ -79,8 +79,11 @@ fn calendar_public_contracts_and_date_time_types() {
         false,
         false,
     );
-    let (_, proj_root, _) =
-        monoxus::foundation::compose::project_attrs_as_child(&root_attrs, "div", Slottable::new("cal"));
+    let (_, proj_root, _) = monoxus::foundation::compose::project_attrs_as_child(
+        &root_attrs,
+        "div",
+        Slottable::new("cal"),
+    );
     assert_eq!(proj_root, root_attrs);
 }
 
@@ -213,14 +216,24 @@ fn calendar_fm_dt5_single_pass_frame1_ssr_populates_months_and_tabbable_day() {
         let other = d(2024, 1, 16);
         let month_anchor = d(2024, 1, 1);
         let cell_target = ctx.runtime.cell_attrs(target, month_anchor, None);
-        let day_target = ctx.runtime.day_attrs(target, month_anchor, &cell_target, None);
+        let day_target = ctx
+            .runtime
+            .day_attrs(target, month_anchor, &cell_target, None);
         let cell_other = ctx.runtime.cell_attrs(other, month_anchor, None);
-        let day_other = ctx.runtime.day_attrs(other, month_anchor, &cell_other, None);
+        let day_other = ctx
+            .runtime
+            .day_attrs(other, month_anchor, &cell_other, None);
         *out.borrow_mut() = Frame1ProbeResult {
             months_len: snap.months.len(),
-            tabbable_tabindex: day_target.tabindex.map(|v| v.to_string()).unwrap_or_default(),
+            tabbable_tabindex: day_target
+                .tabindex
+                .map(|v| v.to_string())
+                .unwrap_or_default(),
             tabbable_focused: day_target.data_focused,
-            non_tabbable_tabindex: day_other.tabindex.map(|v| v.to_string()).unwrap_or_default(),
+            non_tabbable_tabindex: day_other
+                .tabindex
+                .map(|v| v.to_string())
+                .unwrap_or_default(),
         };
         rsx! {}
     }
@@ -260,7 +273,8 @@ fn calendar_select_as_child_vdom_and_context_helpers() {
         resolve_selected_calendar_option(&months, 3).map(|o| o.label),
         Some(String::from("March"))
     );
-    let years = build_calendar_year_options(&[2023, 2024], &CalendarLocale::EnUs, YearFormat::Numeric);
+    let years =
+        build_calendar_year_options(&[2023, 2024], &CalendarLocale::EnUs, YearFormat::Numeric);
     assert_eq!(years[1].value_string(), "2024");
 
     #[component]
@@ -458,11 +472,15 @@ mod native_tests {
             "Event January 2024"
         );
         assert_eq!(
-            harness.attr("#cal-main [role='status']", "aria-live").as_deref(),
+            harness
+                .attr("#cal-main [role='status']", "aria-live")
+                .as_deref(),
             Some("polite")
         );
         assert_eq!(
-            harness.attr("#cal-main [role='status']", "aria-atomic").as_deref(),
+            harness
+                .attr("#cal-main [role='status']", "aria-atomic")
+                .as_deref(),
             Some("true")
         );
 
@@ -483,28 +501,35 @@ mod native_tests {
 
         // Bounds & unavailable & outside-month enforcement
         assert_eq!(
-            harness.attr("#cal-day-0-2024-01-02", "data-disabled").as_deref(),
+            harness
+                .attr("#cal-day-0-2024-01-02", "data-disabled")
+                .as_deref(),
+            Some("")
+        );
+        assert_eq!(harness.attr("#cal-day-0-2024-01-02", "tabindex"), None);
+        assert_eq!(
+            harness
+                .attr("#cal-day-0-2024-01-18", "data-unavailable")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-day-0-2024-01-02", "tabindex"),
-            None
-        );
-        assert_eq!(
-            harness.attr("#cal-day-0-2024-01-18", "data-unavailable").as_deref(),
-            Some("")
-        );
-        assert_eq!(
-            harness.attr("#cal-day-0-2024-01-18", "aria-disabled").as_deref(),
+            harness
+                .attr("#cal-day-0-2024-01-18", "aria-disabled")
+                .as_deref(),
             Some("true")
         );
         // Outside-month cell (2023-12-31) disabled by default (5B D-2)
         assert_eq!(
-            harness.attr("#cal-day-0-2023-12-31", "data-outside-month").as_deref(),
+            harness
+                .attr("#cal-day-0-2023-12-31", "data-outside-month")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-day-0-2023-12-31", "data-disabled").as_deref(),
+            harness
+                .attr("#cal-day-0-2023-12-31", "data-disabled")
+                .as_deref(),
             Some("")
         );
 
@@ -519,11 +544,15 @@ mod native_tests {
         // Clicking Jan 15 selects it, fires on_date_select, and updates live announcement
         click_and_pump(&mut harness, "#cal-day-0-2024-01-15");
         assert_eq!(
-            harness.attr("#cal-day-0-2024-01-15", "data-selected").as_deref(),
+            harness
+                .attr("#cal-day-0-2024-01-15", "data-selected")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-cell-0-2024-01-15", "aria-selected").as_deref(),
+            harness
+                .attr("#cal-cell-0-2024-01-15", "aria-selected")
+                .as_deref(),
             Some("true")
         );
         assert_eq!(
@@ -546,11 +575,17 @@ mod native_tests {
         // 2D APG keyboard navigation (5B D-1):
         // Focus Jan 15 -> ArrowRight -> Jan 16 -> Space selects Jan 16
         focus_node(&mut harness, "#cal-day-0-2024-01-15");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "cal-day-0-2024-01-16");
         send_key_and_pump(&mut harness, Key::Character(String::from(" ")), Code::Space);
         assert_eq!(
-            harness.attr("#cal-day-0-2024-01-16", "data-selected").as_deref(),
+            harness
+                .attr("#cal-day-0-2024-01-16", "data-selected")
+                .as_deref(),
             Some("")
         );
 
@@ -562,7 +597,11 @@ mod native_tests {
 
         // Down from Jan 24 skips disabled Jan 31 and pages into Feb 7
         focus_node(&mut harness, "#cal-day-0-2024-01-24");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
             harness.attr("#cal-probe", "data-heading").as_deref(),
             Some("February 2024")
@@ -598,7 +637,9 @@ mod native_tests {
             Some("Select a year")
         );
         assert_eq!(
-            harness.attr("#cal-year-sel", "data-calendar-year-select").as_deref(),
+            harness
+                .attr("#cal-year-sel", "data-calendar-year-select")
+                .as_deref(),
             Some("")
         );
     }
@@ -683,17 +724,24 @@ mod native_tests {
     #[test]
     fn native_calendar_multiple_fixed_weeks_paged_and_rtl_initial_focus() {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let mut harness =
-            mount_native_scenario(NativeCalendarMultiMonthRtlInitialFocusScenario);
+        let mut harness = mount_native_scenario(NativeCalendarMultiMonthRtlInitialFocusScenario);
         advance_frame_and_pump(&mut harness, 0.02);
 
         // initial_focus skipped disabled Jan 1 and landed on Jan 2
         assert_native_focus_id(&harness, "rtl-day-2024-01-02");
 
         // RTL: ArrowLeft advances to Jan 3; ArrowRight returns to Jan 2
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "rtl-day-2024-01-03");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "rtl-day-2024-01-02");
 
         // Multi-month heading & fixed_weeks = 42 cells per month
@@ -701,25 +749,43 @@ mod native_tests {
             harness.text_content("#cal-multi-heading"),
             "January - February 2024"
         );
-        assert_eq!(harness.query_all("#cal-multi [data-calendar-grid]").len(), 2);
-        assert_eq!(harness.query_all("#cal-multi [data-calendar-day]").len(), 84);
+        assert_eq!(
+            harness.query_all("#cal-multi [data-calendar-grid]").len(),
+            2
+        );
+        assert_eq!(
+            harness.query_all("#cal-multi [data-calendar-day]").len(),
+            84
+        );
 
         // Multiple selection max_days = 2 resets to 3rd clicked day
         click_and_pump(&mut harness, "#multi-day-0-2024-01-05");
         click_and_pump(&mut harness, "#multi-day-0-2024-01-06");
         assert_eq!(
-            harness.attr("#multi-day-0-2024-01-05", "data-selected").as_deref(),
+            harness
+                .attr("#multi-day-0-2024-01-05", "data-selected")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#multi-day-0-2024-01-06", "data-selected").as_deref(),
+            harness
+                .attr("#multi-day-0-2024-01-06", "data-selected")
+                .as_deref(),
             Some("")
         );
         click_and_pump(&mut harness, "#multi-day-0-2024-01-07");
-        assert_eq!(harness.attr("#multi-day-0-2024-01-05", "data-selected"), None);
-        assert_eq!(harness.attr("#multi-day-0-2024-01-06", "data-selected"), None);
         assert_eq!(
-            harness.attr("#multi-day-0-2024-01-07", "data-selected").as_deref(),
+            harness.attr("#multi-day-0-2024-01-05", "data-selected"),
+            None
+        );
+        assert_eq!(
+            harness.attr("#multi-day-0-2024-01-06", "data-selected"),
+            None
+        );
+        assert_eq!(
+            harness
+                .attr("#multi-day-0-2024-01-07", "data-selected")
+                .as_deref(),
             Some("")
         );
 
@@ -737,10 +803,7 @@ mod native_tests {
     }
 
     #[component]
-    fn NativeCalendarCustomSelect(
-        attrs: Vec<Attribute>,
-        trigger_tag: &'static str,
-    ) -> Element {
+    fn NativeCalendarCustomSelect(attrs: Vec<Attribute>, trigger_tag: &'static str) -> Element {
         let ctx = use_calendar_context();
         let is_month = trigger_tag.contains("month");
         let is_disabled = attrs.iter().any(|a| a.name == "disabled");
@@ -984,9 +1047,11 @@ mod native_tests {
         let mut harness = mount_native_scenario(NativeCalendarCustomSelectScenario);
 
         let month_trigger = "[data-select-slot='cal-custom-month'] [role='combobox']";
-        let month_value = "[data-select-slot='cal-custom-month'] [role='combobox'] [data-placeholder]";
+        let month_value =
+            "[data-select-slot='cal-custom-month'] [role='combobox'] [data-placeholder]";
         let year_trigger = "[data-select-slot='cal-custom-year'] [role='combobox']";
-        let year_value = "[data-select-slot='cal-custom-year'] [role='combobox'] [data-placeholder]";
+        let year_value =
+            "[data-select-slot='cal-custom-year'] [role='combobox'] [data-placeholder]";
         let dis_month_trigger = "[data-select-slot='cal-custom-dis-month'] [role='combobox']";
         let dis_year_trigger = "[data-select-slot='cal-custom-dis-year'] [role='combobox']";
 
@@ -994,22 +1059,33 @@ mod native_tests {
         assert_eq!(harness.text_content("#cal-custom-heading"), "March 2024");
         assert_eq!(harness.text_content(month_value), "March");
         assert_eq!(harness.text_content(year_value), "2024");
-        assert_eq!(harness.attr("#cal-ctx-probe", "data-month").as_deref(), Some("3"));
-        assert_eq!(harness.attr("#cal-ctx-probe", "data-year").as_deref(), Some("2024"));
+        assert_eq!(
+            harness.attr("#cal-ctx-probe", "data-month").as_deref(),
+            Some("3")
+        );
+        assert_eq!(
+            harness.attr("#cal-ctx-probe", "data-year").as_deref(),
+            Some("2024")
+        );
         assert_eq!(
             harness.attr("#cal-ctx-probe", "data-month-opts").as_deref(),
             Some("12")
         );
         assert_eq!(
             harness.attr("#cal-ctx-probe", "data-year-opts").as_deref(),
-            harness.attr("#cal-ctx-probe", "data-default-years").as_deref()
+            harness
+                .attr("#cal-ctx-probe", "data-default-years")
+                .as_deref()
         );
 
         // Click custom month SelectTrigger -> click June (6)
         click_and_pump(&mut harness, month_trigger);
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("[role='listbox']").is_some());
-        click_and_pump(&mut harness, "[role='listbox'] [role='option'][data-value='6']");
+        click_and_pump(
+            &mut harness,
+            "[role='listbox'] [role='option'][data-value='6']",
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.25);
 
@@ -1021,7 +1097,10 @@ mod native_tests {
         click_and_pump(&mut harness, year_trigger);
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("[role='listbox']").is_some());
-        click_and_pump(&mut harness, "[role='listbox'] [role='option'][data-value='2023']");
+        click_and_pump(
+            &mut harness,
+            "[role='listbox'] [role='option'][data-value='2023']",
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.25);
 
@@ -1032,7 +1111,10 @@ mod native_tests {
         // Select December (12), then click NextButton -> rolls over to January 2024 & syncs BOTH SelectValues
         click_and_pump(&mut harness, month_trigger);
         advance_frame_and_pump(&mut harness, 0.02);
-        click_and_pump(&mut harness, "[role='listbox'] [role='option'][data-value='12']");
+        click_and_pump(
+            &mut harness,
+            "[role='listbox'] [role='option'][data-value='12']",
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.25);
         assert_eq!(harness.text_content("#cal-custom-heading"), "December 2023");
@@ -1052,7 +1134,10 @@ mod native_tests {
         // on_select callback works when enabled
         click_and_pump(&mut harness, "#cal-custom-month-probe-on-select");
         advance_frame_and_pump(&mut harness, 0.02);
-        assert_eq!(harness.text_content("#cal-custom-heading"), "September 2023");
+        assert_eq!(
+            harness.text_content("#cal-custom-heading"),
+            "September 2023"
+        );
 
         // Context set_month / set_year convenience methods update calendar & SelectValues
         click_and_pump(&mut harness, "#cal-ctx-set-feb");
@@ -1090,7 +1175,10 @@ mod native_tests {
         assert!(harness.query("[role='listbox']").is_none());
         click_and_pump(&mut harness, "#cal-custom-dis-month-probe-on-value-change");
         click_and_pump(&mut harness, "#cal-custom-dis-year-probe-on-select");
-        assert_eq!(harness.text_content("#cal-custom-dis-heading"), "March 2024");
+        assert_eq!(
+            harness.text_content("#cal-custom-dis-heading"),
+            "March 2024"
+        );
     }
 
     #[component]
@@ -1161,74 +1249,122 @@ mod native_tests {
 
         // Initial predicates: Jan 10 disabled, Jan 12 unavailable; Jan 15 & Jan 16 active
         assert_eq!(
-            harness.attr("#cal-pred-cell-2024-01-10", "data-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-cell-2024-01-10", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-10", "aria-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-day-2024-01-10", "aria-disabled")
+                .as_deref(),
             Some("true")
         );
         assert_eq!(harness.attr("#cal-pred-day-2024-01-10", "tabindex"), None);
         assert_eq!(
-            harness.attr("#cal-pred-cell-2024-01-12", "data-unavailable").as_deref(),
+            harness
+                .attr("#cal-pred-cell-2024-01-12", "data-unavailable")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-12", "aria-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-day-2024-01-12", "aria-disabled")
+                .as_deref(),
             Some("true")
         );
-        assert_eq!(harness.attr("#cal-pred-day-2024-01-15", "data-disabled"), None);
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-15", "tabindex").as_deref(),
+            harness.attr("#cal-pred-day-2024-01-15", "data-disabled"),
+            None
+        );
+        assert_eq!(
+            harness
+                .attr("#cal-pred-day-2024-01-15", "tabindex")
+                .as_deref(),
             Some("0")
         );
-        assert_eq!(harness.attr("#cal-pred-day-2024-01-16", "data-unavailable"), None);
+        assert_eq!(
+            harness.attr("#cal-pred-day-2024-01-16", "data-unavailable"),
+            None
+        );
 
         // Swap predicates without changing value/placeholder: Jan 15 disabled, Jan 16 unavailable
         click_and_pump(&mut harness, "#cal-pred-swap");
 
-        assert_eq!(harness.attr("#cal-pred-cell-2024-01-10", "data-disabled"), None);
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-10", "aria-disabled").as_deref(),
+            harness.attr("#cal-pred-cell-2024-01-10", "data-disabled"),
+            None
+        );
+        assert_eq!(
+            harness
+                .attr("#cal-pred-day-2024-01-10", "aria-disabled")
+                .as_deref(),
             Some("false")
         );
-        assert!(harness.attr("#cal-pred-day-2024-01-10", "tabindex").is_some());
-        assert_eq!(harness.attr("#cal-pred-cell-2024-01-12", "data-unavailable"), None);
+        assert!(
+            harness
+                .attr("#cal-pred-day-2024-01-10", "tabindex")
+                .is_some()
+        );
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-12", "aria-disabled").as_deref(),
+            harness.attr("#cal-pred-cell-2024-01-12", "data-unavailable"),
+            None
+        );
+        assert_eq!(
+            harness
+                .attr("#cal-pred-day-2024-01-12", "aria-disabled")
+                .as_deref(),
             Some("false")
         );
 
         assert_eq!(
-            harness.attr("#cal-pred-cell-2024-01-15", "data-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-cell-2024-01-15", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-15", "data-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-day-2024-01-15", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-15", "aria-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-day-2024-01-15", "aria-disabled")
+                .as_deref(),
             Some("true")
         );
         assert_eq!(harness.attr("#cal-pred-day-2024-01-15", "tabindex"), None);
         assert_eq!(
-            harness.attr("#cal-pred-cell-2024-01-16", "data-unavailable").as_deref(),
+            harness
+                .attr("#cal-pred-cell-2024-01-16", "data-unavailable")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-16", "aria-disabled").as_deref(),
+            harness
+                .attr("#cal-pred-day-2024-01-16", "aria-disabled")
+                .as_deref(),
             Some("true")
         );
 
         // Click guards reflect updated predicates immediately
         click_and_pump(&mut harness, "#cal-pred-day-2024-01-15");
-        assert_eq!(harness.attr("#cal-pred-day-2024-01-15", "data-selected"), None);
+        assert_eq!(
+            harness.attr("#cal-pred-day-2024-01-15", "data-selected"),
+            None
+        );
         click_and_pump(&mut harness, "#cal-pred-day-2024-01-16");
-        assert_eq!(harness.attr("#cal-pred-day-2024-01-16", "data-selected"), None);
+        assert_eq!(
+            harness.attr("#cal-pred-day-2024-01-16", "data-selected"),
+            None
+        );
         click_and_pump(&mut harness, "#cal-pred-day-2024-01-10");
         assert_eq!(
-            harness.attr("#cal-pred-day-2024-01-10", "data-selected").as_deref(),
+            harness
+                .attr("#cal-pred-day-2024-01-10", "data-selected")
+                .as_deref(),
             Some("")
         );
     }

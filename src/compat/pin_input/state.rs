@@ -8,8 +8,7 @@ pub use ui_sdk::pin_input::state::{
     normalize_pin_selection, project_pin_cell_char, replace_pin_value_from_paste_with,
     resolve_pin_cell_hit, resolve_pin_drag_selection, resolve_pin_pointer_selection,
     sanitize_pin_value_with, should_fire_on_complete, should_prevent_keydown_with,
-    step_pin_single_cell, target_selection_for_cell_click, truncate_pin_chars,
-    utf16_to_char_index,
+    step_pin_single_cell, target_selection_for_cell_click, truncate_pin_chars, utf16_to_char_index,
 };
 
 use super::{

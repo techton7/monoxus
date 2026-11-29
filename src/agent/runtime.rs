@@ -124,8 +124,10 @@ struct AgentDispatchScopeGuard {
 impl AgentDispatchScopeGuard {
     fn enter(ctx: ChangeContext) -> Self {
         let previous = ACTIVE_AGENT_DISPATCH.with(|cell| {
-            cell.borrow_mut()
-                .replace(ActiveAgentDispatchScope { ctx, canceled: false })
+            cell.borrow_mut().replace(ActiveAgentDispatchScope {
+                ctx,
+                canceled: false,
+            })
         });
         Self { previous }
     }
@@ -295,17 +297,17 @@ impl AgentBridgeHandle {
 
     /// Executes an [`AgentRequest`] synchronously using borrow-free 3-phase dispatch.
     pub fn handle_request(&self, request: AgentRequest) -> AgentReply {
-        let (turn_id, dispatch, pre_snapshot, dispatcher, reader) = match self.begin_request(request)
-        {
-            RequestPhase1::Immediate(reply) => return reply,
-            RequestPhase1::Dispatch {
-                turn_id,
-                dispatch,
-                pre_snapshot,
-                dispatcher,
-                reader,
-            } => (turn_id, dispatch, pre_snapshot, dispatcher, reader),
-        };
+        let (turn_id, dispatch, pre_snapshot, dispatcher, reader) =
+            match self.begin_request(request) {
+                RequestPhase1::Immediate(reply) => return reply,
+                RequestPhase1::Dispatch {
+                    turn_id,
+                    dispatch,
+                    pre_snapshot,
+                    dispatcher,
+                    reader,
+                } => (turn_id, dispatch, pre_snapshot, dispatcher, reader),
+            };
 
         let mut turn_guard = ActiveTurnAbortGuard::new(self, turn_id);
 
@@ -322,17 +324,17 @@ impl AgentBridgeHandle {
     /// between Phase 2 dispatch and Phase 3 snapshot verification so controlled parents can
     /// re-render and synchronize state.
     pub async fn handle_request_settled(&self, request: AgentRequest) -> AgentReply {
-        let (turn_id, dispatch, pre_snapshot, dispatcher, reader) = match self.begin_request(request)
-        {
-            RequestPhase1::Immediate(reply) => return reply,
-            RequestPhase1::Dispatch {
-                turn_id,
-                dispatch,
-                pre_snapshot,
-                dispatcher,
-                reader,
-            } => (turn_id, dispatch, pre_snapshot, dispatcher, reader),
-        };
+        let (turn_id, dispatch, pre_snapshot, dispatcher, reader) =
+            match self.begin_request(request) {
+                RequestPhase1::Immediate(reply) => return reply,
+                RequestPhase1::Dispatch {
+                    turn_id,
+                    dispatch,
+                    pre_snapshot,
+                    dispatcher,
+                    reader,
+                } => (turn_id, dispatch, pre_snapshot, dispatcher, reader),
+            };
 
         let mut turn_guard = ActiveTurnAbortGuard::new(self, turn_id);
 
@@ -490,7 +492,10 @@ impl AgentBridgeHandle {
         let mut inner = self.inner.borrow_mut();
 
         if let AgentRequest::ResumeApproval { approval_id, .. } = &request
-            && !matches!(inner.registry.turn_state(), TurnState::AwaitingApproval { .. })
+            && !matches!(
+                inner.registry.turn_state(),
+                TurnState::AwaitingApproval { .. }
+            )
             && let Some(aborted) = inner.take_aborted_by_approval(*approval_id)
         {
             return RequestPhase1::Immediate(AgentReply::Aborted(aborted));
@@ -562,7 +567,10 @@ impl AgentBridgeHandle {
         // Short Phase 3a borrow: check if the turn was aborted during dispatch or frame wait.
         {
             let mut inner = self.inner.borrow_mut();
-            if inner.executing_target.is_some_and(|(tid, _)| tid == turn_id) {
+            if inner
+                .executing_target
+                .is_some_and(|(tid, _)| tid == turn_id)
+            {
                 inner.executing_target = None;
             }
             if let Some(abort_res) = inner.aborted_turns.remove(&turn_id) {
@@ -598,13 +606,12 @@ impl AgentBridgeHandle {
 }
 
 fn serialize_reply(reply: &AgentReply) -> String {
-    oxidase::serde_json::to_string(reply)
-        .unwrap_or_else(|err| invalid_json_reply(&err.to_string()))
+    oxidase::serde_json::to_string(reply).unwrap_or_else(|err| invalid_json_reply(&err.to_string()))
 }
 
 fn invalid_json_reply(message: &str) -> String {
-    let encoded =
-        oxidase::serde_json::to_string(message).unwrap_or_else(|_| String::from("\"invalid json\""));
+    let encoded = oxidase::serde_json::to_string(message)
+        .unwrap_or_else(|_| String::from("\"invalid json\""));
     format!(r#"{{"InvalidRequest":{encoded}}}"#)
 }
 
@@ -704,14 +711,20 @@ pub fn use_agent_surface(
         use_hook(|| CopyValue::new(None));
 
     use_drop(move || {
-        let prev = registration.try_write().ok().and_then(|mut slot| slot.take());
+        let prev = registration
+            .try_write()
+            .ok()
+            .and_then(|mut slot| slot.take());
         if let Some((bridge, id)) = prev {
             bridge.unregister(id);
         }
     });
 
     let Some(runtime_ctx) = runtime_ctx else {
-        let prev = registration.try_write().ok().and_then(|mut slot| slot.take());
+        let prev = registration
+            .try_write()
+            .ok()
+            .and_then(|mut slot| slot.take());
         if let Some((bridge, id)) = prev {
             bridge.unregister(id);
         }
@@ -900,7 +913,10 @@ mod tests {
 
         assert_eq!(seen_source.get(), Some(ChangeSource::Agent));
         assert!(current_change_context().is_none());
-        assert!(matches!(reply, AgentReply::Step(StepOutcome::Applied { .. })));
+        assert!(matches!(
+            reply,
+            AgentReply::Step(StepOutcome::Applied { .. })
+        ));
         let final_snap = bridge.registry_snapshot();
         assert_eq!(final_snap.components.len(), 2);
         assert_eq!(final_snap.turn_state, TurnState::Idle);
@@ -1059,7 +1075,10 @@ mod tests {
         let ctx = ChangeContext::agent(ChangeReason::Toggle);
         let result = std::panic::catch_unwind(|| {
             let _guard = AgentDispatchScopeGuard::enter(ctx);
-            assert_eq!(current_change_context().map(|c| c.source), Some(ChangeSource::Agent));
+            assert_eq!(
+                current_change_context().map(|c| c.source),
+                Some(ChangeSource::Agent)
+            );
             assert!(!is_current_agent_action_canceled());
             cancel_current_agent_action();
             assert!(is_current_agent_action_canceled());
@@ -1073,9 +1092,10 @@ mod tests {
     #[test]
     fn handle_json_roundtrips_and_rejects_malformed_json_without_panicking() {
         let bridge = AgentBridgeHandle::new();
-        let snap_req =
-            oxidase::serde_json::to_string(&AgentRequest::Snapshot { include_off_page: false })
-                .expect("serialize request");
+        let snap_req = oxidase::serde_json::to_string(&AgentRequest::Snapshot {
+            include_off_page: false,
+        })
+        .expect("serialize request");
         let reply_json = bridge.handle_json(&snap_req);
         let reply: AgentReply =
             oxidase::serde_json::from_str(&reply_json).expect("deserialize reply");

@@ -19,9 +19,7 @@ use crate::foundation::{
 };
 
 use crate::combobox::{
-    monitors::ComboboxInteractOutsideEvent,
-    runtime::use_combobox_context,
-    types::ComboboxContext,
+    monitors::ComboboxInteractOutsideEvent, runtime::use_combobox_context, types::ComboboxContext,
 };
 
 pub(crate) enum ComboboxChildRenderer {

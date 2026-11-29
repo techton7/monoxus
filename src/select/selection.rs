@@ -30,7 +30,11 @@ impl SelectRuntime {
                 && let Some(vals_ctl) = self.state.values_ctl
             {
                 if is_val_controlled && !vals_ctl.is_controlled() {
-                    if let Some(cb) = self.on_values_change.try_read().ok().and_then(|g| g.clone())
+                    if let Some(cb) = self
+                        .on_values_change
+                        .try_read()
+                        .ok()
+                        .and_then(|g| g.clone())
                     {
                         cb(next_vals);
                     }
@@ -51,7 +55,12 @@ impl SelectRuntime {
         if let Some(cb) = self.on_value_change.try_read().ok().and_then(|g| g.clone()) {
             cb(next_val);
         }
-        if let Some(cb) = self.on_values_change.try_read().ok().and_then(|g| g.clone()) {
+        if let Some(cb) = self
+            .on_values_change
+            .try_read()
+            .ok()
+            .and_then(|g| g.clone())
+        {
             cb(next_vals);
         }
         if value_controlled {
@@ -99,7 +108,12 @@ impl SelectRuntime {
             let mut val_sig = self.state.value;
             val_sig.set(next_first.clone());
         }
-        if let Some(cb) = self.on_values_change.try_read().ok().and_then(|g| g.clone()) {
+        if let Some(cb) = self
+            .on_values_change
+            .try_read()
+            .ok()
+            .and_then(|g| g.clone())
+        {
             cb(next_vals);
         }
         if let Some(cb) = self.on_value_change.try_read().ok().and_then(|g| g.clone()) {

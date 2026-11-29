@@ -20,9 +20,7 @@ use monoxus::{
         FieldRoot, FieldSet, use_field_control,
     },
     foundation::date_time::{CalendarDate, CalendarLocale, DateValue},
-    pin_input::{
-        PinInputCell, PinInputMode, PinInputPattern, PinInputRoot, PinInputSnapshot,
-    },
+    pin_input::{PinInputCell, PinInputMode, PinInputPattern, PinInputRoot, PinInputSnapshot},
     select::{
         SelectContent, SelectItem, SelectItemData, SelectItemIndicator, SelectItemText,
         SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport,
@@ -308,10 +306,7 @@ pub fn FieldPlayground() -> Element {
 // Section 1: Basic FieldRoot + Dynamic FieldDescription / FieldError
 // ---------------------------------------------------------------------------
 #[component]
-fn BasicFieldNativeInput(
-    value: Signal<String>,
-    blur_count: Signal<usize>,
-) -> Element {
+fn BasicFieldNativeInput(value: Signal<String>, blur_count: Signal<usize>) -> Element {
     let control = use_field_control();
     let global_attrs = control
         .as_ref()

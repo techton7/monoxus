@@ -10,9 +10,7 @@ use dioxus::prelude::*;
 use crate::foundation::{
     compose::{collect_user_attrs, merge_props, push_attr_opt, push_bool_data_attr},
     keyboard::is_escape_key,
-    overlay::{
-        AnyTooltipHandle, OverlayPayload, TooltipHandleProp, use_overlay_handle_version,
-    },
+    overlay::{AnyTooltipHandle, OverlayPayload, TooltipHandleProp, use_overlay_handle_version},
     shared::use_stable_id,
 };
 use crate::tooltip::{components::TooltipRootContext, runtime::FloatingTooltipRootContext};

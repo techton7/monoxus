@@ -162,26 +162,22 @@ pub fn TooltipRoot(props: TooltipRootProps) -> Element {
     let prev_open = use_hook(|| Rc::new(Cell::new(false)));
     let was_open = prev_open.get();
     if is_open && !was_open {
-        if effective_provider_runtime
-            .active_tooltip_id()
-            .as_deref()
+        if effective_provider_runtime.active_tooltip_id().as_deref()
             != Some(relationships.root_id())
         {
             effective_provider_runtime.request_open(relationships.root_id(), true);
         }
     } else if !is_open
         && was_open
-        && effective_provider_runtime
-            .active_tooltip_id()
-            .as_deref()
+        && effective_provider_runtime.active_tooltip_id().as_deref()
             == Some(relationships.root_id())
     {
         effective_provider_runtime.request_close(relationships.root_id());
     }
     prev_open.set(is_open);
 
-    let tooltip = Tooltip::new(scope, is_open)
-        .with_provider(effective_provider_runtime.provider().clone());
+    let tooltip =
+        Tooltip::new(scope, is_open).with_provider(effective_provider_runtime.provider().clone());
 
     let prov_for_agent = effective_provider_runtime.clone();
     let handle_trigger_ids = props

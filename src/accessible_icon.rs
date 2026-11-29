@@ -34,12 +34,7 @@ pub fn AccessibleIcon(props: AccessibleIconProps) -> Element {
     } else if let Some(children) = props.children {
         let base = vec![
             Attribute::new("aria-hidden", child_props.aria_hidden, None, false),
-            Attribute::new(
-                "style",
-                ACCESSIBLE_ICON_FALLBACK_WRAPPER_STYLE,
-                None,
-                false,
-            ),
+            Attribute::new("style", ACCESSIBLE_ICON_FALLBACK_WRAPPER_STYLE, None, false),
         ];
         let merged = merge_props(base, props.attributes);
         Some(rsx! {

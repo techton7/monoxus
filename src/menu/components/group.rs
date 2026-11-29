@@ -40,9 +40,7 @@ pub fn MenuGroup(props: MenuGroupProps) -> Element {
         default_heading_id,
     });
 
-    let effective_labelledby = props
-        .aria_labelledby
-        .or_else(|| heading_id.read().clone());
+    let effective_labelledby = props.aria_labelledby.or_else(|| heading_id.read().clone());
 
     let attrs = MenuGroupAttributes::new(
         group_id,

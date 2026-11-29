@@ -31,9 +31,7 @@ use super::{
     monitors::ComboboxInteractOutsideEvent,
     registry::ComboboxOptionRegistry,
     relationships::ComboboxRelationships,
-    state::{
-        ComboboxState, apply_multiple_toggle, apply_single_toggle, resolve_input_keydown,
-    },
+    state::{ComboboxState, apply_multiple_toggle, apply_single_toggle, resolve_input_keydown},
     types::{
         ComboboxContext, ComboboxItemData, ComboboxMode, ComboboxNavKey, ComboboxScrollAlignment,
         PressedComboboxItem,
@@ -656,7 +654,10 @@ impl ComboboxRuntime {
         ctx: ChangeContext,
     ) -> ChangeOutcome {
         let is_controlled = self.state.input_value_ctl.is_controlled();
-        let outcome = self.state.input_value_ctl.set_with_context(next.clone(), ctx);
+        let outcome = self
+            .state
+            .input_value_ctl
+            .set_with_context(next.clone(), ctx);
         let effective = self.input_value_untracked();
         if is_controlled {
             if effective != next || sync_dom {
@@ -765,10 +766,15 @@ impl ComboboxRuntime {
             && self.is_open_untracked()
             && let Ok(Some(pending)) = self.state.pending_open_highlight.try_peek().map(|g| *g)
         {
-            let candidate = self.state.registry.try_peek().ok().and_then(|r| match pending {
-                ComboboxPendingHighlight::First => r.first_enabled().map(|i| i.value.clone()),
-                ComboboxPendingHighlight::Last => r.last_enabled().map(|i| i.value.clone()),
-            });
+            let candidate = self
+                .state
+                .registry
+                .try_peek()
+                .ok()
+                .and_then(|r| match pending {
+                    ComboboxPendingHighlight::First => r.first_enabled().map(|i| i.value.clone()),
+                    ComboboxPendingHighlight::Last => r.last_enabled().map(|i| i.value.clone()),
+                });
             if let Some(val) = candidate {
                 self.set_highlighted(Some(val), true);
             }
@@ -1000,8 +1006,9 @@ impl ComboboxRuntime {
                 if change_outcome.is_canceled() {
                     return change_outcome;
                 }
-                let accepted =
-                    !outcome.changed || !is_val_controlled || self.value_untracked() == outcome.next_value;
+                let accepted = !outcome.changed
+                    || !is_val_controlled
+                    || self.value_untracked() == outcome.next_value;
                 if accepted && let Some(next_input) = outcome.next_input_value {
                     let _ = self.set_input_value_with_context(next_input, true, ctx);
                 }
@@ -1013,12 +1020,8 @@ impl ComboboxRuntime {
             ComboboxMode::Multiple => {
                 let current = self.values_untracked();
                 let is_vals_controlled = self.state.values_ctl.is_controlled();
-                let outcome = apply_multiple_toggle(
-                    &current,
-                    target_value,
-                    &label,
-                    self.clear_on_deselect(),
-                );
+                let outcome =
+                    apply_multiple_toggle(&current, target_value, &label, self.clear_on_deselect());
                 let change_outcome = if outcome.changed {
                     self.set_values_with_context(outcome.next_values.clone(), ctx)
                 } else {
@@ -1167,7 +1170,9 @@ impl ComboboxRuntime {
             self.set_highlighted(next_hl, true);
         }
 
-        if outcome.trigger_select && let Some(hl) = highlighted {
+        if outcome.trigger_select
+            && let Some(hl) = highlighted
+        {
             self.select_item(&hl);
         }
     }

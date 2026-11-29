@@ -115,7 +115,10 @@ pub fn CommandRoot(props: CommandRootProps) -> Element {
     let mut vim_bindings = use_signal(|| props.vim_bindings);
     sync_signal(&mut vim_bindings, props.vim_bindings);
     let mut disable_pointer_selection = use_signal(|| props.disable_pointer_selection);
-    sync_signal(&mut disable_pointer_selection, props.disable_pointer_selection);
+    sync_signal(
+        &mut disable_pointer_selection,
+        props.disable_pointer_selection,
+    );
     let mut disable_initial_scroll = use_signal(|| props.disable_initial_scroll);
     sync_signal(&mut disable_initial_scroll, props.disable_initial_scroll);
     let resolved_columns = props.columns.filter(|&c| c > 0);

@@ -63,11 +63,7 @@ pub fn use_roving_focus_group(
     runtime
 }
 
-pub fn use_roving_focus_item(
-    roving: RovingFocusRuntime,
-    key: &str,
-    meta: RovingItemMeta,
-) {
+pub fn use_roving_focus_item(roving: RovingFocusRuntime, key: &str, meta: RovingItemMeta) {
     let tracked_key = use_hook(|| Rc::new(RefCell::new(key.to_string())));
 
     use_hook(|| {
@@ -331,14 +327,9 @@ impl RovingFocusRuntime {
         let fallback_current = self.current_tab_stop.peek().clone();
         let effective_current = current_key.or(fallback_current.as_deref());
 
-        resolve_next_stop_in_registry(
-            &config,
-            &reg,
-            effective_current,
-            key,
-            modifiers,
-            |meta| meta.focusable,
-        )
+        resolve_next_stop_in_registry(&config, &reg, effective_current, key, modifiers, |meta| {
+            meta.focusable
+        })
     }
 
     pub fn handle_keydown<F>(

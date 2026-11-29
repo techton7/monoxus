@@ -17,8 +17,7 @@ pub const NAVIGATION_MENU_RADIX_PREFIX: &str = "radix-navigation-menu";
 
 const MONOXUS_CSS_PREFIX: &str = "monoxus";
 
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct NavigationMenuGeometryVars {
     pub viewport_size: Option<NavigationMenuViewportSize>,
     pub indicator_position: Option<NavigationMenuIndicatorPosition>,
@@ -61,8 +60,14 @@ impl NavigationMenuGeometryVars {
         let mut vars = inner.viewport_css_variables_with_prefix(MONOXUS_CSS_PREFIX);
         let w = format!("{:.0}px", size.width);
         let h = format!("{:.0}px", size.height);
-        vars.push((format!("--{NAVIGATION_MENU_RADIX_PREFIX}-viewport-width"), w));
-        vars.push((format!("--{NAVIGATION_MENU_RADIX_PREFIX}-viewport-height"), h));
+        vars.push((
+            format!("--{NAVIGATION_MENU_RADIX_PREFIX}-viewport-width"),
+            w,
+        ));
+        vars.push((
+            format!("--{NAVIGATION_MENU_RADIX_PREFIX}-viewport-height"),
+            h,
+        ));
         vars
     }
 

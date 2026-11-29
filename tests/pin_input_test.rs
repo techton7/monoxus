@@ -1,5 +1,5 @@
-use monoxus::foundation::compose::project_attrs_as_child;
 use dioxus::prelude::*;
+use monoxus::foundation::compose::project_attrs_as_child;
 use monoxus::foundation::{compose::Slottable, shared::ScopeHandle};
 use monoxus::pin_input::*;
 
@@ -146,8 +146,7 @@ fn test_pin_input_attributes_and_as_child_projection_contract() {
     assert_eq!(disabled_cell.data_inactive(), Some(""));
     assert_eq!(disabled_cell.data_disabled(), Some(""));
 
-    let (_, proj_root, _) =
-        project_attrs_as_child(&root, "custom-root", Slottable::new("inner"));
+    let (_, proj_root, _) = project_attrs_as_child(&root, "custom-root", Slottable::new("inner"));
     assert_eq!(proj_root, root);
     let (_, proj_cell, _) =
         project_attrs_as_child(&active_cell, "custom-cell", Slottable::new("0"));
@@ -284,7 +283,11 @@ fn test_pin_input_cell_drop_unregisters_live_index_and_id() {
     dom.rebuild_in_place();
     dom.render_immediate(&mut dioxus::core::NoOpMutations);
 
-    let rt = rt_holder.0.borrow().clone().expect("PinInputRuntime captured");
+    let rt = rt_holder
+        .0
+        .borrow()
+        .clone()
+        .expect("PinInputRuntime captured");
     let (mut idx, mut id, mut mounted) = controls.borrow().expect("controls captured");
     assert_eq!(
         rt.cell_ids.borrow().get(&0).map(String::as_str),

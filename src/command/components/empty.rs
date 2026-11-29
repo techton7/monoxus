@@ -2,11 +2,7 @@ use dioxus::prelude::*;
 
 use crate::foundation::compose::{collect_user_attrs, merge_props, push_event_handler};
 
-use super::super::{
-    attrs::CommandEmptyAttrs,
-    runtime::CommandContext,
-    state::should_render_empty,
-};
+use super::super::{attrs::CommandEmptyAttrs, runtime::CommandContext, state::should_render_empty};
 
 #[derive(Clone, PartialEq, Props)]
 pub struct CommandEmptyProps {

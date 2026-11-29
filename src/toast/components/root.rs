@@ -255,22 +255,24 @@ pub(crate) fn render_toast_root(spec: ToastRootSpec) -> Element {
                 .with_actions(actions)
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "dismiss" => {
-                    if !effective_dismissible {
-                        return DispatchExecResult::ok()
-                            .with_host_error("toast is not dismissible");
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "dismiss" => {
+                        if !effective_dismissible {
+                            return DispatchExecResult::ok()
+                                .with_host_error("toast is not dismissible");
+                        }
+                        toast::dismiss(Some(agent_toast_id));
+                        DispatchExecResult::ok()
                     }
-                    toast::dismiss(Some(agent_toast_id));
-                    DispatchExecResult::ok()
-                }
-                "pause" => {
-                    TOAST_STORE.write().pause_all();
-                    DispatchExecResult::ok()
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported toast action: {other}")),
-            })
+                    "pause" => {
+                        TOAST_STORE.write().pause_all();
+                        DispatchExecResult::ok()
+                    }
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported toast action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );
@@ -545,22 +547,47 @@ pub(crate) fn render_toast_root(spec: ToastRootSpec) -> Element {
     base.push(Attribute::new("tabindex", "0", None, false));
     base.push(Attribute::new("role", attrs.role, None, false));
     base.push(Attribute::new("aria-live", attrs.aria_live, None, false));
-    base.push(Attribute::new("aria-atomic", attrs.aria_atomic, None, false));
+    base.push(Attribute::new(
+        "aria-atomic",
+        attrs.aria_atomic,
+        None,
+        false,
+    ));
     base.push(Attribute::new("data-sonner-toast", "", None, false));
     base.push(Attribute::new("data-mounted", mounted_flag, None, false));
-    base.push(Attribute::new("data-id", toast_id.0.to_string(), None, false));
+    base.push(Attribute::new(
+        "data-id",
+        toast_id.0.to_string(),
+        None,
+        false,
+    ));
     base.push(Attribute::new("data-state", attrs.data_state, None, false));
     base.push(Attribute::new("data-type", attrs.data_type, None, false));
-    base.push(Attribute::new("data-visible", attrs.data_visible, None, false));
+    base.push(Attribute::new(
+        "data-visible",
+        attrs.data_visible,
+        None,
+        false,
+    ));
     base.push(Attribute::new("data-front", attrs.data_front, None, false));
-    base.push(Attribute::new("data-expanded", attrs.data_expanded, None, false));
+    base.push(Attribute::new(
+        "data-expanded",
+        attrs.data_expanded,
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "data-dismissible",
         attrs.data_dismissible,
         None,
         false,
     ));
-    base.push(Attribute::new("data-position", attrs.data_position, None, false));
+    base.push(Attribute::new(
+        "data-position",
+        attrs.data_position,
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "data-x-position",
         attrs.data_x_position,
@@ -573,13 +600,14 @@ pub(crate) fn render_toast_root(spec: ToastRootSpec) -> Element {
         None,
         false,
     ));
-    base.push(Attribute::new("data-swipe-out", data_swipe_out, None, false));
+    base.push(Attribute::new(
+        "data-swipe-out",
+        data_swipe_out,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-swipe-direction", swipe_dir_val);
-    push_attr_opt(
-        &mut base,
-        "data-swiping",
-        is_swiping_val.then_some("true"),
-    );
+    push_attr_opt(&mut base, "data-swiping", is_swiping_val.then_some("true"));
     push_attr_opt(&mut base, "data-swiped", is_swiping_val.then_some("true"));
     base.push(Attribute::new("data-index", attrs.data_index, None, false));
     push_attr_opt(&mut base, "data-testid", data_testid);

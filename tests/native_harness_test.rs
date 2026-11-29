@@ -5,9 +5,9 @@
 //! relational geometry and focus contracts.
 
 use crate::common;
+use crate::playground_fixtures::playground_collapsible;
 use common::native_fixture::*;
 use dioxus::prelude::*;
-use crate::playground_fixtures::{playground_collapsible};
 use keyboard_types::{Code, Key, NamedKey};
 use monoxus::collapsible::{CollapsibleContent, CollapsibleRoot, CollapsibleTrigger};
 
@@ -61,7 +61,12 @@ fn test_native_harness_playground_collapsible_scenario() {
     assert_rect_non_empty(&harness, "#collapsible-content");
 
     // Relational geometry: Content must be vertically positioned below trigger
-    assert_relative_below(&harness, "#collapsible-trigger", "#collapsible-content", 10.0);
+    assert_relative_below(
+        &harness,
+        "#collapsible-trigger",
+        "#collapsible-content",
+        10.0,
+    );
 
     // Focus verification: Explicitly focus the trigger and assert active focus
     focus_node(&mut harness, "#collapsible-trigger");

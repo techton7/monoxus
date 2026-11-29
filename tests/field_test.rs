@@ -120,7 +120,10 @@ fn m2b_core_builders_and_controlled_select_flags_contract() {
     let pin_def = PinInputDefinition::new(pin_scope).with_invalid(true);
     assert!(pin_def.is_invalid());
     assert_eq!(pin_def.root_attributes(None).data_invalid(), Some(""));
-    assert_eq!(pin_def.cell_attributes(0, None, false).data_invalid(), Some(""));
+    assert_eq!(
+        pin_def.cell_attributes(0, None, false).data_invalid(),
+        Some("")
+    );
     let pin_in = pin_def
         .input_attributes(None, "12", PinInputSelection::empty(), None)
         .with_aria_describedby(Some("pin-d".to_string()))
@@ -335,8 +338,8 @@ fn field_optional_handler_toggle_never_panics_dioxus_5894() {
 
 #[cfg(feature = "native")]
 mod native_tests {
-    use super::*;
     use super::common::native_fixture::*;
+    use super::*;
     use monoxus::checkbox::{CheckboxRoot, CheckedState};
 
     /// FM-FLD-01: Dynamic mounted-only `aria-describedby` + `use_drop` + keyed swap `RegistrationToken`.
@@ -601,14 +604,26 @@ mod native_tests {
 
             let id1 = cb1.attr("id".into()).unwrap().to_owned();
             let id2 = cb2.attr("id".into()).unwrap().to_owned();
-            assert_ne!(id1, id2, "1:N FieldControl slots must emit distinct deterministic IDs");
+            assert_ne!(
+                id1, id2,
+                "1:N FieldControl slots must emit distinct deterministic IDs"
+            );
 
             assert_eq!(label1.attr("for".into()), Some(id1.as_str()));
             assert_eq!(label2.attr("for".into()), Some(id2.as_str()));
 
-            assert_eq!(fs.attr("aria-describedby".into()), Some("fm02-desc fm02-err"));
-            assert_eq!(cb1.attr("aria-describedby".into()), Some("fm02-desc fm02-err"));
-            assert_eq!(cb2.attr("aria-describedby".into()), Some("fm02-desc fm02-err"));
+            assert_eq!(
+                fs.attr("aria-describedby".into()),
+                Some("fm02-desc fm02-err")
+            );
+            assert_eq!(
+                cb1.attr("aria-describedby".into()),
+                Some("fm02-desc fm02-err")
+            );
+            assert_eq!(
+                cb2.attr("aria-describedby".into()),
+                Some("fm02-desc fm02-err")
+            );
             assert_eq!(cb1.attr("aria-labelledby".into()), Some("fm02-label-1"));
             assert_eq!(cb2.attr("aria-labelledby".into()), Some("fm02-label-2"));
 
@@ -715,7 +730,13 @@ mod native_tests {
         drain_polls_and_resolve(&mut harness);
         {
             let base = harness.base();
-            for sel in ["#fm03-root", "#fm03-label", "#fm03-input", "#fm03-desc", "#fm03-err"] {
+            for sel in [
+                "#fm03-root",
+                "#fm03-label",
+                "#fm03-input",
+                "#fm03-desc",
+                "#fm03-err",
+            ] {
                 let node = base.get_node(harness.node(sel)).unwrap();
                 assert_eq!(
                     node.attr("data-invalid".into()),
@@ -728,7 +749,11 @@ mod native_tests {
                 "Multiple deduplicated errors must render a <ul> list"
             );
             let li_nodes = harness.query_all("#fm03-err ul li");
-            assert_eq!(li_nodes.len(), 2, "Duplicate error messages must be deduplicated");
+            assert_eq!(
+                li_nodes.len(),
+                2,
+                "Duplicate error messages must be deduplicated"
+            );
         }
     }
 
@@ -1212,7 +1237,9 @@ mod native_tests {
         // 1. Valid state: auto-bound IDs & Label `for`, data-invalid & aria-invalid omitted everywhere
         {
             let base = harness.base();
-            let cb = base.get_node(harness.node("[data-probe='m2a-cb']")).unwrap();
+            let cb = base
+                .get_node(harness.node("[data-probe='m2a-cb']"))
+                .unwrap();
             let l_cb = base.get_node(harness.node("#m2a-l-cb")).unwrap();
             let cb_ind = base.get_node(harness.node("#m2a-cb-ind")).unwrap();
             assert_eq!(l_cb.attr("for".into()), cb.attr("id".into()));
@@ -1222,7 +1249,9 @@ mod native_tests {
             assert_eq!(cb.attr("data-invalid".into()), None);
             assert_eq!(cb_ind.attr("data-invalid".into()), None);
 
-            let sw = base.get_node(harness.node("[data-probe='m2a-sw']")).unwrap();
+            let sw = base
+                .get_node(harness.node("[data-probe='m2a-sw']"))
+                .unwrap();
             let l_sw = base.get_node(harness.node("#m2a-l-sw")).unwrap();
             let sw_thumb = base.get_node(harness.node("#m2a-sw-thumb")).unwrap();
             assert_eq!(l_sw.attr("for".into()), sw.attr("id".into()));
@@ -1238,7 +1267,9 @@ mod native_tests {
             assert_eq!(rg.attr("data-invalid".into()), None);
             assert_eq!(rg_item.attr("data-invalid".into()), None);
 
-            let tgl = base.get_node(harness.node("[data-probe='m2a-toggle']")).unwrap();
+            let tgl = base
+                .get_node(harness.node("[data-probe='m2a-toggle']"))
+                .unwrap();
             let l_tgl = base.get_node(harness.node("#m2a-l-tg-single")).unwrap();
             assert_eq!(l_tgl.attr("for".into()), tgl.attr("id".into()));
             assert_eq!(tgl.attr("aria-describedby".into()), Some("m2a-d-tg-single"));
@@ -1255,7 +1286,9 @@ mod native_tests {
             // FieldSet Label auto-for rules + data-disabled inheritance
             let fs_direct_lbl = base.get_node(harness.node("#m2a-fs-direct-label")).unwrap();
             let fs_ctrl_lbl = base.get_node(harness.node("#m2a-fs-ctrl-label")).unwrap();
-            let fs_cb = base.get_node(harness.node("[data-probe='m2a-fs-cb']")).unwrap();
+            let fs_cb = base
+                .get_node(harness.node("[data-probe='m2a-fs-cb']"))
+                .unwrap();
             assert_eq!(
                 fs_direct_lbl.attr("for".into()),
                 None,
@@ -1274,7 +1307,10 @@ mod native_tests {
                 ("[data-probe='m2a-cb']", "m2a-d-cb m2a-e-cb"),
                 ("[data-probe='m2a-sw']", "m2a-d-sw m2a-e-sw"),
                 ("#m2a-rg-root", "m2a-d-rg m2a-e-rg"),
-                ("[data-probe='m2a-toggle']", "m2a-d-tg-single m2a-e-tg-single"),
+                (
+                    "[data-probe='m2a-toggle']",
+                    "m2a-d-tg-single m2a-e-tg-single",
+                ),
                 ("#m2a-tg-grp-root", "m2a-d-tg-grp m2a-e-tg-grp"),
                 ("#m2a-fs-cbg", "m2a-d-fs m2a-e-fs"),
             ] {
@@ -1493,9 +1529,7 @@ mod native_tests {
             let base = harness.base();
             let probe = base.get_node(harness.node("#m2b-sel-probe")).unwrap();
             assert_eq!(probe.attr("data-rejected".into()), Some("b"));
-            let val_node = base
-                .get_node(harness.node("#m2b-sel-reject-val"))
-                .unwrap();
+            let val_node = base.get_node(harness.node("#m2b-sel-reject-val")).unwrap();
             assert_eq!(val_node.text_content().trim(), "Alpha");
             let hidden = base
                 .get_node(harness.node("input[name='reject_sel']"))
@@ -1505,9 +1539,7 @@ mod native_tests {
                 Some("a"),
                 "Rejecting controlled SelectRoot must keep hidden input at 'a'"
             );
-            let trig = base
-                .get_node(harness.node("#m2b-sel-reject-trig"))
-                .unwrap();
+            let trig = base.get_node(harness.node("#m2b-sel-reject-trig")).unwrap();
             assert_eq!(trig.attr("data-state".into()), Some("closed"));
         }
         // Re-open rejecting select and verify aria-selected is still on 'a', not 'b'
@@ -1532,9 +1564,7 @@ mod native_tests {
         drain_polls_and_resolve(&mut harness);
         {
             let base = harness.base();
-            let val_node = base
-                .get_node(harness.node("#m2b-sel-accept-val"))
-                .unwrap();
+            let val_node = base.get_node(harness.node("#m2b-sel-accept-val")).unwrap();
             assert_eq!(val_node.text_content().trim(), "Beta");
             let hidden = base
                 .get_node(harness.node("input[name='accept_sel']"))
@@ -1545,9 +1575,7 @@ mod native_tests {
         drain_polls_and_resolve(&mut harness);
         {
             let base = harness.base();
-            let val_node = base
-                .get_node(harness.node("#m2b-sel-accept-val"))
-                .unwrap();
+            let val_node = base.get_node(harness.node("#m2b-sel-accept-val")).unwrap();
             assert_eq!(
                 val_node.text_content().trim(),
                 "Alpha",
@@ -2087,9 +2115,7 @@ mod native_tests {
         assert_native_focus_id(&harness, "m2b-pin-global-input");
         {
             let base = harness.base();
-            let pin_root = base
-                .get_node(harness.node("#m2b-pin-global-root"))
-                .unwrap();
+            let pin_root = base.get_node(harness.node("#m2b-pin-global-root")).unwrap();
             let pin_input = base
                 .get_node(harness.node("#m2b-pin-global-input"))
                 .unwrap();
@@ -3369,10 +3395,23 @@ mod native_tests {
         let base = harness.base();
 
         // 1. DatePickerRoot is_invalid_override: Some(true)
-        for sel in ["#m3a-inv-dp-in", "#m3a-inv-dp-seg-month", "#m3a-inv-dp-seg-day", "#m3a-inv-dp-seg-year"] {
+        for sel in [
+            "#m3a-inv-dp-in",
+            "#m3a-inv-dp-seg-month",
+            "#m3a-inv-dp-seg-day",
+            "#m3a-inv-dp-seg-year",
+        ] {
             let node = base.get_node(harness.node(sel)).unwrap();
-            assert_eq!(node.attr("data-invalid".into()), Some(""), "{sel} must emit data-invalid=\"\"");
-            assert_eq!(node.attr("aria-invalid".into()), Some("true"), "{sel} must emit aria-invalid=\"true\"");
+            assert_eq!(
+                node.attr("data-invalid".into()),
+                Some(""),
+                "{sel} must emit data-invalid=\"\""
+            );
+            assert_eq!(
+                node.attr("aria-invalid".into()),
+                Some("true"),
+                "{sel} must emit aria-invalid=\"true\""
+            );
         }
 
         // 2. DateRangePickerRoot is_invalid_override: Some(true)
@@ -3383,8 +3422,16 @@ mod native_tests {
             "#m3a-inv-drp-end-day",
         ] {
             let node = base.get_node(harness.node(sel)).unwrap();
-            assert_eq!(node.attr("data-invalid".into()), Some(""), "{sel} must emit data-invalid=\"\"");
-            assert_eq!(node.attr("aria-invalid".into()), Some("true"), "{sel} must emit aria-invalid=\"true\"");
+            assert_eq!(
+                node.attr("data-invalid".into()),
+                Some(""),
+                "{sel} must emit data-invalid=\"\""
+            );
+            assert_eq!(
+                node.attr("aria-invalid".into()),
+                Some("true"),
+                "{sel} must emit aria-invalid=\"true\""
+            );
         }
 
         // 3. Combobox inside FieldRoot + FieldControl
@@ -3406,7 +3453,9 @@ mod native_tests {
 
         // 4. DateField inside FieldRoot
         let df_in = base.get_node(harness.node("#m3a-df-fld-in")).unwrap();
-        let df_seg = base.get_node(harness.node("#m3a-df-fld-seg-month")).unwrap();
+        let df_seg = base
+            .get_node(harness.node("#m3a-df-fld-seg-month"))
+            .unwrap();
         assert_eq!(df_in.attr("aria-invalid".into()), Some("true"));
         assert_eq!(df_in.attr("data-invalid".into()), Some(""));
         assert_eq!(df_in.attr("aria-required".into()), Some("true"));
@@ -3419,7 +3468,9 @@ mod native_tests {
 
         // 5. DateRangeField inside FieldRoot
         let drf_root = base.get_node(harness.node("#m3a-drf-fld-root")).unwrap();
-        let drf_seg = base.get_node(harness.node("#m3a-drf-fld-seg-month")).unwrap();
+        let drf_seg = base
+            .get_node(harness.node("#m3a-drf-fld-seg-month"))
+            .unwrap();
         assert_eq!(drf_root.attr("aria-invalid".into()), Some("true"));
         assert_eq!(drf_root.attr("data-invalid".into()), Some(""));
         assert_eq!(
@@ -3449,8 +3500,8 @@ mod native_tests {
 
         let mut attach_df_focus_out = use_signal(|| false);
         let mut df_late_out = use_signal(|| 0_u32);
-        let df_focus_out = attach_df_focus_out()
-            .then(|| EventHandler::new(move |_: FocusEvent| df_late_out += 1));
+        let df_focus_out =
+            attach_df_focus_out().then(|| EventHandler::new(move |_: FocusEvent| df_late_out += 1));
 
         let mut cbx_val = use_signal(|| Some("a".to_string()));
         let mut cbx_allow_change = use_signal(|| true);
@@ -3606,7 +3657,9 @@ mod native_tests {
                 Some("b"),
                 "Rejected ReadOnly reset must leave controlled signal at 'b'"
             );
-            let hidden = base.get_node(harness.node("input[name='audit_cbx']")).unwrap();
+            let hidden = base
+                .get_node(harness.node("input[name='audit_cbx']"))
+                .unwrap();
             assert_eq!(hidden.attr("value".into()), Some("b"));
             let cbx_in = base.get_node(harness.node("#m3a-audit-cbx-in")).unwrap();
             assert_eq!(

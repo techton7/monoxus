@@ -14,9 +14,8 @@ use super::{
     relationships::CommandRelationships,
     score::compute_command_score,
     state::{
-        CommandRegistry, resolve_command_navigation, select_by_group,
-        select_by_index, select_by_item, select_first_valid_item, should_render_group,
-        should_render_item,
+        CommandRegistry, resolve_command_navigation, select_by_group, select_by_index,
+        select_by_item, select_first_valid_item, should_render_group, should_render_item,
     },
     types::{CommandNavKey, CommandNavModifiers, CommandStateSnapshot},
 };
@@ -328,9 +327,7 @@ impl CommandContext {
                 .find(|g| g.value == group_value.trim())
                 .is_some_and(|g| g.heading_id == heading_id)
         });
-        if !already_matches
-            && let Ok(mut reg) = self.registry.try_write()
-        {
+        if !already_matches && let Ok(mut reg) = self.registry.try_write() {
             reg.set_group_heading(group_value, heading_id);
         }
     }

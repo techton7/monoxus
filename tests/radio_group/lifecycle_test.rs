@@ -279,9 +279,24 @@ mod native_tests {
         // Initially "first" is selected and active tab stop
         {
             let base = harness.base();
-            assert_eq!(base.get_node(item_first_id).unwrap().attr("aria-checked".into()), Some("true"));
-            assert_eq!(base.get_node(item_first_id).unwrap().attr("tabindex".into()), Some("0"));
-            assert_eq!(base.get_node(item_second_id).unwrap().attr("tabindex".into()), Some("-1"));
+            assert_eq!(
+                base.get_node(item_first_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("true")
+            );
+            assert_eq!(
+                base.get_node(item_first_id)
+                    .unwrap()
+                    .attr("tabindex".into()),
+                Some("0")
+            );
+            assert_eq!(
+                base.get_node(item_second_id)
+                    .unwrap()
+                    .attr("tabindex".into()),
+                Some("-1")
+            );
         }
 
         // Unmount "item-first"
@@ -293,7 +308,9 @@ mod native_tests {
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_second_id_after).unwrap().attr("tabindex".into()),
+                base.get_node(item_second_id_after)
+                    .unwrap()
+                    .attr("tabindex".into()),
                 Some("0"),
                 "Unmounting active item must recover tabindex=0 on first remaining enabled item"
             );
@@ -311,10 +328,26 @@ mod native_tests {
         // Initially item-1 is selected and has tabindex="0"
         {
             let base = harness.base();
-            assert_eq!(base.get_node(ctrl_1_id).unwrap().attr("aria-checked".into()), Some("true"));
-            assert_eq!(base.get_node(ctrl_1_id).unwrap().attr("tabindex".into()), Some("0"));
-            assert_eq!(base.get_node(ctrl_2_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(ctrl_2_id).unwrap().attr("tabindex".into()), Some("-1"));
+            assert_eq!(
+                base.get_node(ctrl_1_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("true")
+            );
+            assert_eq!(
+                base.get_node(ctrl_1_id).unwrap().attr("tabindex".into()),
+                Some("0")
+            );
+            assert_eq!(
+                base.get_node(ctrl_2_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(ctrl_2_id).unwrap().attr("tabindex".into()),
+                Some("-1")
+            );
         }
 
         // Click external button to update controlled value to "item-2"
@@ -323,9 +356,22 @@ mod native_tests {
         // Now item-2 is aria-checked="true" and tabindex="0", item-1 is unchecked and tabindex="-1"
         {
             let base = harness.base();
-            assert_eq!(base.get_node(ctrl_1_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(ctrl_1_id).unwrap().attr("tabindex".into()), Some("-1"));
-            assert_eq!(base.get_node(ctrl_2_id).unwrap().attr("aria-checked".into()), Some("true"));
+            assert_eq!(
+                base.get_node(ctrl_1_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(ctrl_1_id).unwrap().attr("tabindex".into()),
+                Some("-1")
+            );
+            assert_eq!(
+                base.get_node(ctrl_2_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("true")
+            );
             assert_eq!(
                 base.get_node(ctrl_2_id).unwrap().attr("tabindex".into()),
                 Some("0"),
@@ -348,39 +394,84 @@ mod native_tests {
         assert!(harness.query("#ind-pro").is_none());
         {
             let base = harness.base();
-            assert_eq!(base.get_node(starter_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(starter_id).unwrap().attr("tabindex".into()), Some("0"));
-            assert_eq!(base.get_node(pro_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(pro_id).unwrap().attr("tabindex".into()), Some("-1"));
+            assert_eq!(
+                base.get_node(starter_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(starter_id).unwrap().attr("tabindex".into()),
+                Some("0")
+            );
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("tabindex".into()),
+                Some("-1")
+            );
         }
 
         // 2. User selects "pro" -> parent updates `value: Some("pro")`, child item & indicator reflect "pro"
         click_and_pump(&mut harness, "#ctrl-pro");
-        assert!(harness.query("#ind-pro").is_some(), "#ind-pro must mount when selected");
+        assert!(
+            harness.query("#ind-pro").is_some(),
+            "#ind-pro must mount when selected"
+        );
         {
             let base = harness.base();
-            assert_eq!(base.get_node(pro_id).unwrap().attr("aria-checked".into()), Some("true"));
-            assert_eq!(base.get_node(pro_id).unwrap().attr("data-state".into()), Some("checked"));
-            assert_eq!(base.get_node(pro_id).unwrap().attr("tabindex".into()), Some("0"));
-            assert_eq!(base.get_node(starter_id).unwrap().attr("tabindex".into()), Some("-1"));
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("aria-checked".into()),
+                Some("true")
+            );
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("data-state".into()),
+                Some("checked")
+            );
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("tabindex".into()),
+                Some("0")
+            );
+            assert_eq!(
+                base.get_node(starter_id).unwrap().attr("tabindex".into()),
+                Some("-1")
+            );
         }
 
         // 3. Parent resets `value: Some("")` -> returns to unselected cleanly with zero panic!
         click_and_pump(&mut harness, "#reset-ctrl-empty-btn");
         advance_frame_and_pump(&mut harness, 0.016);
-        assert!(harness.query("#ind-pro").is_none(), "#ind-pro must unmount after controlled clear");
+        assert!(
+            harness.query("#ind-pro").is_none(),
+            "#ind-pro must unmount after controlled clear"
+        );
         {
             let base = harness.base();
-            assert_eq!(base.get_node(pro_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(pro_id).unwrap().attr("data-state".into()), Some("unchecked"));
-            assert_eq!(base.get_node(starter_id).unwrap().attr("tabindex".into()), Some("0"));
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(pro_id).unwrap().attr("data-state".into()),
+                Some("unchecked")
+            );
+            assert_eq!(
+                base.get_node(starter_id).unwrap().attr("tabindex".into()),
+                Some("0")
+            );
         }
 
         // 4. Re-selecting "pro" after controlled reset continues to work cleanly (no stale callback closure)
         click_and_pump(&mut harness, "#ctrl-pro");
         assert!(harness.query("#ind-pro").is_some());
         assert_eq!(
-            harness.base().get_node(pro_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(pro_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
     }
@@ -401,24 +492,64 @@ mod native_tests {
         // Initially enabled, editable, LTR
         {
             let base = harness.base();
-            assert_eq!(base.get_node(root_id).unwrap().attr("dir".into()), Some("ltr"));
-            assert_eq!(base.get_node(item_a_id).unwrap().attr("data-disabled".into()), None);
-            assert_eq!(base.get_node(ind_a_id).unwrap().attr("data-disabled".into()), None);
-            assert_eq!(base.get_node(item_a_id).unwrap().attr("data-readonly".into()), None);
+            assert_eq!(
+                base.get_node(root_id).unwrap().attr("dir".into()),
+                Some("ltr")
+            );
+            assert_eq!(
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("data-disabled".into()),
+                None
+            );
+            assert_eq!(
+                base.get_node(ind_a_id)
+                    .unwrap()
+                    .attr("data-disabled".into()),
+                None
+            );
+            assert_eq!(
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("data-readonly".into()),
+                None
+            );
         }
 
         // 1. Toggle `read_only = true` -> propagates `data-readonly=""` to root, items, and indicator; blocks click selection
         click_and_pump(&mut harness, "#toggle-readonly-btn");
         {
             let base = harness.base();
-            assert_eq!(base.get_node(root_id).unwrap().attr("aria-readonly".into()), Some("true"));
-            assert_eq!(base.get_node(item_a_id).unwrap().attr("data-readonly".into()), Some(""));
-            assert_eq!(base.get_node(item_b_id).unwrap().attr("data-readonly".into()), Some(""));
-            assert_eq!(base.get_node(ind_a_id).unwrap().attr("data-readonly".into()), Some(""));
+            assert_eq!(
+                base.get_node(root_id).unwrap().attr("aria-readonly".into()),
+                Some("true")
+            );
+            assert_eq!(
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("data-readonly".into()),
+                Some("")
+            );
+            assert_eq!(
+                base.get_node(item_b_id)
+                    .unwrap()
+                    .attr("data-readonly".into()),
+                Some("")
+            );
+            assert_eq!(
+                base.get_node(ind_a_id)
+                    .unwrap()
+                    .attr("data-readonly".into()),
+                Some("")
+            );
         }
         click_and_pump(&mut harness, "#dyn-b");
         assert_eq!(
-            harness.base().get_node(item_a_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(item_a_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Dynamic read_only=true must block item selection"
         );
@@ -433,9 +564,17 @@ mod native_tests {
         );
         harness.base_mut().set_focus_to(item_a_id);
         harness.pump();
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_eq!(
-            harness.base().get_node(item_b_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(item_b_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Dynamic RTL update must make ArrowLeft advance from A to B"
         );
@@ -445,10 +584,30 @@ mod native_tests {
         click_and_pump(&mut harness, "#toggle-disabled-btn");
         {
             let base = harness.base();
-            assert!(base.get_node(item_a_id).unwrap().attr("disabled".into()).is_some());
-            assert!(base.get_node(item_b_id).unwrap().attr("disabled".into()).is_some());
-            assert_eq!(base.get_node(item_b_id).unwrap().attr("data-disabled".into()), Some(""));
-            assert_eq!(base.get_node(ind_b_id).unwrap().attr("data-disabled".into()), Some(""));
+            assert!(
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("disabled".into())
+                    .is_some()
+            );
+            assert!(
+                base.get_node(item_b_id)
+                    .unwrap()
+                    .attr("disabled".into())
+                    .is_some()
+            );
+            assert_eq!(
+                base.get_node(item_b_id)
+                    .unwrap()
+                    .attr("data-disabled".into()),
+                Some("")
+            );
+            assert_eq!(
+                base.get_node(ind_b_id)
+                    .unwrap()
+                    .attr("data-disabled".into()),
+                Some("")
+            );
         }
     }
 

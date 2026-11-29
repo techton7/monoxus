@@ -15,9 +15,7 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use monoxus::accessible_icon::AccessibleIcon;
-use monoxus::accordion::{
-    AccordionItem, AccordionRoot, AccordionTrigger,
-};
+use monoxus::accordion::{AccordionItem, AccordionRoot, AccordionTrigger};
 use monoxus::agent::{
     ActionCall, AgentBoundary, AgentBridgeHandle, AgentError, AgentHints, AgentProvider,
     AgentReply, AgentRequest, ApprovalDecision, REDACTED_PLACEHOLDER, SnapshotValue, StepOutcome,
@@ -506,7 +504,10 @@ fn transition_gate_reentrant_clamp_back_supersedes_outer_transition() {
                         // and returns `Unchanged` because owned value is already 10.
                         let inner_outcome = inner_ctl.set_with_context(
                             10,
-                            ChangeContext::new(ChangeReason::ValueChange, ChangeSource::Programmatic),
+                            ChangeContext::new(
+                                ChangeReason::ValueChange,
+                                ChangeSource::Programmatic,
+                            ),
                         );
                         assert_eq!(inner_outcome, ChangeOutcome::Unchanged);
                     }
@@ -586,7 +587,10 @@ fn slider_and_rating_group_bitwise_nan_equality_no_infinite_sync_loop() {
     flush_vdom(&mut dom);
     flush_vdom(&mut dom);
 
-    assert!(!nan_sync_changed.get(), "sync_f64_signal must treat NaN == NaN bitwise");
+    assert!(
+        !nan_sync_changed.get(),
+        "sync_f64_signal must treat NaN == NaN bitwise"
+    );
     assert!(
         render_count.get() <= 3,
         "NaN controlled props must not cause infinite sync loops (renders={})",
@@ -748,11 +752,15 @@ fn nested_overlay_escape_and_outside_press_allow_propagation_headless() {
 
         assert!(child.is_topmost_for_outside_press());
         assert!(!parent.is_topmost_for_outside_press());
-        assert!(!is_topmost_overlay_layer_for_outside_press("s25-parent-layer"));
+        assert!(!is_topmost_overlay_layer_for_outside_press(
+            "s25-parent-layer"
+        ));
 
         mark_outside_press_propagating("s25-child-layer");
         assert!(parent.is_topmost_for_outside_press());
-        assert!(is_topmost_overlay_layer_for_outside_press("s25-parent-layer"));
+        assert!(is_topmost_overlay_layer_for_outside_press(
+            "s25-parent-layer"
+        ));
 
         clear_outside_press_propagating();
         assert!(!parent.is_topmost_for_outside_press());
@@ -820,7 +828,10 @@ fn agent_reentrant_callback_mounts_unmounts_siblings_and_reads_snapshot_without_
         target: TargetQuery::parse("reentrant-switch"),
         call: ActionCall::new("toggle"),
     });
-    assert!(matches!(reply, AgentReply::Step(StepOutcome::Applied { .. })));
+    assert!(matches!(
+        reply,
+        AgentReply::Step(StepOutcome::Applied { .. })
+    ));
     assert_eq!(snapshot_len_during_cb.get(), 1);
     assert_eq!(bridge.registry_snapshot().turn_state, TurnState::Idle);
 
@@ -832,7 +843,10 @@ fn agent_reentrant_callback_mounts_unmounts_siblings_and_reads_snapshot_without_
         target: TargetQuery::parse("reentrant-switch"),
         call: ActionCall::new("toggle"),
     });
-    assert!(matches!(reply2, AgentReply::Step(StepOutcome::Applied { .. })));
+    assert!(matches!(
+        reply2,
+        AgentReply::Step(StepOutcome::Applied { .. })
+    ));
     assert_eq!(snapshot_len_during_cb.get(), 2);
 
     flush_vdom(&mut dom);
@@ -1092,9 +1106,7 @@ fn agent_boundary_nested_inheritance_propagates_monotonically() {
 
     // Hidden child is omitted from visible snapshot.
     assert!(
-        snap.components
-            .iter()
-            .all(|c| c.meta.label != "hidden-btn"),
+        snap.components.iter().all(|c| c.meta.label != "hidden-btn"),
         "hidden boundary child must not appear in snapshot"
     );
 
@@ -1343,7 +1355,10 @@ fn agent_concrete_primitive_behaviors_pin_reveals_alert_button_slider_readonly()
         other => panic!("expected NeedsApproval for AlertDialogAction, got {other:?}"),
     };
     let denied = bridge.resume_approval(action_approval_id, ApprovalDecision::Deny);
-    assert!(matches!(denied, AgentReply::Step(StepOutcome::Denied { .. })));
+    assert!(matches!(
+        denied,
+        AgentReply::Step(StepOutcome::Denied { .. })
+    ));
 
     let cancel_res = bridge.handle_request(AgentRequest::Act {
         target: TargetQuery::parse("cancel-delete"),
@@ -1544,7 +1559,10 @@ fn agent_33_interactive_primitives_register_and_10_display_primitives_register_z
             bridge_slot: Rc::clone(&display_bridge),
         },
     );
-    let disp_bridge = display_bridge.borrow().clone().expect("display bridge ready");
+    let disp_bridge = display_bridge
+        .borrow()
+        .clone()
+        .expect("display bridge ready");
     assert!(
         disp_bridge.registry_snapshot().components.is_empty(),
         "10 display/structural primitives must register 0 agent surfaces (S2-DIV-04), got {:?}",
@@ -1603,7 +1621,10 @@ fn agent_webmcp_tool_list_strictly_exposes_three_tools_and_zero_bloat_fast_path(
             saw_bridge: Rc::clone(&saw_bridge),
         },
     );
-    assert!(!saw_bridge.get(), "use_agent_bridge() must be None outside AgentProvider");
+    assert!(
+        !saw_bridge.get(),
+        "use_agent_bridge() must be None outside AgentProvider"
+    );
 }
 
 // ============================================================================
@@ -2071,13 +2092,13 @@ fn diagnostics_detached_handle_action_once_per_verb_and_never_on_reads_or_after_
 #[cfg(feature = "native")]
 mod native_tests {
     use super::*;
-    use dioxus::prelude::keyboard_types::{Code, Key, NamedKey};
-    use monoxus::popover::{PopoverContent, PopoverPortal};
-    use monoxus::tooltip::{TooltipContent, TooltipPortal};
     use crate::common::native_fixture::{
         NATIVE_TEST_LOCK, mount_native_scenario, mount_native_scenario_with_props,
         send_key_and_pump,
     };
+    use dioxus::prelude::keyboard_types::{Code, Key, NamedKey};
+    use monoxus::popover::{PopoverContent, PopoverPortal};
+    use monoxus::tooltip::{TooltipContent, TooltipPortal};
 
     #[test]
     fn native_nested_escape_popover_inside_dialog_respects_allow_propagation() {

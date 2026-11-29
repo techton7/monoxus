@@ -5,7 +5,8 @@ use std::{future::Future, pin::pin, task::Context, time::Duration};
 use dioxus::prelude::*;
 use monoxus::avatar::{
     AVATAR_PARTS, Avatar, AvatarFallback, AvatarImage, AvatarImageLoadingStatus, AvatarPart,
-    AvatarRoot, AvatarStateMachine, Fallback, Image, };
+    AvatarRoot, AvatarStateMachine, Fallback, Image,
+};
 use monoxus::foundation::compose::Slottable;
 
 fn poll_once<F: Future>(future: F) {
@@ -245,7 +246,9 @@ fn test_native_avatar_fallback_delay_does_not_restart_on_status_transition() {
         "FM-W2-AVA: AvatarFallback must appear once delay_ms elapses"
     );
     assert_eq!(
-        harness.attr("#ava-delay-fallback", "data-status").as_deref(),
+        harness
+            .attr("#ava-delay-fallback", "data-status")
+            .as_deref(),
         Some("idle")
     );
 
@@ -256,7 +259,9 @@ fn test_native_avatar_fallback_delay_does_not_restart_on_status_transition() {
         "FM-W2-AVA: Idle -> Loading after delay must not restart timer or hide fallback"
     );
     assert_eq!(
-        harness.attr("#ava-delay-fallback", "data-status").as_deref(),
+        harness
+            .attr("#ava-delay-fallback", "data-status")
+            .as_deref(),
         Some("loading")
     );
 
@@ -267,7 +272,9 @@ fn test_native_avatar_fallback_delay_does_not_restart_on_status_transition() {
         "FM-W2-AVA: Loading -> Error after delay must not restart timer or hide fallback"
     );
     assert_eq!(
-        harness.attr("#ava-delay-fallback", "data-status").as_deref(),
+        harness
+            .attr("#ava-delay-fallback", "data-status")
+            .as_deref(),
         Some("error")
     );
 

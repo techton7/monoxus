@@ -108,13 +108,9 @@ pub fn AccordionRoot(props: AccordionRootProps) -> Element {
 
     let has_explicit_default = default_value.is_some() || default_values.is_some();
     let controlled_values = match mode {
-        AccordionMode::Single { .. } => value.map(|v| {
-            if v.is_empty() {
-                Vec::new()
-            } else {
-                vec![v]
-            }
-        }),
+        AccordionMode::Single { .. } => {
+            value.map(|v| if v.is_empty() { Vec::new() } else { vec![v] })
+        }
         AccordionMode::Multiple => values,
     };
     let default_vals = match mode {
@@ -261,9 +257,8 @@ pub fn AccordionRoot(props: AccordionRootProps) -> Element {
                         let mut parsed = Vec::with_capacity(items.len());
                         for item in items {
                             let SnapshotValue::Text(s) = item else {
-                                return DispatchExecResult::ok().with_host_error(
-                                    "all elements of 'values' must be strings",
-                                );
+                                return DispatchExecResult::ok()
+                                    .with_host_error("all elements of 'values' must be strings");
                             };
                             parsed.push(s.clone());
                         }
@@ -275,9 +270,8 @@ pub fn AccordionRoot(props: AccordionRootProps) -> Element {
                             vec![s.clone()]
                         }
                     } else {
-                        return DispatchExecResult::ok().with_host_error(
-                            "missing or invalid argument 'value' or 'values'",
-                        );
+                        return DispatchExecResult::ok()
+                            .with_host_error("missing or invalid argument 'value' or 'values'");
                     };
                     let expected: Vec<SnapshotValue> =
                         next.iter().cloned().map(SnapshotValue::Text).collect();
@@ -475,8 +469,18 @@ pub fn AccordionHeader(props: AccordionHeaderProps) -> Element {
     let mut base = Vec::with_capacity(9);
     base.push(Attribute::new("id", attrs.id().to_string(), None, false));
     base.push(Attribute::new("role", attrs.role(), None, false));
-    base.push(Attribute::new("aria-level", clamped_str.clone(), None, false));
-    base.push(Attribute::new("data-heading-level", clamped_str, None, false));
+    base.push(Attribute::new(
+        "aria-level",
+        clamped_str.clone(),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-heading-level",
+        clamped_str,
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "data-state",
         attrs.data_state_str(),
@@ -594,7 +598,12 @@ pub fn AccordionTrigger(props: AccordionTriggerProps) -> Element {
         attrs.aria_controls().map(str::to_owned),
     );
     push_attr_opt(&mut base, "aria-disabled", attrs.aria_disabled());
-    base.push(Attribute::new("tabindex", attrs.tabindex().to_string(), None, false));
+    base.push(Attribute::new(
+        "tabindex",
+        attrs.tabindex().to_string(),
+        None,
+        false,
+    ));
     if attrs.is_disabled() {
         base.push(Attribute::new("disabled", true, None, false));
     }
@@ -623,9 +632,7 @@ pub fn AccordionTrigger(props: AccordionTriggerProps) -> Element {
             ListenerCallback::<PlatformEventData>::new(move |_: Event<PlatformEventData>| {
                 if !(*item_ctx.disabled.peek() || focus_runtime.is_disabled_peek()) {
                     let focus_val = item_ctx.value.peek().clone();
-                    focus_runtime
-                        .roving()
-                        .set_current_tab_stop(Some(focus_val));
+                    focus_runtime.roving().set_current_tab_stop(Some(focus_val));
                 }
             })
             .erase(),
@@ -776,8 +783,7 @@ pub fn AccordionContent(props: AccordionContentProps) -> Element {
 
     let is_hidden = !(is_open || is_present);
     let css_vars = disclosure.size().map(format_accordion_css_vars);
-    let base_style =
-        merge_disclosure_styles(None, disclosure.guard_style(), css_vars.as_deref());
+    let base_style = merge_disclosure_styles(None, disclosure.guard_style(), css_vars.as_deref());
 
     let mut base = Vec::with_capacity(12);
     base.push(Attribute::new("id", attrs.id().to_string(), None, false));

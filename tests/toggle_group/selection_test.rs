@@ -4,9 +4,7 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 use monoxus::{
     foundation::shared::ScopeHandle,
-    toggle_group::{
-        ToggleGroup, ToggleGroupItem, ToggleGroupMode, ToggleGroupRoot,
-    },
+    toggle_group::{ToggleGroup, ToggleGroupItem, ToggleGroupMode, ToggleGroupRoot},
 };
 
 #[test]

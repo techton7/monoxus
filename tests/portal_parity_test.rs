@@ -260,13 +260,23 @@ fn fm_prt_1_all_seven_portals_teleport_default_and_named_and_guard_drop() {
         "expected >= 7 default-host teleports (all 7 portals), got {ops:?}"
     );
     let expected_ids = [
-        ScopeHandle::root("tooltip").child("prt1-tt").qualify("portal"),
-        ScopeHandle::root("popover").child("prt1-pop").qualify("portal"),
-        ScopeHandle::root("hover-card").child("prt1-hc").qualify("portal"),
-        ScopeHandle::root("dialog").child("prt1-dlg").qualify("portal"),
+        ScopeHandle::root("tooltip")
+            .child("prt1-tt")
+            .qualify("portal"),
+        ScopeHandle::root("popover")
+            .child("prt1-pop")
+            .qualify("portal"),
+        ScopeHandle::root("hover-card")
+            .child("prt1-hc")
+            .qualify("portal"),
+        ScopeHandle::root("dialog")
+            .child("prt1-dlg")
+            .qualify("portal"),
         format!(
             "{}-portal-root",
-            ScopeHandle::root("select").child("prt1-sel").qualify("content")
+            ScopeHandle::root("select")
+                .child("prt1-sel")
+                .qualify("content")
         ),
         "prt1-cbx-content-portal-root".to_string(),
     ];
@@ -334,10 +344,7 @@ fn fm_prt_1_all_seven_portals_teleport_default_and_named_and_guard_drop() {
 // =============================================================================
 
 #[component]
-fn SelectAndComboboxInlineDisabledHarness(
-    host: Option<PortalHost>,
-    disabled: bool,
-) -> Element {
+fn SelectAndComboboxInlineDisabledHarness(host: Option<PortalHost>, disabled: bool) -> Element {
     rsx! {
         div { id: "inline-parent",
             SelectRoot {
@@ -602,7 +609,9 @@ fn fm_prt_6_all_nested_overlays_register_full_branch_triples_and_propagate_upwar
         // Popover [content, wrapper, portal]
         "inner-pop-content".to_string(),
         "inner-pop-content-wrapper".to_string(),
-        ScopeHandle::root("popover").child("inner-pop").qualify("portal"),
+        ScopeHandle::root("popover")
+            .child("inner-pop")
+            .qualify("portal"),
         // Grandchild Select forwarded upward through Popover!
         sel_content.clone(),
         format!("{sel_content}-wrapper"),
@@ -636,8 +645,12 @@ fn fm_prt_6_all_nested_overlays_register_full_branch_triples_and_propagate_upwar
         "inner-cbx-content-portal-root".to_string(),
         // Tooltip [content, wrapper, portal]
         "inner-tt-content".to_string(),
-        ScopeHandle::root("tooltip").child("inner-tt").qualify("wrapper"),
-        ScopeHandle::root("tooltip").child("inner-tt").qualify("portal"),
+        ScopeHandle::root("tooltip")
+            .child("inner-tt")
+            .qualify("wrapper"),
+        ScopeHandle::root("tooltip")
+            .child("inner-tt")
+            .qualify("portal"),
         // HoverCard [content, wrapper, portal]
         "inner-hc-content".to_string(),
         ScopeHandle::root("hover-card")
@@ -649,7 +662,9 @@ fn fm_prt_6_all_nested_overlays_register_full_branch_triples_and_propagate_upwar
         // Nested Dialog [content, overlay, portal]
         "inner-dlg-content".to_string(),
         "inner-dlg-overlay".to_string(),
-        ScopeHandle::root("dialog").child("inner-dlg").qualify("portal"),
+        ScopeHandle::root("dialog")
+            .child("inner-dlg")
+            .qualify("portal"),
     ];
 
     dom.in_scope(dioxus::core::ScopeId::ROOT, || {
@@ -725,17 +740,14 @@ mod native_portal_parity_tests {
         harness: &blitz_test_harness::Harness<dioxus_native_dom::DioxusDocument>,
         target_id: &str,
     ) -> Option<blitz_dom::NodeId> {
-        harness
-            .query_all("[id]")
-            .into_iter()
-            .find(|&nid| {
-                harness
-                    .base()
-                    .get_node(nid)
-                    .and_then(|n| n.element_data())
-                    .and_then(|el| el.attr(blitz_dom::local_name!("id")))
-                    == Some(target_id)
-            })
+        harness.query_all("[id]").into_iter().find(|&nid| {
+            harness
+                .base()
+                .get_node(nid)
+                .and_then(|n| n.element_data())
+                .and_then(|el| el.attr(blitz_dom::local_name!("id")))
+                == Some(target_id)
+        })
     }
 
     fn attr_of_node(
@@ -841,9 +853,7 @@ mod native_portal_parity_tests {
             "all 7 closed portals must render permanent [data-portal-anchor] inside #parent-p"
         );
         assert!(
-            harness
-                .query_all("#parent-p [data-portal-host]")
-                .is_empty(),
+            harness.query_all("#parent-p [data-portal-host]").is_empty(),
             "closed portals must not mount inner [data-portal-host]"
         );
 
@@ -1189,7 +1199,9 @@ mod native_portal_parity_tests {
             "background sibling outside modal dialog must be shielded"
         );
 
-        let pop_portal_id = ScopeHandle::root("popover").child("n6-pop").qualify("portal");
+        let pop_portal_id = ScopeHandle::root("popover")
+            .child("n6-pop")
+            .qualify("portal");
         let inner_dlg_portal_id = ScopeHandle::root("dialog")
             .child("n6-inner-dlg")
             .qualify("portal");

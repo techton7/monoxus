@@ -13,9 +13,7 @@ use crate::foundation::{
         is_modal_pointer_lock_active, use_overlay_branch_provider,
         use_register_parent_overlay_branches,
     },
-    shared::{
-        Direction, EscapeKeyDownEvent, InteractOutsideEvent, PointerDownOutsideEvent,
-    },
+    shared::{Direction, EscapeKeyDownEvent, InteractOutsideEvent, PointerDownOutsideEvent},
     state::DataState,
 };
 use crate::hover_card::{
@@ -230,14 +228,28 @@ pub(crate) fn render_hover_card_surface(spec: HoverCardSurfaceSpec) -> Element {
     base.push(Attribute::new("id", content_id, None, false));
     push_attr_opt(&mut base, "style", base_style);
     push_attr_opt(&mut base, "dir", dir_str);
-    base.push(Attribute::new("tabindex", tabindex.to_string(), None, false));
+    base.push(Attribute::new(
+        "tabindex",
+        tabindex.to_string(),
+        None,
+        false,
+    ));
     if is_hidden {
         base.push(Attribute::new("hidden", true, None, false));
     }
-    base.push(Attribute::new("data-state", data_state.as_str(), None, false));
+    base.push(Attribute::new(
+        "data-state",
+        data_state.as_str(),
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-side", data_side);
     push_attr_opt(&mut base, "data-align", data_align);
-    push_attr_opt(&mut base, "data-starting-style", runtime.data_starting_style());
+    push_attr_opt(
+        &mut base,
+        "data-starting-style",
+        runtime.data_starting_style(),
+    );
     push_attr_opt(&mut base, "data-ending-style", runtime.data_ending_style());
     base.push(Attribute::new(
         "data-monoxus-hover-card-content",

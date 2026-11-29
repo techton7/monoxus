@@ -50,9 +50,7 @@ pub fn Label(props: LabelProps) -> Element {
         .clone()
         .filter(|v| !v.trim().is_empty())
         .or_else(|| control_ctx.map(|c| c.control_id()))
-        .or_else(|| {
-            field_ctx.and_then(|c| (!c.is_fieldset()).then(|| c.resolved_control_id()))
-        });
+        .or_else(|| field_ctx.and_then(|c| (!c.is_fieldset()).then(|| c.resolved_control_id())));
 
     let effective_invalid = props
         .invalid

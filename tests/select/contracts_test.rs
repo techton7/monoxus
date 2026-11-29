@@ -69,7 +69,10 @@ fn select_attributes_publish_wai_aria_and_data_state() {
     assert_eq!(trigger_attrs.role(), "combobox");
     assert_eq!(trigger_attrs.aria_haspopup(), "listbox");
     assert_eq!(trigger_attrs.aria_expanded(), "true");
-    assert_eq!(trigger_attrs.aria_controls(), Some(scope.qualify("content").as_str()));
+    assert_eq!(
+        trigger_attrs.aria_controls(),
+        Some(scope.qualify("content").as_str())
+    );
     assert_eq!(trigger_attrs.target_content_id(), scope.qualify("content"));
     assert_eq!(trigger_attrs.data_state_str(), "open");
     assert_eq!(trigger_attrs.tabindex(), 0);
@@ -114,8 +117,16 @@ fn select_attributes_publish_wai_aria_and_data_state() {
 
     let disabled_select = select.clone().with_disabled(true);
     assert_eq!(disabled_select.root_attributes().data_disabled(), Some(""));
-    assert_eq!(disabled_select.trigger_attributes().data_disabled(), Some(""));
-    assert_eq!(disabled_select.item_attributes("banana", false, false).data_disabled(), Some(""));
+    assert_eq!(
+        disabled_select.trigger_attributes().data_disabled(),
+        Some("")
+    );
+    assert_eq!(
+        disabled_select
+            .item_attributes("banana", false, false)
+            .data_disabled(),
+        Some("")
+    );
 }
 
 #[test]

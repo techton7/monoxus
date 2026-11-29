@@ -195,13 +195,18 @@ mod native_tests {
             clicks_prop,
         );
 
-        assert_eq!(harness.attr("#native-toolbar", "role").as_deref(), Some("toolbar"));
+        assert_eq!(
+            harness.attr("#native-toolbar", "role").as_deref(),
+            Some("toolbar")
+        );
         assert_eq!(
             harness.attr("#ntb-sep-1", "data-orientation").as_deref(),
             Some("vertical")
         );
         assert_eq!(
-            harness.attr("#ntb-btn-disabled", "data-disabled").as_deref(),
+            harness
+                .attr("#ntb-btn-disabled", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#ntb-btn-1", "data-disabled"), None);
@@ -211,25 +216,55 @@ mod native_tests {
         assert_native_focus_id(&harness, "ntb-btn-1");
         assert_eq!(harness.attr("#ntb-btn-1", "tabindex").as_deref(), Some("0"));
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "ntb-single-left");
-        assert_eq!(harness.attr("#ntb-single-left", "tabindex").as_deref(), Some("0"));
-        assert_eq!(harness.attr("#ntb-btn-1", "tabindex").as_deref(), Some("-1"));
+        assert_eq!(
+            harness.attr("#ntb-single-left", "tabindex").as_deref(),
+            Some("0")
+        );
+        assert_eq!(
+            harness.attr("#ntb-btn-1", "tabindex").as_deref(),
+            Some("-1")
+        );
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "ntb-single-right");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "ntb-multi-bold");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "ntb-multi-italic");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "ntb-link");
 
         // Wrap around at end when loop_focus = true
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "ntb-btn-1");
 
         // End / Home keys
@@ -309,34 +344,44 @@ mod native_tests {
         };
 
         // Single toggle mutual exclusion
-        assert_eq!(harness.attr("#tg-s-a", "aria-checked").as_deref(), Some("true"));
-        assert_eq!(harness.attr("#tg-s-b", "aria-checked").as_deref(), Some("false"));
+        assert_eq!(
+            harness.attr("#tg-s-a", "aria-checked").as_deref(),
+            Some("true")
+        );
+        assert_eq!(
+            harness.attr("#tg-s-b", "aria-checked").as_deref(),
+            Some("false")
+        );
         click_and_pump(&mut harness, "#tg-s-b");
-        assert_eq!(harness.attr("#tg-s-a", "aria-checked").as_deref(), Some("false"));
-        assert_eq!(harness.attr("#tg-s-b", "aria-checked").as_deref(), Some("true"));
+        assert_eq!(
+            harness.attr("#tg-s-a", "aria-checked").as_deref(),
+            Some("false")
+        );
+        assert_eq!(
+            harness.attr("#tg-s-b", "aria-checked").as_deref(),
+            Some("true")
+        );
 
         // Multiple toggle independent selection via Enter/Space
         focus_node(&mut harness, "#tg-m-y");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
-        assert_eq!(harness.attr("#tg-m-x", "aria-pressed").as_deref(), Some("true"));
-        assert_eq!(harness.attr("#tg-m-y", "aria-pressed").as_deref(), Some("true"));
+        assert_eq!(
+            harness.attr("#tg-m-x", "aria-pressed").as_deref(),
+            Some("true")
+        );
+        assert_eq!(
+            harness.attr("#tg-m-y", "aria-pressed").as_deref(),
+            Some("true")
+        );
 
         // #3232 guard: Space on nested input inside ToolbarLink must NOT trigger ToolbarLink click
         focus_node(&mut harness, "#tb-link-nested-input");
-        send_key_and_pump(
-            &mut harness,
-            Key::Character(" ".to_string()),
-            Code::Space,
-        );
+        send_key_and_pump(&mut harness, Key::Character(" ".to_string()), Code::Space);
         assert_eq!(*clicks.borrow(), 0);
 
         // Space directly on ToolbarLink triggers click
         focus_node(&mut harness, "#tb-int-link");
-        send_key_and_pump(
-            &mut harness,
-            Key::Character(" ".to_string()),
-            Code::Space,
-        );
+        send_key_and_pump(&mut harness, Key::Character(" ".to_string()), Code::Space);
         assert_eq!(*clicks.borrow(), 1);
     }
 
@@ -372,11 +417,19 @@ mod native_tests {
 
         // RTL outer toolbar: ArrowLeft moves o1 -> o2, skipping inner toolbar completely
         focus_node(&mut harness, "#outer-1");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "outer-2");
 
         // loop_focus=false clamps at o2
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "outer-2");
 
         // Vertical inner toolbar: separator flips to horizontal, ArrowDown moves i1 -> i2
@@ -385,7 +438,11 @@ mod native_tests {
             Some("horizontal")
         );
         focus_node(&mut harness, "#inner-1");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "inner-2");
     }
 
@@ -393,12 +450,8 @@ mod native_tests {
     fn native_toolbar_mixed_single_tab_stop_invariant() {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let clicks = Rc::new(RefCell::new(0usize));
-        let mut harness = mount_native_scenario_with_props(
-            Orientation::Horizontal,
-            Direction::Ltr,
-            true,
-            clicks,
-        );
+        let mut harness =
+            mount_native_scenario_with_props(Orientation::Horizontal, Direction::Ltr, true, clicks);
 
         let all_items = [
             "#ntb-btn-1",
@@ -427,7 +480,11 @@ mod native_tests {
 
         focus_node(&mut harness, "#ntb-btn-1");
         for _ in 0..6 {
-            send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+            send_key_and_pump(
+                &mut harness,
+                Key::Named(NamedKey::ArrowRight),
+                Code::ArrowRight,
+            );
             assert_eq!(
                 count_tabindex_zero(&harness),
                 1,

@@ -221,7 +221,11 @@ mod native_tests {
 
         // ArrowDown on year -> 2025 (< min_value 2026-01-10) -> data-invalid="" + aria-invalid="true"
         focus_node(&mut harness, "#df-seg-4");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(harness.text_content("#df-seg-4"), "2025");
         assert_eq!(
             harness.attr("#df-input", "data-invalid").as_deref(),
@@ -354,7 +358,9 @@ mod native_tests {
         }
         assert_eq!(harness.text_content("#df-rem-seg-4"), "2222");
         assert_eq!(
-            harness.attr("input[name='rem_default']", "value").as_deref(),
+            harness
+                .attr("input[name='rem_default']", "value")
+                .as_deref(),
             Some("2222-06-15")
         );
 
@@ -367,12 +373,16 @@ mod native_tests {
         click_and_pump(&mut harness, "#df-rem-reset");
         assert_eq!(harness.text_content("#df-rem-seg-4"), "2026");
         assert_eq!(
-            harness.attr("input[name='rem_default']", "value").as_deref(),
+            harness
+                .attr("input[name='rem_default']", "value")
+                .as_deref(),
             Some("2026-06-15")
         );
         assert_eq!(harness.text_content("#df-empty-seg-0"), "mm");
         assert_eq!(
-            harness.attr("#df-empty-seg-0", "data-placeholder").as_deref(),
+            harness
+                .attr("#df-empty-seg-0", "data-placeholder")
+                .as_deref(),
             Some("")
         );
 

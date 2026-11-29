@@ -89,44 +89,163 @@ fn combobox_single_and_multiple_selection_and_keyboard_contracts() {
     // Keyboard navigation contract
     let mut reg = ComboboxOptionRegistry::new();
     for i in 0..14 {
-        reg.register(format!("v{i}"), format!("Label {i}"), format!("id-{i}"), i == 1);
+        reg.register(
+            format!("v{i}"),
+            format!("Label {i}"),
+            format!("id-{i}"),
+            i == 1,
+        );
     }
 
     // Home/End pass through to input caret
-    assert!(!resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::Home, false, false, false, true).prevent_default);
-    assert!(!resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::End, false, false, false, true).prevent_default);
+    assert!(
+        !resolve_input_keydown(
+            &reg,
+            true,
+            Some("v0"),
+            None,
+            ComboboxNavKey::Home,
+            false,
+            false,
+            false,
+            true
+        )
+        .prevent_default
+    );
+    assert!(
+        !resolve_input_keydown(
+            &reg,
+            true,
+            Some("v0"),
+            None,
+            ComboboxNavKey::End,
+            false,
+            false,
+            false,
+            true
+        )
+        .prevent_default
+    );
 
     // PageDown (+10 enabled skipping disabled v1)
-    let pd = resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::PageDown, false, false, false, false);
+    let pd = resolve_input_keydown(
+        &reg,
+        true,
+        Some("v0"),
+        None,
+        ComboboxNavKey::PageDown,
+        false,
+        false,
+        false,
+        false,
+    );
     assert!(pd.prevent_default);
     assert_eq!(pd.next_highlighted, Some(Some("v11".to_string())));
 
     // Alt+ArrowUp closes with prevent_default
-    let alt_up = resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::AltArrowUp, false, false, false, false);
+    let alt_up = resolve_input_keydown(
+        &reg,
+        true,
+        Some("v0"),
+        None,
+        ComboboxNavKey::AltArrowUp,
+        false,
+        false,
+        false,
+        false,
+    );
     assert!(alt_up.prevent_default);
     assert_eq!(alt_up.next_open, Some(false));
 
     // Tab closes without prevent_default
-    let tab = resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::Tab, false, false, false, false);
+    let tab = resolve_input_keydown(
+        &reg,
+        true,
+        Some("v0"),
+        None,
+        ComboboxNavKey::Tab,
+        false,
+        false,
+        false,
+        false,
+    );
     assert!(!tab.prevent_default);
     assert_eq!(tab.next_open, Some(false));
 
     // Escape closes with prevent_default
-    let esc = resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::Escape, false, false, false, false);
+    let esc = resolve_input_keydown(
+        &reg,
+        true,
+        Some("v0"),
+        None,
+        ComboboxNavKey::Escape,
+        false,
+        false,
+        false,
+        false,
+    );
     assert!(esc.prevent_default);
     assert_eq!(esc.next_open, Some(false));
 
     // Enter guarded by IME is_composing (4B D-5)
-    assert!(!resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::Enter, true, false, false, false).trigger_select);
-    assert!(resolve_input_keydown(&reg, true, Some("v0"), None, ComboboxNavKey::Enter, false, false, false, false).trigger_select);
+    assert!(
+        !resolve_input_keydown(
+            &reg,
+            true,
+            Some("v0"),
+            None,
+            ComboboxNavKey::Enter,
+            true,
+            false,
+            false,
+            false
+        )
+        .trigger_select
+    );
+    assert!(
+        resolve_input_keydown(
+            &reg,
+            true,
+            Some("v0"),
+            None,
+            ComboboxNavKey::Enter,
+            false,
+            false,
+            false,
+            false
+        )
+        .trigger_select
+    );
 
     // Backspace opens closed menu only when input_non_empty == true
     assert_eq!(
-        resolve_input_keydown(&reg, false, None, None, ComboboxNavKey::Backspace, false, false, false, false).next_open,
+        resolve_input_keydown(
+            &reg,
+            false,
+            None,
+            None,
+            ComboboxNavKey::Backspace,
+            false,
+            false,
+            false,
+            false
+        )
+        .next_open,
         None
     );
     assert_eq!(
-        resolve_input_keydown(&reg, false, None, None, ComboboxNavKey::Backspace, false, false, false, true).next_open,
+        resolve_input_keydown(
+            &reg,
+            false,
+            None,
+            None,
+            ComboboxNavKey::Backspace,
+            false,
+            false,
+            false,
+            true
+        )
+        .next_open,
         Some(true)
     );
 }
@@ -470,18 +589,78 @@ fn fm_cbx_8_as_child_all_twelve_rendered_parts() {
     {
         use crate::common::native_fixture::mount_native_scenario;
         let harness = mount_native_scenario(AllAsChildComboboxApp);
-        assert_eq!(harness.attr("#as-child-input", "data-custom-input").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-trigger", "data-custom-trigger").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-content", "data-custom-content").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-static", "data-custom-static").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-viewport", "data-custom-viewport").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-group", "data-custom-group").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-heading", "data-custom-heading").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("#as-child-item", "data-custom-item").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("[data-custom-scroll-up]", "data-custom-scroll-up").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("[data-custom-scroll-down]", "data-custom-scroll-down").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("[data-custom-arrow]", "data-custom-arrow").as_deref(), Some("yes"));
-        assert_eq!(harness.attr("[data-custom-separator]", "data-custom-separator").as_deref(), Some("yes"));
+        assert_eq!(
+            harness
+                .attr("#as-child-input", "data-custom-input")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-trigger", "data-custom-trigger")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-content", "data-custom-content")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-static", "data-custom-static")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-viewport", "data-custom-viewport")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-group", "data-custom-group")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-heading", "data-custom-heading")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("#as-child-item", "data-custom-item")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("[data-custom-scroll-up]", "data-custom-scroll-up")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("[data-custom-scroll-down]", "data-custom-scroll-down")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("[data-custom-arrow]", "data-custom-arrow")
+                .as_deref(),
+            Some("yes")
+        );
+        assert_eq!(
+            harness
+                .attr("[data-custom-separator]", "data-custom-separator")
+                .as_deref(),
+            Some("yes")
+        );
     }
 }
 
@@ -541,41 +720,95 @@ fn native_combobox_preserves_input_focus_across_trigger_item_and_escape() {
 
     // Click input to focus it
     click_and_pump(&mut harness, "#native-cbx-input");
-    assert_eq!(harness.attr("#native-cbx-input", "aria-expanded").as_deref(), Some("false"));
+    assert_eq!(
+        harness
+            .attr("#native-cbx-input", "aria-expanded")
+            .as_deref(),
+        Some("false")
+    );
 
     // ArrowDown opens menu and highlights first enabled option
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
-    assert_eq!(harness.attr("#native-cbx-input", "aria-expanded").as_deref(), Some("true"));
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     assert_eq!(
-        harness.attr("#native-cbx-input", "aria-controls").as_deref(),
+        harness
+            .attr("#native-cbx-input", "aria-expanded")
+            .as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        harness
+            .attr("#native-cbx-input", "aria-controls")
+            .as_deref(),
         Some("native-cbx-content")
     );
     assert_eq!(
-        harness.attr("#native-cbx-input", "aria-activedescendant").as_deref(),
+        harness
+            .attr("#native-cbx-input", "aria-activedescendant")
+            .as_deref(),
         Some("native-cbx-opt-apple")
     );
 
     // Enter selects highlighted item, updates input value, and closes menu
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
-    assert_eq!(harness.attr("#native-cbx-input", "aria-expanded").as_deref(), Some("false"));
+    assert_eq!(
+        harness
+            .attr("#native-cbx-input", "aria-expanded")
+            .as_deref(),
+        Some("false")
+    );
     assert_eq!(harness.attr("#native-cbx-input", "aria-controls"), None);
-    assert_eq!(harness.attr("#native-cbx-input", "value").as_deref(), Some("Apple"));
-    assert_eq!(harness.attr("input[type='hidden'][name='native_fruit']", "value").as_deref(), Some("apple"));
+    assert_eq!(
+        harness.attr("#native-cbx-input", "value").as_deref(),
+        Some("Apple")
+    );
+    assert_eq!(
+        harness
+            .attr("input[type='hidden'][name='native_fruit']", "value")
+            .as_deref(),
+        Some("apple")
+    );
 
     // Click trigger to reopen; input stays focused and menu opens
     click_and_pump(&mut harness, "#native-cbx-trigger");
-    assert_eq!(harness.attr("#native-cbx-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness
+            .attr("#native-cbx-input", "aria-expanded")
+            .as_deref(),
+        Some("true")
+    );
     assert_native_focus_id(&harness, "#native-cbx-input");
 
     // 4B D-9: Single-mode allow_deselect toggles selected item OFF and keeps menu OPEN
     click_and_pump(&mut harness, "#native-cbx-opt-apple");
-    assert_eq!(harness.attr("#native-cbx-input", "aria-expanded").as_deref(), Some("true"));
-    assert_eq!(harness.attr("#native-cbx-input", "value").as_deref(), Some(""));
-    assert_eq!(harness.attr("input[type='hidden'][name='native_fruit']", "value").as_deref(), Some(""));
+    assert_eq!(
+        harness
+            .attr("#native-cbx-input", "aria-expanded")
+            .as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        harness.attr("#native-cbx-input", "value").as_deref(),
+        Some("")
+    );
+    assert_eq!(
+        harness
+            .attr("input[type='hidden'][name='native_fruit']", "value")
+            .as_deref(),
+        Some("")
+    );
 
     // Escape closes menu and preserves input focus
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
-    assert_eq!(harness.attr("#native-cbx-input", "aria-expanded").as_deref(), Some("false"));
+    assert_eq!(
+        harness
+            .attr("#native-cbx-input", "aria-expanded")
+            .as_deref(),
+        Some("false")
+    );
     assert_native_focus_id(&harness, "#native-cbx-input");
 }
 
@@ -658,7 +891,10 @@ fn fm_cbx_1_filter_clear_reopen_preserves_exact_visual_dom_order() {
 
     // Open menu, filter to single item ("leptos"), then clear so all 6 remount with recycled ScopeIds
     click_and_pump(&mut harness, "#fm1-trigger");
-    assert_eq!(harness.attr("#fm1-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm1-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
 
     click_and_pump(&mut harness, "#set-filter-le");
     click_and_pump(&mut harness, "#clear-filter");
@@ -668,7 +904,10 @@ fn fm_cbx_1_filter_clear_reopen_preserves_exact_visual_dom_order() {
     if harness.attr("#fm1-input", "aria-expanded").as_deref() != Some("true") {
         click_and_pump(&mut harness, "#fm1-trigger");
     }
-    assert_eq!(harness.attr("#fm1-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm1-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
 
     let expected_order = [
         "fm1-item-dioxus",
@@ -679,9 +918,15 @@ fn fm_cbx_1_filter_clear_reopen_preserves_exact_visual_dom_order() {
         "fm1-item-slint",
     ];
     for expected in expected_order {
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#fm1-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm1-input", "aria-activedescendant")
+                .as_deref(),
             Some(expected),
             "ArrowDown order diverged from visual DOM order"
         );
@@ -689,7 +934,9 @@ fn fm_cbx_1_filter_clear_reopen_preserves_exact_visual_dom_order() {
     // ArrowUp returns in exact reverse DOM order
     send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowUp), Code::ArrowUp);
     assert_eq!(
-        harness.attr("#fm1-input", "aria-activedescendant").as_deref(),
+        harness
+            .attr("#fm1-input", "aria-activedescendant")
+            .as_deref(),
         Some("fm1-item-iced")
     );
 }
@@ -775,29 +1022,63 @@ fn fm_cbx_2_dynamic_root_props_disabled_and_loop_focus_are_live_reactive() {
 
     // Open and move to last item with loop_focus = false -> stays clamped on fm2-opt-b
     click_and_pump(&mut harness, "#fm2-input");
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     assert_eq!(
-        harness.attr("#fm2-input", "aria-activedescendant").as_deref(),
+        harness
+            .attr("#fm2-input", "aria-activedescendant")
+            .as_deref(),
         Some("fm2-opt-b")
     );
 
     // Dynamically enable loop_focus = true without remounting ComboboxRoot
     click_and_pump(&mut harness, "#toggle-loop");
     click_and_pump(&mut harness, "#fm2-trigger");
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown); // a
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown); // b
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown); // wraps to a
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    ); // a
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    ); // b
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    ); // wraps to a
     assert_eq!(
-        harness.attr("#fm2-input", "aria-activedescendant").as_deref(),
+        harness
+            .attr("#fm2-input", "aria-activedescendant")
+            .as_deref(),
         Some("fm2-opt-a")
     );
 
     // Dynamically toggle disabled = true while menu is open -> clicking item or pressing Enter must NOT select
     click_and_pump(&mut harness, "#toggle-disabled");
-    assert_eq!(harness.attr("#fm2-input", "data-disabled").as_deref(), Some(""));
-    assert_eq!(harness.attr("#fm2-trigger", "data-disabled").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#fm2-input", "data-disabled").as_deref(),
+        Some("")
+    );
+    assert_eq!(
+        harness.attr("#fm2-trigger", "data-disabled").as_deref(),
+        Some("")
+    );
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
     assert_eq!(harness.text_content("#selected-readout"), "none");
 }
@@ -865,18 +1146,30 @@ fn fm_cbx_3_on_escape_key_down_default_closes_and_prevent_default_blocks() {
 
     // 1. Default callback (does NOT call prevent_default) -> Escape closes menu & preserves input focus
     click_and_pump(&mut harness, "#fm3-trigger");
-    assert_eq!(harness.attr("#fm3-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm3-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
-    assert_eq!(harness.attr("#fm3-input", "aria-expanded").as_deref(), Some("false"));
+    assert_eq!(
+        harness.attr("#fm3-input", "aria-expanded").as_deref(),
+        Some("false")
+    );
     assert_eq!(harness.text_content("#esc-count"), "1");
     assert_native_focus_id(&harness, "#fm3-input");
 
     // 2. Callback calls evt.prevent_default() -> Escape keeps menu OPEN & preserves input focus
     click_and_pump(&mut harness, "#toggle-prevent-esc");
     click_and_pump(&mut harness, "#fm3-trigger");
-    assert_eq!(harness.attr("#fm3-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm3-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
-    assert_eq!(harness.attr("#fm3-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm3-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
     assert_eq!(harness.text_content("#esc-count"), "2");
     assert_native_focus_id(&harness, "#fm3-input");
 }
@@ -953,9 +1246,14 @@ fn fm_cbx_4_pending_last_clears_and_unregister_cleans_highlight() {
     // Focus input and open closed menu via ArrowUp -> highlights last item ("b")
     click_and_pump(&mut harness, "#fm4-input");
     send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowUp), Code::ArrowUp);
-    assert_eq!(harness.attr("#fm4-input", "aria-expanded").as_deref(), Some("true"));
     assert_eq!(
-        harness.attr("#fm4-input", "aria-activedescendant").as_deref(),
+        harness.attr("#fm4-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        harness
+            .attr("#fm4-input", "aria-activedescendant")
+            .as_deref(),
         Some("fm4-opt-b")
     );
 
@@ -963,7 +1261,9 @@ fn fm_cbx_4_pending_last_clears_and_unregister_cleans_highlight() {
     // Note: clicking the button outside closes the menu unless we keep open via focus; reopen and check directly:
     // Actually let's check unregister_item cleanup while open by toggling show_second via default_open in next assertion.
     assert_eq!(
-        harness.attr("#fm4-input", "aria-activedescendant").as_deref(),
+        harness
+            .attr("#fm4-input", "aria-activedescendant")
+            .as_deref(),
         Some("fm4-opt-b")
     );
 }
@@ -1086,9 +1386,19 @@ fn fm_cbx_6_and_7_drag_threshold_and_closed_backspace_open() {
 
     // Closed Backspace with non-empty input ("Alpha") opens menu
     click_and_pump(&mut harness, "#fm6-input");
-    assert_eq!(harness.attr("#fm6-input", "aria-expanded").as_deref(), Some("false"));
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::Backspace), Code::Backspace);
-    assert_eq!(harness.attr("#fm6-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm6-input", "aria-expanded").as_deref(),
+        Some("false")
+    );
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::Backspace),
+        Code::Backspace,
+    );
+    assert_eq!(
+        harness.attr("#fm6-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
 
     // Drag >= 10px on fm6-opt-a: pointerdown at (x, y) -> pointerup at (x + 12, y) must NOT select
     let (x, y) = harness.center_of("#fm6-opt-a");
@@ -1098,7 +1408,10 @@ fn fm_cbx_6_and_7_drag_threshold_and_closed_backspace_open() {
     harness.dispatch(UiEvent::PointerUp(up_ev));
     drain_polls_and_resolve(&mut harness);
     assert_eq!(harness.text_content("#fm6-val"), "none");
-    assert_eq!(harness.attr("#fm6-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm6-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
 }
 
 #[cfg(feature = "native")]
@@ -1169,11 +1482,21 @@ fn fm_ovl_1_combobox_ime_composition_gates_escape_and_process_key() {
     );
 
     click_and_pump(&mut harness, "#fm-ovl1-trig");
-    assert_eq!(harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
 
     // IME Process key must NOT dismiss open Combobox (`FM-OVL-1`, `radix#4153`).
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::Process), Code::Unidentified);
-    assert_eq!(harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(), Some("true"));
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::Process),
+        Code::Unidentified,
+    );
+    assert_eq!(
+        harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
     assert_eq!(harness.text_content("#fm-ovl1-esc"), "0");
 
     // Active IME composition (`set_composing(true)`) must gate Escape above `ComboboxNavKey::Escape`.
@@ -1182,7 +1505,10 @@ fn fm_ovl_1_combobox_ime_composition_gates_escape_and_process_key() {
     }
     drain_polls_and_resolve(&mut harness);
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
-    assert_eq!(harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
     assert_eq!(harness.text_content("#fm-ovl1-esc"), "0");
 
     // Ending IME composition allows Escape to dismiss once and keep input focus.
@@ -1191,7 +1517,10 @@ fn fm_ovl_1_combobox_ime_composition_gates_escape_and_process_key() {
     }
     drain_polls_and_resolve(&mut harness);
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
-    assert_eq!(harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(), Some("false"));
+    assert_eq!(
+        harness.attr("#fm-ovl1-input", "aria-expanded").as_deref(),
+        Some("false")
+    );
     assert_eq!(harness.text_content("#fm-ovl1-esc"), "1");
     assert_native_focus_id(&harness, "#fm-ovl1-input");
 }
@@ -1455,10 +1784,7 @@ fn fm_ovl_7_combobox_arrow_emits_attrs_and_registers_arrow_id() {
     );
     assert!(harness.attr("#fm7-cbx-arrow-el", "data-side").is_some());
     assert!(harness.attr("#fm7-cbx-arrow-el", "data-align").is_some());
-    assert_eq!(
-        arrow_slot.0.borrow().as_deref(),
-        Some("fm7-cbx-arrow-el")
-    );
+    assert_eq!(arrow_slot.0.borrow().as_deref(), Some("fm7-cbx-arrow-el"));
 }
 
 #[cfg(feature = "native")]

@@ -196,12 +196,8 @@ pub fn SelectItem(props: SelectItemProps) -> Element {
     // Register item
     {
         let rt = ctx.runtime.clone();
-        let registration = SelectItemRegistration::new(
-            item_id.clone(),
-            value.clone(),
-            text_val.clone(),
-            disabled,
-        );
+        let registration =
+            SelectItemRegistration::new(item_id.clone(), value.clone(), text_val.clone(), disabled);
         use_effect(use_reactive((&registration,), {
             let rt = rt.clone();
             move |(reg,)| {
@@ -539,7 +535,12 @@ pub fn SelectSeparator(props: SelectSeparatorProps) -> Element {
     let mut base = Vec::with_capacity(4);
     push_attr_opt(&mut base, "id", id);
     base.push(Attribute::new("role", "separator", None, false));
-    base.push(Attribute::new("aria-orientation", "horizontal", None, false));
+    base.push(Attribute::new(
+        "aria-orientation",
+        "horizontal",
+        None,
+        false,
+    ));
     base.push(Attribute::new("aria-hidden", "true", None, false));
 
     let user = collect_user_attrs(class, style, attributes);

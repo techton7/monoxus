@@ -220,12 +220,20 @@ fn select_data_disabled_and_conditional_controls() {
     let enabled_open = Select::new(scope.clone()).with_open(true);
     let trig_open = enabled_open.trigger_attributes();
     assert_eq!(trig_open.data_disabled(), None);
-    assert_eq!(trig_open.aria_controls(), Some(scope.qualify("content").as_str()));
+    assert_eq!(
+        trig_open.aria_controls(),
+        Some(scope.qualify("content").as_str())
+    );
 
-    let disabled_open = Select::new(scope.clone()).with_disabled(true).with_open(true);
+    let disabled_open = Select::new(scope.clone())
+        .with_disabled(true)
+        .with_open(true);
     let trig_dis = disabled_open.trigger_attributes();
     assert_eq!(trig_dis.data_disabled(), Some(""));
-    assert_eq!(trig_dis.aria_controls(), Some(scope.qualify("content").as_str()));
+    assert_eq!(
+        trig_dis.aria_controls(),
+        Some(scope.qualify("content").as_str())
+    );
 
     // Direction contract
     assert_eq!(Direction::Ltr.as_str(), "ltr");
@@ -235,8 +243,8 @@ fn select_data_disabled_and_conditional_controls() {
 #[cfg(feature = "native")]
 #[test]
 fn fm_w1_ctx_select_root_post_mount_callbacks_and_props_update() {
-    use dioxus::prelude::component;
     use crate::common::native_fixture::*;
+    use dioxus::prelude::component;
 
     let _guard = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
 
@@ -333,9 +341,7 @@ fn fm_w1_ctx_select_root_post_mount_callbacks_and_props_update() {
     click_and_pump(&mut harness, "#w1-sel-next-stage");
     advance_frame_and_pump(&mut harness, 0.02);
     assert_eq!(
-        harness
-            .attr(".w1-ctx-sel-trig", "aria-required")
-            .as_deref(),
+        harness.attr(".w1-ctx-sel-trig", "aria-required").as_deref(),
         Some("true"),
         "H-6: SelectTrigger must reactively reflect post-mount required=true"
     );
@@ -353,18 +359,14 @@ fn fm_w1_ctx_select_root_post_mount_callbacks_and_props_update() {
     click_and_pump(&mut harness, "#w1-sel-next-stage");
     advance_frame_and_pump(&mut harness, 0.02);
     assert_eq!(
-        harness
-            .attr(".w1-ctx-sel-trig", "aria-disabled")
-            .as_deref(),
+        harness.attr(".w1-ctx-sel-trig", "aria-disabled").as_deref(),
         Some("true"),
         "H-6: SelectTrigger must reactively reflect post-mount disabled=true"
     );
     click_and_pump(&mut harness, ".w1-ctx-sel-trig");
     advance_frame_and_pump(&mut harness, 0.02);
     assert_eq!(
-        harness
-            .attr(".w1-ctx-sel-trig", "aria-expanded")
-            .as_deref(),
+        harness.attr(".w1-ctx-sel-trig", "aria-expanded").as_deref(),
         Some("false"),
         "H-6: disabled SelectRoot post-mount must block opening"
     );
@@ -373,9 +375,9 @@ fn fm_w1_ctx_select_root_post_mount_callbacks_and_props_update() {
 #[cfg(feature = "native")]
 #[test]
 fn fm_w1_guard_select_cross_item_jitter_inside_popover_keeps_popover_open() {
+    use crate::common::native_fixture::*;
     use blitz_traits::events::UiEvent;
     use dioxus::prelude::component;
-    use crate::common::native_fixture::*;
 
     let _guard = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
 
@@ -461,9 +463,9 @@ fn fm_w1_guard_select_cross_item_jitter_inside_popover_keeps_popover_open() {
     );
 
     // Cross-item <4px pointerdown(jan) -> pointerup(feb) release
-    harness.dispatch(UiEvent::PointerDown(blitz_test_harness::mouse_pointer_event(
-        x, down_y,
-    )));
+    harness.dispatch(UiEvent::PointerDown(
+        blitz_test_harness::mouse_pointer_event(x, down_y),
+    ));
     harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
         x, up_y,
     )));

@@ -20,9 +20,8 @@ use super::super::{
     runtime::{
         ContentDismissConfig, NavigationMenuContext, NavigationMenuInContent,
         NavigationMenuItemContext, NavigationMenuRootDismissContext, ViewportContentData,
-        active_element_id, first_data_focused_id, focus_element_reliable,
-        focus_first_candidate_id, handle_proxy_focus, is_active_element_inside,
-        is_ignored_arrow_element_by_id,
+        active_element_id, first_data_focused_id, focus_element_reliable, focus_first_candidate_id,
+        handle_proxy_focus, is_active_element_inside, is_ignored_arrow_element_by_id,
     },
     state::{is_item_hover_enabled, resolve_content_arrow_target},
     types::{NavigationMenuMotion, NavigationMenuOutsideBehavior},
@@ -87,12 +86,7 @@ pub fn NavigationMenuContent(props: NavigationMenuContentProps) -> Element {
 
     let is_open = ctx.current_value() == item_value;
     let desired_present = props.force_mount || is_open;
-    let presence = use_presence(
-        desired_present && !has_viewport,
-        &content_id,
-        true,
-        None,
-    );
+    let presence = use_presence(desired_present && !has_viewport, &content_id, true, None);
 
     if has_viewport {
         ctx.register_viewport_content(ViewportContentData {

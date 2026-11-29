@@ -196,8 +196,7 @@ pub fn ToggleGroupRoot(props: ToggleGroupRootProps) -> Element {
                         let outcome = agent_rt_dispatch
                             .single_ctl
                             .set_with_context(val.clone(), dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("value", SnapshotValue::text(val.clone()));
                         }
@@ -215,9 +214,8 @@ pub fn ToggleGroupRoot(props: ToggleGroupRootProps) -> Element {
                         let mut next = Vec::with_capacity(items.len());
                         for item in items {
                             let SnapshotValue::Text(s) = item else {
-                                return DispatchExecResult::ok().with_host_error(
-                                    "all elements of 'values' must be strings",
-                                );
+                                return DispatchExecResult::ok()
+                                    .with_host_error("all elements of 'values' must be strings");
                             };
                             next.push(s.clone());
                         }
@@ -226,8 +224,7 @@ pub fn ToggleGroupRoot(props: ToggleGroupRootProps) -> Element {
                         let outcome = agent_rt_dispatch
                             .multiple_ctl
                             .set_with_context(next, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("values", SnapshotValue::List(expected));
                         }

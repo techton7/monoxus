@@ -1,9 +1,9 @@
 // [KEEP-MONOXUS-BRAND] Thin `MenubarState` wrapper over `ui_sdk` preserving Monoxus/Radix CSS vars and `data-monoxus-*` attrs.
+use crate::compat::menu::{MenuKey, MenuVariant, menu_css_vars};
 use ui_sdk::foundation::{
     overlay::GeometryVars,
     shared::{Direction, Orientation},
 };
-use crate::compat::menu::{MenuKey, MenuVariant, menu_css_vars};
 
 use super::{
     attrs::{MenubarRootAttributes, MenubarTriggerAttributes},
@@ -266,7 +266,13 @@ mod tests {
         let layer = FloatingLayer::new(PlacementSide::Bottom).with_namespace("menubar");
         let geometry = layer.geometry_vars(Rect::new(0.0, 0.0, 60.0, 28.0), Size::new(160.0, 96.0));
         let vars = MenubarState::css_vars(&geometry);
-        assert!(vars.iter().any(|(k, _)| k == "--monoxus-menubar-anchor-width"));
-        assert!(vars.iter().any(|(k, _)| k == "--radix-menubar-trigger-width"));
+        assert!(
+            vars.iter()
+                .any(|(k, _)| k == "--monoxus-menubar-anchor-width")
+        );
+        assert!(
+            vars.iter()
+                .any(|(k, _)| k == "--radix-menubar-trigger-width")
+        );
     }
 }

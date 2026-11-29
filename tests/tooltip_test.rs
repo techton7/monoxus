@@ -277,9 +277,7 @@ fn test_provider_delay_local_override_precedence() {
 }
 
 #[component]
-fn EscapeDismissProbe(
-    dismiss_result: Rc<RefCell<bool>>,
-) -> Element {
+fn EscapeDismissProbe(dismiss_result: Rc<RefCell<bool>>) -> Element {
     let ctx = use_context::<TooltipRootContext>();
     let runtime = ctx.runtime.read();
 
@@ -332,7 +330,10 @@ fn test_escape_key_dismiss_behavior() {
     dom.rebuild_in_place();
 
     // Verify escape dismissal returned true
-    assert!(*dismiss_result.borrow(), "dismiss_escape() should return true when tooltip is open");
+    assert!(
+        *dismiss_result.borrow(),
+        "dismiss_escape() should return true when tooltip is open"
+    );
 }
 
 #[test]
@@ -433,7 +434,11 @@ fn test_tooltip_registers_in_overlay_branch_context() {
     );
     dom.rebuild_in_place();
 
-    assert!(registered.borrow().contains(&"nested-tooltip-content".to_string()));
+    assert!(
+        registered
+            .borrow()
+            .contains(&"nested-tooltip-content".to_string())
+    );
 }
 
 #[component]
@@ -561,6 +566,3 @@ fn test_tooltip_custom_trigger_id_registration_and_cleanup() {
     dom.render_immediate(&mut dioxus::core::NoOpMutations);
     assert_eq!(runtime.effective_trigger_id(), default_trigger_id);
 }
-
-
-

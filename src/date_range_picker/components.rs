@@ -271,7 +271,12 @@ pub fn DateRangePickerRoot(props: DateRangePickerRootProps) -> Element {
         .with_dir(resolved_dir);
 
     let state = use_signal(|| {
-        DateRangePickerState::new(def.clone(), initial_value, initial_placeholder, initial_open)
+        DateRangePickerState::new(
+            def.clone(),
+            initial_value,
+            initial_placeholder,
+            initial_open,
+        )
     });
     let value_sig = use_signal(|| initial_value);
     let initial_cal_range = initial_value.to_date_range();
@@ -280,7 +285,13 @@ pub fn DateRangePickerRoot(props: DateRangePickerRootProps) -> Element {
     let calendar_end_sig = use_signal(|| initial_cal_range.end);
     let placeholder_sig = use_signal(|| initial_placeholder);
     let calendar_placeholder_sig = use_signal(|| initial_placeholder.date());
-    let open_sig = use_signal(|| if effective_disabled { false } else { initial_open });
+    let open_sig = use_signal(|| {
+        if effective_disabled {
+            false
+        } else {
+            initial_open
+        }
+    });
     let trigger_dom_id = use_signal(|| None::<String>);
     let content_dom_id = use_signal(|| None::<String>);
 
@@ -496,39 +507,43 @@ pub fn DateRangePickerRoot(props: DateRangePickerRootProps) -> Element {
                 Rc::new(move |dispatch| {
                     let mut rt = rt_handle.clone();
                     match dispatch.action.as_str() {
-                    "open" => {
-                        let canceled = rt.set_open_with_context(true, dispatch.ctx);
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    "close" => {
-                        let canceled = rt.set_open_with_context(false, dispatch.ctx);
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    "set" => {
-                        match parse_agent_range_arg(&dispatch.args, DateValue::from_iso_str, "date")
-                        {
-                            Ok((start, end)) => {
-                                let canceled = rt.handle_field_value_change_with_context(
-                                    DateValueRange { start, end },
-                                    dispatch.ctx,
-                                );
-                                DispatchExecResult::ok().with_canceled(canceled)
-                            }
-                            Err(err) => DispatchExecResult::ok().with_host_error(err),
+                        "open" => {
+                            let canceled = rt.set_open_with_context(true, dispatch.ctx);
+                            DispatchExecResult::ok().with_canceled(canceled)
                         }
-                    }
-                    "clear" => {
-                        let canceled = rt.handle_field_value_change_with_context(
-                            DateValueRange {
-                                start: None,
-                                end: None,
-                            },
-                            dispatch.ctx,
-                        );
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    other => DispatchExecResult::ok()
-                        .with_host_error(format!("unsupported date-range-picker action: {other}")),
+                        "close" => {
+                            let canceled = rt.set_open_with_context(false, dispatch.ctx);
+                            DispatchExecResult::ok().with_canceled(canceled)
+                        }
+                        "set" => {
+                            match parse_agent_range_arg(
+                                &dispatch.args,
+                                DateValue::from_iso_str,
+                                "date",
+                            ) {
+                                Ok((start, end)) => {
+                                    let canceled = rt.handle_field_value_change_with_context(
+                                        DateValueRange { start, end },
+                                        dispatch.ctx,
+                                    );
+                                    DispatchExecResult::ok().with_canceled(canceled)
+                                }
+                                Err(err) => DispatchExecResult::ok().with_host_error(err),
+                            }
+                        }
+                        "clear" => {
+                            let canceled = rt.handle_field_value_change_with_context(
+                                DateValueRange {
+                                    start: None,
+                                    end: None,
+                                },
+                                dispatch.ctx,
+                            );
+                            DispatchExecResult::ok().with_canceled(canceled)
+                        }
+                        other => DispatchExecResult::ok().with_host_error(format!(
+                            "unsupported date-range-picker action: {other}"
+                        )),
                     }
                 })
             },

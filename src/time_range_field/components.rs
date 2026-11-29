@@ -22,8 +22,7 @@ use crate::{
 use super::types::RangeFieldInputKind;
 
 pub use crate::time_field::{
-    TimeFieldSegment as TimeRangeFieldSegment,
-    TimeFieldSegmentProps as TimeRangeFieldSegmentProps,
+    TimeFieldSegment as TimeRangeFieldSegment, TimeFieldSegmentProps as TimeRangeFieldSegmentProps,
 };
 
 /// Props for [`TimeRangeFieldRoot`].

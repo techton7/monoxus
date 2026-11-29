@@ -38,9 +38,7 @@ pub struct MenubarTriggerProps {
 pub fn MenubarTrigger(props: MenubarTriggerProps) -> Element {
     let menubar = use_context::<MenubarRuntimeContext>();
     let single = use_context::<MenubarSingleMenuContext>();
-    let id = props
-        .id
-        .unwrap_or_else(|| single.trigger_id.read().clone());
+    let id = props.id.unwrap_or_else(|| single.trigger_id.read().clone());
 
     {
         let mut tid = single.trigger_id;

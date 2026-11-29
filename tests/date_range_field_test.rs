@@ -149,7 +149,9 @@ mod native_tests {
             Some("presentation")
         );
         assert_eq!(
-            harness.attr("input[name='range_start']", "value").as_deref(),
+            harness
+                .attr("input[name='range_start']", "value")
+                .as_deref(),
             Some("2026-05-15")
         );
         assert_eq!(
@@ -160,11 +162,19 @@ mod native_tests {
         // Cross-field ArrowRight from last Start segment (year=4) -> first End segment (month=0)
         focus_node(&mut harness, "#drf-start-seg-4");
         assert_native_focus_id(&harness, "drf-start-seg-4");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "drf-end-seg-0");
 
         // Cross-field ArrowLeft reverses back to last Start segment
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "drf-start-seg-4");
 
         // Increment Start year -> 2027-05-15 > End 2026-05-15 -> RangeOrder invalidates root, inputs, label, segments (5C D-2 / 5C D-4)
@@ -191,7 +201,11 @@ mod native_tests {
         );
 
         // Decrement Start year back to 2026 -> valid again
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(harness.attr("#drf-root", "data-invalid"), None);
         assert_eq!(harness.attr("#drf-end", "data-invalid"), None);
         assert_eq!(harness.attr("#drf-end-seg-0", "aria-invalid"), None);
@@ -357,7 +371,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#drf-partial-start", "data-invalid").as_deref(),
+            harness
+                .attr("#drf-partial-start", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#drf-partial-end", "data-invalid"), None);
@@ -381,9 +397,17 @@ mod native_tests {
 
         // RTL cross-field traversal: ArrowLeft moves Next across Start -> End; ArrowRight reverses
         focus_node(&mut harness, "#drf-rtl-start-seg-4");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "drf-rtl-end-seg-0");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "drf-rtl-start-seg-4");
     }
 
@@ -481,7 +505,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#drf-fm4-inv-start", "data-invalid").as_deref(),
+            harness
+                .attr("#drf-fm4-inv-start", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
@@ -495,7 +521,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#drf-fm4-iso-start", "data-invalid").as_deref(),
+            harness
+                .attr("#drf-fm4-iso-start", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#drf-fm4-iso-end", "data-invalid"), None);
@@ -614,7 +642,11 @@ mod native_tests {
         click_and_pump(&mut harness, "#drf-drop-toggle-end");
         assert!(harness.query("#drf-drop-end").is_none());
         focus_node(&mut harness, "#drf-drop-start-1-seg-4");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         click_and_pump(&mut harness, "#drf-drop-label");
         assert_native_focus_id(&harness, "drf-drop-start-1-seg-0");
 
@@ -625,7 +657,11 @@ mod native_tests {
         assert!(harness.query("#drf-drop-end").is_some());
         click_and_pump(&mut harness, "#drf-drop-label");
         assert_native_focus_id(&harness, "drf-drop-end-seg-0");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "drf-drop-end-seg-0");
 
         // 4. Unmount both endpoints -> label click causes zero panic

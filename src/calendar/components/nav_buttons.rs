@@ -54,7 +54,12 @@ fn render_calendar_nav_button(props: CalendarNavButtonProps, sign: i32) -> Eleme
     base.push(Attribute::new("type", attrs.r#type, None, false));
     base.push(Attribute::new("role", attrs.role, None, false));
     base.push(Attribute::new("aria-label", attrs.aria_label, None, false));
-    base.push(Attribute::new("aria-disabled", attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-disabled",
+        attrs.aria_disabled,
+        None,
+        false,
+    ));
     if is_disabled {
         base.push(Attribute::new("disabled", true, None, false));
     }

@@ -237,10 +237,7 @@ pub fn SelectRoot(props: SelectRootProps) -> Element {
     runtime.set_invalid(effective_root_invalid);
 
     let (handle_focus_in, handle_focus_out) = use_composite_focus_out(
-        vec![
-            runtime.current_trigger_id(),
-            runtime.current_content_id(),
-        ],
+        vec![runtime.current_trigger_id(), runtime.current_content_id()],
         on_focus_out,
     );
     runtime.set_composite_focus_handlers(Some(handle_focus_in), Some(handle_focus_out));
@@ -314,90 +311,92 @@ pub fn SelectRoot(props: SelectRootProps) -> Element {
                 .with_actions(actions)
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "open" => {
-                    let outcome = agent_rt.open_dropdown_with_context(dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "close" => {
-                    let outcome = agent_rt.close_dropdown_with_context(true, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "select" | "set" => {
-                    if effective_read_only {
-                        return DispatchExecResult::ok().with_host_error("select is read-only");
-                    }
-                    let outcome = match dispatch.args.get("value") {
-                        Some(SnapshotValue::Text(v)) => {
-                            if dispatch.action == "set" && mode == SelectMode::Single {
-                                agent_rt.propose_single_value_with_context(
-                                    Some(v.clone()),
-                                    dispatch.ctx,
-                                )
-                            } else {
-                                agent_rt.select_item_with_context(v, dispatch.ctx)
-                            }
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "open" => {
+                        let outcome = agent_rt.open_dropdown_with_context(dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
                         }
-                        Some(SnapshotValue::Null) => match mode {
+                    }
+                    "close" => {
+                        let outcome = agent_rt.close_dropdown_with_context(true, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    "select" | "set" => {
+                        if effective_read_only {
+                            return DispatchExecResult::ok().with_host_error("select is read-only");
+                        }
+                        let outcome = match dispatch.args.get("value") {
+                            Some(SnapshotValue::Text(v)) => {
+                                if dispatch.action == "set" && mode == SelectMode::Single {
+                                    agent_rt.propose_single_value_with_context(
+                                        Some(v.clone()),
+                                        dispatch.ctx,
+                                    )
+                                } else {
+                                    agent_rt.select_item_with_context(v, dispatch.ctx)
+                                }
+                            }
+                            Some(SnapshotValue::Null) => match mode {
+                                SelectMode::Single => {
+                                    agent_rt.propose_single_value_with_context(None, dispatch.ctx)
+                                }
+                                SelectMode::Multiple => agent_rt
+                                    .propose_multiple_values_with_context(Vec::new(), dispatch.ctx),
+                            },
+                            Some(SnapshotValue::List(list)) => {
+                                let vals: Vec<String> = list
+                                    .iter()
+                                    .filter_map(|v| match v {
+                                        SnapshotValue::Text(s) => Some(s.clone()),
+                                        _ => None,
+                                    })
+                                    .collect();
+                                agent_rt.propose_multiple_values_with_context(vals, dispatch.ctx)
+                            }
+                            _ => {
+                                return DispatchExecResult::ok()
+                                    .with_host_error("missing or invalid `value` argument");
+                            }
+                        };
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    "clear" => {
+                        if effective_read_only {
+                            return DispatchExecResult::ok().with_host_error("select is read-only");
+                        }
+                        let outcome = match mode {
                             SelectMode::Single => {
                                 agent_rt.propose_single_value_with_context(None, dispatch.ctx)
                             }
                             SelectMode::Multiple => agent_rt
                                 .propose_multiple_values_with_context(Vec::new(), dispatch.ctx),
-                        },
-                        Some(SnapshotValue::List(list)) => {
-                            let vals: Vec<String> = list
-                                .iter()
-                                .filter_map(|v| match v {
-                                    SnapshotValue::Text(s) => Some(s.clone()),
-                                    _ => None,
-                                })
-                                .collect();
-                            agent_rt.propose_multiple_values_with_context(vals, dispatch.ctx)
+                        };
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
                         }
-                        _ => {
-                            return DispatchExecResult::ok()
-                                .with_host_error("missing or invalid `value` argument");
-                        }
-                    };
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
                     }
-                }
-                "clear" => {
-                    if effective_read_only {
-                        return DispatchExecResult::ok().with_host_error("select is read-only");
-                    }
-                    let outcome = match mode {
-                        SelectMode::Single => {
-                            agent_rt.propose_single_value_with_context(None, dispatch.ctx)
-                        }
-                        SelectMode::Multiple => agent_rt
-                            .propose_multiple_values_with_context(Vec::new(), dispatch.ctx),
-                    };
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported select action: {other}")),
-            })
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported select action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );

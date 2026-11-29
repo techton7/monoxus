@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use monoxus::button::{Button, ButtonType};
-use monoxus::checkbox::{
-    Checkbox, CheckboxGroup, CheckboxGroupLabel, CheckboxIndicator,
-};
+use monoxus::checkbox::{Checkbox, CheckboxGroup, CheckboxGroupLabel, CheckboxIndicator};
 
 #[cfg(feature = "native")]
 use crate::common;
@@ -116,30 +114,54 @@ mod native_tests {
 
         // 1. Initial state: apple is checked, banana is unchecked
         assert_eq!(
-            harness.base().get_node(group_id).unwrap().attr("role".into()),
+            harness
+                .base()
+                .get_node(group_id)
+                .unwrap()
+                .attr("role".into()),
             Some("group")
         );
         assert_eq!(
-            harness.base().get_node(group_id).unwrap().attr("aria-labelledby".into()),
+            harness
+                .base()
+                .get_node(group_id)
+                .unwrap()
+                .attr("aria-labelledby".into()),
             Some("fruit-label")
         );
         assert_eq!(
-            harness.base().get_node(apple_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(apple_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
         assert_eq!(
-            harness.base().get_node(banana_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(banana_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
 
         // 2. Click banana -> adds banana to group values -> banana becomes checked
         click_and_pump(&mut harness, "#cb-banana");
         assert_eq!(
-            harness.base().get_node(banana_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(banana_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
         assert_eq!(
-            harness.base().get_node(apple_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(apple_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
 
@@ -155,11 +177,19 @@ mod native_tests {
         // 3. Click apple -> removes apple from group values -> apple becomes unchecked
         click_and_pump(&mut harness, "#cb-apple");
         assert_eq!(
-            harness.base().get_node(apple_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(apple_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
         assert_eq!(
-            harness.base().get_node(banana_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(banana_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
 
@@ -171,11 +201,19 @@ mod native_tests {
         // 4. Reset form -> restores initial state (apple checked, banana unchecked)
         click_and_pump(&mut harness, "#reset-btn");
         assert_eq!(
-            harness.base().get_node(apple_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(apple_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
         assert_eq!(
-            harness.base().get_node(banana_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(banana_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
     }
@@ -265,47 +303,65 @@ mod native_tests {
             Some("true")
         );
         assert_eq!(
-            harness.attr("#cg-m11-standalone", "aria-checked").as_deref(),
+            harness
+                .attr("#cg-m11-standalone", "aria-checked")
+                .as_deref(),
             Some("false")
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-group-values").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-group-values")
+                .as_deref(),
             Some("apple")
         );
 
         // Clicking controlled standalone checkbox updates its own state without mutating group values
         click_and_pump(&mut harness, "#cg-m11-standalone");
         assert_eq!(
-            harness.attr("#cg-m11-standalone", "aria-checked").as_deref(),
+            harness
+                .attr("#cg-m11-standalone", "aria-checked")
+                .as_deref(),
             Some("true"),
             "FM-W2-FRM: controlled standalone checkbox must toggle its own controlled state"
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-standalone-changes").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-standalone-changes")
+                .as_deref(),
             Some("1")
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-group-values").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-group-values")
+                .as_deref(),
             Some("apple"),
             "FM-W2-FRM: clicking controlled CheckboxRoot inside CheckboxGroup must NOT mutate group values"
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-group-changes").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-group-changes")
+                .as_deref(),
             Some("0")
         );
 
         // Clicking standalone again toggles it back off, still leaving group untouched
         click_and_pump(&mut harness, "#cg-m11-standalone");
         assert_eq!(
-            harness.attr("#cg-m11-standalone", "aria-checked").as_deref(),
+            harness
+                .attr("#cg-m11-standalone", "aria-checked")
+                .as_deref(),
             Some("false")
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-standalone-changes").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-standalone-changes")
+                .as_deref(),
             Some("2")
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-group-changes").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-group-changes")
+                .as_deref(),
             Some("0")
         );
 
@@ -316,11 +372,15 @@ mod native_tests {
             Some("false")
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-group-values").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-group-values")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#cg-m11-probe", "data-group-changes").as_deref(),
+            harness
+                .attr("#cg-m11-probe", "data-group-changes")
+                .as_deref(),
             Some("1")
         );
     }

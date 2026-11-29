@@ -346,7 +346,10 @@ fn item4_dialog_popover_tooltip_multi_detached_triggers_with_typed_payload() {
     assert!(dialog_handle.as_any().activate_trigger("dlg-trig-a", true));
     pump_vdom(&mut dom);
     assert!(dialog_handle.is_open());
-    assert_eq!(dialog_handle.active_trigger_id().as_deref(), Some("dlg-trig-a"));
+    assert_eq!(
+        dialog_handle.active_trigger_id().as_deref(),
+        Some("dlg-trig-a")
+    );
     assert_eq!(dialog_handle.payload(), Some(payload_a.clone()));
     {
         let s = dialog_snap.0.borrow();
@@ -358,8 +361,15 @@ fn item4_dialog_popover_tooltip_multi_detached_triggers_with_typed_payload() {
     assert!(dialog_handle.as_any().activate_trigger("dlg-trig-b", true));
     pump_vdom(&mut dom);
     assert!(dialog_handle.is_open());
-    assert_eq!(*dialog_close_count.0.borrow(), 0, "switching detached triggers must not close dialog");
-    assert_eq!(dialog_handle.active_trigger_id().as_deref(), Some("dlg-trig-b"));
+    assert_eq!(
+        *dialog_close_count.0.borrow(),
+        0,
+        "switching detached triggers must not close dialog"
+    );
+    assert_eq!(
+        dialog_handle.active_trigger_id().as_deref(),
+        Some("dlg-trig-b")
+    );
     assert_eq!(dialog_handle.payload(), Some(payload_b.clone()));
     {
         let s = dialog_snap.0.borrow();
@@ -372,7 +382,10 @@ fn item4_dialog_popover_tooltip_multi_detached_triggers_with_typed_payload() {
     assert!(popover_handle.as_any().activate_trigger("pop-trig-a", true));
     pump_vdom(&mut dom);
     assert!(popover_handle.is_open());
-    assert_eq!(popover_handle.active_trigger_id().as_deref(), Some("pop-trig-a"));
+    assert_eq!(
+        popover_handle.active_trigger_id().as_deref(),
+        Some("pop-trig-a")
+    );
     assert_eq!(popover_handle.payload(), Some(payload_a.clone()));
     {
         let s = popover_snap.0.borrow();
@@ -384,8 +397,15 @@ fn item4_dialog_popover_tooltip_multi_detached_triggers_with_typed_payload() {
     assert!(popover_handle.as_any().activate_trigger("pop-trig-b", true));
     pump_vdom(&mut dom);
     assert!(popover_handle.is_open());
-    assert_eq!(*popover_close_count.0.borrow(), 0, "switching detached triggers must not close popover");
-    assert_eq!(popover_handle.active_trigger_id().as_deref(), Some("pop-trig-b"));
+    assert_eq!(
+        *popover_close_count.0.borrow(),
+        0,
+        "switching detached triggers must not close popover"
+    );
+    assert_eq!(
+        popover_handle.active_trigger_id().as_deref(),
+        Some("pop-trig-b")
+    );
     assert_eq!(popover_handle.payload(), Some(payload_b.clone()));
     {
         let s = popover_snap.0.borrow();
@@ -398,7 +418,10 @@ fn item4_dialog_popover_tooltip_multi_detached_triggers_with_typed_payload() {
     assert!(tooltip_handle.as_any().activate_trigger("tt-trig-a", true));
     pump_vdom(&mut dom);
     assert!(tooltip_handle.is_open());
-    assert_eq!(tooltip_handle.active_trigger_id().as_deref(), Some("tt-trig-a"));
+    assert_eq!(
+        tooltip_handle.active_trigger_id().as_deref(),
+        Some("tt-trig-a")
+    );
     assert_eq!(tooltip_handle.payload(), Some(payload_a.clone()));
     {
         let s = tooltip_snap.0.borrow();
@@ -410,8 +433,15 @@ fn item4_dialog_popover_tooltip_multi_detached_triggers_with_typed_payload() {
     assert!(tooltip_handle.as_any().activate_trigger("tt-trig-b", true));
     pump_vdom(&mut dom);
     assert!(tooltip_handle.is_open());
-    assert_eq!(*tooltip_close_count.0.borrow(), 0, "switching detached triggers must not close tooltip");
-    assert_eq!(tooltip_handle.active_trigger_id().as_deref(), Some("tt-trig-b"));
+    assert_eq!(
+        *tooltip_close_count.0.borrow(),
+        0,
+        "switching detached triggers must not close tooltip"
+    );
+    assert_eq!(
+        tooltip_handle.active_trigger_id().as_deref(),
+        Some("tt-trig-b")
+    );
     assert_eq!(tooltip_handle.payload(), Some(payload_b.clone()));
     {
         let s = tooltip_snap.0.borrow();
@@ -692,7 +722,9 @@ fn item5_nested_monoxus_config_and_interleaved_direction_provider() {
 }
 
 #[component]
-fn AllSevenPortalsUnderConfigApp(explicit_host: Option<foundation::overlay::PortalHost>) -> Element {
+fn AllSevenPortalsUnderConfigApp(
+    explicit_host: Option<foundation::overlay::PortalHost>,
+) -> Element {
     rsx! {
         MonoxusConfig {
             default_portal_to: foundation::overlay::PortalHost::named("cfg-portal-host"),
@@ -1422,7 +1454,9 @@ fn item6_deep_nesting_and_simultaneous_siblings_nested_counters_and_unmount() {
         let b = snap_b.0.borrow();
         let c = snap_c.0.borrow();
         assert!(
-            a.style.as_deref().is_some_and(|s| s.contains("--nested-dialogs: 2;")),
+            a.style
+                .as_deref()
+                .is_some_and(|s| s.contains("--nested-dialogs: 2;")),
             "A must emit --nested-dialogs: 2, got {:?}",
             a.style
         );
@@ -1430,7 +1464,9 @@ fn item6_deep_nesting_and_simultaneous_siblings_nested_counters_and_unmount() {
         assert!(a.has_nested_open, "A must have data-nested-dialog-open");
 
         assert!(
-            b.style.as_deref().is_some_and(|s| s.contains("--nested-dialogs: 1;")),
+            b.style
+                .as_deref()
+                .is_some_and(|s| s.contains("--nested-dialogs: 1;")),
             "B must emit --nested-dialogs: 1, got {:?}",
             b.style
         );
@@ -1438,12 +1474,17 @@ fn item6_deep_nesting_and_simultaneous_siblings_nested_counters_and_unmount() {
         assert!(b.has_nested_open, "B must have data-nested-dialog-open");
 
         assert!(
-            c.style.as_deref().is_some_and(|s| s.contains("--nested-dialogs: 0;")),
+            c.style
+                .as_deref()
+                .is_some_and(|s| s.contains("--nested-dialogs: 0;")),
             "C must emit --nested-dialogs: 0, got {:?}",
             c.style
         );
         assert!(c.has_nested, "C must have data-nested");
-        assert!(!c.has_nested_open, "C must not have data-nested-dialog-open");
+        assert!(
+            !c.has_nested_open,
+            "C must not have data-nested-dialog-open"
+        );
     }
     drop(deep_dom);
 
@@ -1847,10 +1888,7 @@ mod native_tests {
     fn NativeDetachedDialogApp() -> Element {
         let handle = foundation::overlay::use_dialog_handle::<ItemPayload>();
         let mut close_count = use_signal(|| 0_usize);
-        let payload_label = handle
-            .payload()
-            .map(|p| p.label)
-            .unwrap_or("None");
+        let payload_label = handle.payload().map(|p| p.label).unwrap_or("None");
 
         rsx! {
             div {
@@ -1917,8 +1955,12 @@ mod native_tests {
             let base = harness.base();
             let a = base.get_node(harness.node("#native-trig-a")).unwrap();
             let b = base.get_node(harness.node("#native-trig-b")).unwrap();
-            let p = base.get_node(harness.node("#native-payload-readout")).unwrap();
-            let cc = base.get_node(harness.node("#native-dlg-close-count")).unwrap();
+            let p = base
+                .get_node(harness.node("#native-payload-readout"))
+                .unwrap();
+            let cc = base
+                .get_node(harness.node("#native-dlg-close-count"))
+                .unwrap();
             assert_eq!(a.attr("aria-expanded".into()), Some("true"));
             assert_eq!(b.attr("aria-expanded".into()), Some("false"));
             assert_eq!(p.attr("data-payload".into()), Some("Alpha"));
@@ -1932,8 +1974,12 @@ mod native_tests {
             let base = harness.base();
             let a = base.get_node(harness.node("#native-trig-a")).unwrap();
             let b = base.get_node(harness.node("#native-trig-b")).unwrap();
-            let p = base.get_node(harness.node("#native-payload-readout")).unwrap();
-            let cc = base.get_node(harness.node("#native-dlg-close-count")).unwrap();
+            let p = base
+                .get_node(harness.node("#native-payload-readout"))
+                .unwrap();
+            let cc = base
+                .get_node(harness.node("#native-dlg-close-count"))
+                .unwrap();
             assert_eq!(a.attr("aria-expanded".into()), Some("false"));
             assert_eq!(b.attr("aria-expanded".into()), Some("true"));
             assert_eq!(p.attr("data-payload".into()), Some("Beta"));
@@ -1951,7 +1997,9 @@ mod native_tests {
 
         assert!(harness.query("#native-detached-dlg-content").is_none());
         assert_eq!(
-            harness.attr("#native-dlg-close-count", "data-close-count").as_deref(),
+            harness
+                .attr("#native-dlg-close-count", "data-close-count")
+                .as_deref(),
             Some("1")
         );
         assert_native_focus_id(&harness, "#native-trig-b");
@@ -2023,19 +2071,27 @@ mod native_tests {
         drain_polls_and_resolve(&mut harness);
         assert!(harness.query("#native-detached-pop-content").is_some());
         assert_eq!(
-            harness.attr("#native-pop-trig-a", "aria-expanded").as_deref(),
+            harness
+                .attr("#native-pop-trig-a", "aria-expanded")
+                .as_deref(),
             Some("true")
         );
         assert_eq!(
-            harness.attr("#native-pop-trig-b", "aria-expanded").as_deref(),
+            harness
+                .attr("#native-pop-trig-b", "aria-expanded")
+                .as_deref(),
             Some("false")
         );
         assert_eq!(
-            harness.attr("#native-pop-payload", "data-payload").as_deref(),
+            harness
+                .attr("#native-pop-payload", "data-payload")
+                .as_deref(),
             Some("Alpha")
         );
         assert_eq!(
-            harness.attr("#native-pop-close-count", "data-close-count").as_deref(),
+            harness
+                .attr("#native-pop-close-count", "data-close-count")
+                .as_deref(),
             Some("0")
         );
         let rect_a = harness.layout_rect("#native-detached-pop-content");
@@ -2048,20 +2104,28 @@ mod native_tests {
         drain_polls_and_resolve(&mut harness);
         assert!(harness.query("#native-detached-pop-content").is_some());
         assert_eq!(
-            harness.attr("#native-pop-close-count", "data-close-count").as_deref(),
+            harness
+                .attr("#native-pop-close-count", "data-close-count")
+                .as_deref(),
             Some("0"),
             "switching detached PopoverTrigger must never fire on_open_change(false)"
         );
         assert_eq!(
-            harness.attr("#native-pop-trig-a", "aria-expanded").as_deref(),
+            harness
+                .attr("#native-pop-trig-a", "aria-expanded")
+                .as_deref(),
             Some("false")
         );
         assert_eq!(
-            harness.attr("#native-pop-trig-b", "aria-expanded").as_deref(),
+            harness
+                .attr("#native-pop-trig-b", "aria-expanded")
+                .as_deref(),
             Some("true")
         );
         assert_eq!(
-            harness.attr("#native-pop-payload", "data-payload").as_deref(),
+            harness
+                .attr("#native-pop-payload", "data-payload")
+                .as_deref(),
             Some("Beta")
         );
         let rect_b = harness.layout_rect("#native-detached-pop-content");
@@ -2079,7 +2143,9 @@ mod native_tests {
 
         assert!(harness.query("#native-detached-pop-content").is_none());
         assert_eq!(
-            harness.attr("#native-pop-close-count", "data-close-count").as_deref(),
+            harness
+                .attr("#native-pop-close-count", "data-close-count")
+                .as_deref(),
             Some("1")
         );
         assert_native_focus_id(&harness, "#native-pop-trig-b");
@@ -2232,17 +2298,25 @@ mod native_tests {
 
         click_and_pump(&mut harness, "#native-pending-btn");
         assert_eq!(click_count.get(), 0, "pending button must suppress clicks");
-        assert_eq!(press_count.get(), 0, "pending button must suppress on_press");
+        assert_eq!(
+            press_count.get(),
+            0,
+            "pending button must suppress on_press"
+        );
 
         focus_node(&mut harness, "#native-pending-btn");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
-        send_key_and_pump(
-            &mut harness,
-            Key::Character(" ".to_string()),
-            Code::Space,
+        send_key_and_pump(&mut harness, Key::Character(" ".to_string()), Code::Space);
+        assert_eq!(
+            click_count.get(),
+            0,
+            "pending button must suppress Enter/Space"
         );
-        assert_eq!(click_count.get(), 0, "pending button must suppress Enter/Space");
-        assert_eq!(press_count.get(), 0, "pending button must suppress Enter/Space");
+        assert_eq!(
+            press_count.get(),
+            0,
+            "pending button must suppress Enter/Space"
+        );
         assert_native_focus_id(&harness, "#native-pending-btn");
 
         // Tab is NOT suppressed by pending state.

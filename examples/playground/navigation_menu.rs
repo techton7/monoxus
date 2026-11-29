@@ -111,7 +111,11 @@ fn ViewportIndicatorAndFocusScenario() -> Element {
     let mut prevent_link_close = use_signal(|| false);
     let mut inner_clicks = use_signal(|| 0usize);
 
-    let dir_label = if dir() == Direction::Rtl { "rtl" } else { "ltr" };
+    let dir_label = if dir() == Direction::Rtl {
+        "rtl"
+    } else {
+        "ltr"
+    };
 
     rsx! {
         div {

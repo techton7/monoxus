@@ -294,14 +294,18 @@ impl DismissLayerHandle {
             && prev_id != new_id
         {
             replace_active_overlay_layer(&prev_id, new_id);
-            let _ = reg_slot.try_write().map(|mut w| *w = Some(new_id.to_owned()));
+            let _ = reg_slot
+                .try_write()
+                .map(|mut w| *w = Some(new_id.to_owned()));
         }
         let mut esc_slot = self.registered_escape_layer;
         let prev_esc = esc_slot.try_read().ok().and_then(|g| g.clone());
         if let Some(prev_id) = prev_esc
             && prev_id != new_id
         {
-            let _ = esc_slot.try_write().map(|mut w| *w = Some(new_id.to_owned()));
+            let _ = esc_slot
+                .try_write()
+                .map(|mut w| *w = Some(new_id.to_owned()));
         }
     }
 
@@ -402,9 +406,9 @@ impl DismissLayerHandle {
 
     fn is_inside_path(&self, path_ids: &[String]) -> bool {
         let in_config = self.config.try_read().is_ok_and(|cfg| {
-            path_ids.iter().any(|pid| {
-                pid == &cfg.layer_id || cfg.boundaries.iter().any(|b| b == pid)
-            })
+            path_ids
+                .iter()
+                .any(|pid| pid == &cfg.layer_id || cfg.boundaries.iter().any(|b| b == pid))
         });
         if in_config {
             return true;
@@ -425,11 +429,7 @@ impl DismissLayerHandle {
         if !self.is_alive() {
             return EscapeDispatchResult::default();
         }
-        let cbs = self
-            .callbacks
-            .try_read()
-            .map(|g| *g)
-            .unwrap_or_default();
+        let cbs = self.callbacks.try_read().map(|g| *g).unwrap_or_default();
         let esc_evt: EscapeKeyDownEvent = PreventableEvent::empty();
         if let Some(handler) = cbs.on_escape_key_down {
             handler.call(esc_evt.clone());
@@ -453,11 +453,7 @@ impl DismissLayerHandle {
             false,
             ChangeContext::new(ChangeReason::EscapeKey, ChangeSource::Keyboard),
         );
-        let details_cb = self
-            .on_dismiss_details
-            .try_read()
-            .ok()
-            .and_then(|g| *g);
+        let details_cb = self.on_dismiss_details.try_read().ok().and_then(|g| *g);
         if let Some(on_dismiss_details) = details_cb {
             on_dismiss_details.call((DismissEvent::Escape, change_event.clone()));
         } else if let Some(on_dismiss) = cbs.on_dismiss {
@@ -484,11 +480,7 @@ impl DismissLayerHandle {
             *w = true;
         }
 
-        let cbs = self
-            .callbacks
-            .try_read()
-            .map(|g| *g)
-            .unwrap_or_default();
+        let cbs = self.callbacks.try_read().map(|g| *g).unwrap_or_default();
         let out_evt: PointerDownOutsideEvent = PreventableEvent::new(path_ids.first().cloned());
         if let Some(handler) = cbs.on_pointer_down_outside {
             handler.call(out_evt.clone());
@@ -501,11 +493,7 @@ impl DismissLayerHandle {
                 false,
                 ChangeContext::new(ChangeReason::OutsidePress, ChangeSource::Mouse),
             );
-            let details_cb = self
-                .on_dismiss_details
-                .try_read()
-                .ok()
-                .and_then(|g| *g);
+            let details_cb = self.on_dismiss_details.try_read().ok().and_then(|g| *g);
             if let Some(on_dismiss_details) = details_cb {
                 on_dismiss_details.call((DismissEvent::PointerDownOutside, change_event.clone()));
             } else if let Some(on_dismiss) = cbs.on_dismiss {
@@ -541,11 +529,7 @@ impl DismissLayerHandle {
         {
             return;
         }
-        let cbs = self
-            .callbacks
-            .try_read()
-            .map(|g| *g)
-            .unwrap_or_default();
+        let cbs = self.callbacks.try_read().map(|g| *g).unwrap_or_default();
         let out_evt: FocusOutsideEvent = PreventableEvent::new(path_ids.first().cloned());
         if let Some(handler) = cbs.on_focus_outside {
             handler.call(out_evt.clone());
@@ -558,11 +542,7 @@ impl DismissLayerHandle {
                 false,
                 ChangeContext::new(ChangeReason::FocusOut, ChangeSource::Programmatic),
             );
-            let details_cb = self
-                .on_dismiss_details
-                .try_read()
-                .ok()
-                .and_then(|g| *g);
+            let details_cb = self.on_dismiss_details.try_read().ok().and_then(|g| *g);
             if let Some(on_dismiss_details) = details_cb {
                 on_dismiss_details.call((DismissEvent::FocusOutside, change_event.clone()));
             } else if let Some(on_dismiss) = cbs.on_dismiss {
@@ -709,62 +689,64 @@ pub fn use_dismissable_layer_with_details(
         }
     }
 
-    use_effect(use_reactive((&active, &config), move |(is_active, cur_cfg)| {
-        let current_branches = handle.branches.read().clone();
-        if !is_active {
-            handle.stop();
-            return;
-        }
-        if !cur_cfg.listen_pointer_down_outside && !cur_cfg.listen_focus_outside {
-            handle.stop();
-            return;
-        }
-
-        let mut all_boundaries = Vec::with_capacity(
-            1 + cur_cfg.boundaries.len() + current_branches.len(),
-        );
-        if !cur_cfg.layer_id.is_empty() {
-            all_boundaries.push(cur_cfg.layer_id.clone());
-        }
-        for b in &cur_cfg.boundaries {
-            if !b.is_empty() && !all_boundaries.contains(b) {
-                all_boundaries.push(b.clone());
+    use_effect(use_reactive(
+        (&active, &config),
+        move |(is_active, cur_cfg)| {
+            let current_branches = handle.branches.read().clone();
+            if !is_active {
+                handle.stop();
+                return;
             }
-        }
-        for b in &current_branches {
-            if !b.is_empty() && !all_boundaries.contains(b) {
-                all_boundaries.push(b.clone());
+            if !cur_cfg.listen_pointer_down_outside && !cur_cfg.listen_focus_outside {
+                handle.stop();
+                return;
             }
-        }
 
-        let options = DismissOptions {
-            boundary_ids: all_boundaries,
-            listen_escape: false,
-            listen_pointer: cur_cfg.listen_pointer_down_outside,
-            listen_focusin: cur_cfg.listen_focus_outside,
-        };
+            let mut all_boundaries =
+                Vec::with_capacity(1 + cur_cfg.boundaries.len() + current_branches.len());
+            if !cur_cfg.layer_id.is_empty() {
+                all_boundaries.push(cur_cfg.layer_id.clone());
+            }
+            for b in &cur_cfg.boundaries {
+                if !b.is_empty() && !all_boundaries.contains(b) {
+                    all_boundaries.push(b.clone());
+                }
+            }
+            for b in &current_branches {
+                if !b.is_empty() && !all_boundaries.contains(b) {
+                    all_boundaries.push(b.clone());
+                }
+            }
 
-        handle.reset_interaction();
-        handle.watcher.arm_with(move |expected_gen| {
-            start_document_dismiss_monitor_with_options(options, move |event| {
-                if !handle.is_alive() || handle.watcher.generation() != expected_gen {
-                    return;
-                }
-                match event {
-                    DocumentDismissEvent::Escape => {}
-                    DocumentDismissEvent::PointerDown { path_ids } => {
-                        handle.dispatch_pointer_down_outside(&path_ids);
+            let options = DismissOptions {
+                boundary_ids: all_boundaries,
+                listen_escape: false,
+                listen_pointer: cur_cfg.listen_pointer_down_outside,
+                listen_focusin: cur_cfg.listen_focus_outside,
+            };
+
+            handle.reset_interaction();
+            handle.watcher.arm_with(move |expected_gen| {
+                start_document_dismiss_monitor_with_options(options, move |event| {
+                    if !handle.is_alive() || handle.watcher.generation() != expected_gen {
+                        return;
                     }
-                    DocumentDismissEvent::Click { path_ids } => {
-                        handle.dispatch_click_outside(&path_ids);
+                    match event {
+                        DocumentDismissEvent::Escape => {}
+                        DocumentDismissEvent::PointerDown { path_ids } => {
+                            handle.dispatch_pointer_down_outside(&path_ids);
+                        }
+                        DocumentDismissEvent::Click { path_ids } => {
+                            handle.dispatch_click_outside(&path_ids);
+                        }
+                        DocumentDismissEvent::FocusIn { path_ids } => {
+                            handle.dispatch_focus_outside(&path_ids);
+                        }
                     }
-                    DocumentDismissEvent::FocusIn { path_ids } => {
-                        handle.dispatch_focus_outside(&path_ids);
-                    }
-                }
-            })
-        });
-    }));
+                })
+            });
+        },
+    ));
 
     use_drop(move || {
         if let Ok(mut flag) = alive.try_write() {

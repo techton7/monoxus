@@ -2,8 +2,7 @@
 pub use ui_sdk::field::types::{FieldErrorLiveMode, FieldLegendVariant, FieldOrientation};
 
 /// Structural parts of the `monoxus::field` compound primitive.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum FieldPart {
     Root,
     FieldSet,

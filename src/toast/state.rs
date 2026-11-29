@@ -150,11 +150,9 @@ impl ToastStore {
         id: ToastId,
         generation: u64,
     ) -> Option<ToastItem> {
-        let (removed, dirty) = self.queue.remove_toast_if_dismissing_generation(
-            id,
-            generation,
-            ToastInstant::now(),
-        );
+        let (removed, dirty) =
+            self.queue
+                .remove_toast_if_dismissing_generation(id, generation, ToastInstant::now());
         if dirty {
             super::runtime::notify_toast_timers();
         }
@@ -163,13 +161,11 @@ impl ToastStore {
 
     /// Transitions all active toasts to dismissing.
     pub fn dismiss_all(&mut self) {
-        let _ = self
-            .queue
-            .dismiss_all_with(ToastInstant::now(), |opts| {
-                if let Some(cb) = &opts.on_dismiss {
-                    cb.call(());
-                }
-            });
+        let _ = self.queue.dismiss_all_with(ToastInstant::now(), |opts| {
+            if let Some(cb) = &opts.on_dismiss {
+                cb.call(());
+            }
+        });
         super::runtime::notify_toast_timers();
     }
 

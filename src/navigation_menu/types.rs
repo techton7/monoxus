@@ -1,7 +1,3 @@
-pub use crate::foundation::shared::{
-    EscapeKeyDownEvent, FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent,
-    PreventableEvent,
-};
 pub use crate::compat::navigation_menu::types::{
     NAVIGATION_MENU_CLOSE_GRACE_MS, NAVIGATION_MENU_DEFAULT_DELAY_MS,
     NAVIGATION_MENU_DEFAULT_SKIP_DELAY_MS, NAVIGATION_MENU_GEOMETRY_NAMESPACE,
@@ -10,6 +6,10 @@ pub use crate::compat::navigation_menu::types::{
     NavigationMenuGeometryVars, NavigationMenuIndicatorPosition, NavigationMenuIndicatorState,
     NavigationMenuMotion, NavigationMenuOutsideBehavior, NavigationMenuPart,
     NavigationMenuTriggerPosition, NavigationMenuViewportSize,
+};
+pub use crate::foundation::shared::{
+    EscapeKeyDownEvent, FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent,
+    PreventableEvent,
 };
 
 /// Payload carried by [`NavigationMenuLinkSelectEvent`].

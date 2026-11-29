@@ -258,7 +258,10 @@ pub fn MenuSubTrigger(props: MenuSubTriggerProps) -> Element {
         }
         let coords = evt.data().client_coordinates();
         pm_sub.parent_surface.record_pointer(coords.x, coords.y);
-        if pm_sub.parent_surface.is_submenu_grace_blocking(Some(&pm_id)) {
+        if pm_sub
+            .parent_surface
+            .is_submenu_grace_blocking(Some(&pm_id))
+        {
             return;
         }
         pm_sub.parent_surface.clear_corridor();

@@ -1,5 +1,5 @@
-use crate::foundation::compose::project_attrs_as_child;
 use super::*;
+use crate::foundation::compose::project_attrs_as_child;
 use crate::foundation::{compose::Slottable, shared::ScopeHandle};
 
 fn progress(value: Option<f64>, max: f64) -> Progress {

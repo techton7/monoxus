@@ -35,12 +35,12 @@ pub(crate) fn render_overlay_portal(spec: OverlayPortalSpec) -> Element {
         &effective_host,
     );
 
-    let disabled_attr = spec
-        .emit_status_attrs
-        .then_some(if spec.disabled { "true" } else { "false" });
-    let teleported_attr = spec
-        .emit_status_attrs
-        .then_some(if is_teleported { "true" } else { "false" });
+    let disabled_attr =
+        spec.emit_status_attrs
+            .then_some(if spec.disabled { "true" } else { "false" });
+    let teleported_attr =
+        spec.emit_status_attrs
+            .then_some(if is_teleported { "true" } else { "false" });
 
     rsx! {
         div {

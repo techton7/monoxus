@@ -244,14 +244,16 @@ pub fn use_dialog_runtime(dialog: Dialog) -> DialogRuntime {
         })
     });
     let on_dismiss_details = use_hook(move || {
-        EventHandler::new(move |(evt, change_evt): (DismissEvent, ChangeEvent<bool>)| {
-            if let Some(handler) = on_dismiss_details_request.try_read().ok().and_then(|g| *g) {
-                handler.call((evt, change_evt));
-            } else if let Some(handler) = on_dismiss_request.try_read().ok().and_then(|g| *g) {
-                let was_pointer = matches!(evt, DismissEvent::PointerDownOutside);
-                handler.call(was_pointer);
-            }
-        })
+        EventHandler::new(
+            move |(evt, change_evt): (DismissEvent, ChangeEvent<bool>)| {
+                if let Some(handler) = on_dismiss_details_request.try_read().ok().and_then(|g| *g) {
+                    handler.call((evt, change_evt));
+                } else if let Some(handler) = on_dismiss_request.try_read().ok().and_then(|g| *g) {
+                    let was_pointer = matches!(evt, DismissEvent::PointerDownOutside);
+                    handler.call(was_pointer);
+                }
+            },
+        )
     });
     let dismiss_layer = use_dismissable_layer_with_details(
         is_open,
@@ -713,7 +715,9 @@ impl DialogRuntime {
         if oft.peek().as_deref() != Some(target.as_str()) {
             oft.set(Some(target.clone()));
         }
-        self.state.focus_scope.set_open_focus_target_id(Some(target));
+        self.state
+            .focus_scope
+            .set_open_focus_target_id(Some(target));
     }
 
     pub fn register_branch(&self, id: impl Into<String>) {
@@ -753,8 +757,7 @@ impl DialogRuntime {
     }
 
     pub fn should_force_pointer_events_auto(&self) -> bool {
-        self.state.modal_layer.should_force_pointer_events_auto()
-            || is_body_pointer_events_locked()
+        self.state.modal_layer.should_force_pointer_events_auto() || is_body_pointer_events_locked()
     }
 
     pub fn is_nested(&self) -> bool {
@@ -933,11 +936,7 @@ impl DialogRuntime {
     }
 
     #[allow(dead_code)]
-    pub(crate) fn notify_open_change(
-        &self,
-        next: bool,
-        fallback: Option<EventHandler<bool>>,
-    ) {
+    pub(crate) fn notify_open_change(&self, next: bool, fallback: Option<EventHandler<bool>>) {
         let use_slot = self
             .state
             .has_on_open_change_slot

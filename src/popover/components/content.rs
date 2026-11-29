@@ -672,9 +672,7 @@ pub fn PopoverContent(props: PopoverContentProps) -> Element {
     push_event_handler(
         &mut base,
         "onkeydown",
-        Some(EventHandler::new(move |evt: KeyboardEvent| {
-            keydown_cb(evt)
-        })),
+        Some(EventHandler::new(move |evt: KeyboardEvent| keydown_cb(evt))),
     );
     push_event_handler(
         &mut base,

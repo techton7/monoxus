@@ -16,9 +16,7 @@ pub use self::{
 
 use dioxus::prelude::*;
 
-use crate::foundation::{
-    shared::{Direction, Orientation},
-};
+use crate::foundation::shared::{Direction, Orientation};
 
 use super::{
     relationships::ScrollAreaRelationships,
@@ -78,4 +76,3 @@ impl ScrollbarContext {
         (self.thumb_pointer_active)()
     }
 }
-

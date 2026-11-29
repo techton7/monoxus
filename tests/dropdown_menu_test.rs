@@ -122,7 +122,10 @@ fn test_dropdown_menu_alias_and_default_modal_contract() {
 
     let snap = probe.borrow();
     assert!(snap.open);
-    assert!(snap.modal, "3B D-1: DropdownMenu must default to modal = true");
+    assert!(
+        snap.modal,
+        "3B D-1: DropdownMenu must default to modal = true"
+    );
     assert_eq!(snap.dir, Direction::Ltr);
     assert_eq!(snap.trigger_id, "dm-vdom-trigger");
     assert_eq!(snap.content_id, "dm-vdom-content");
@@ -357,7 +360,9 @@ mod native_tests {
         );
         assert_eq!(harness.attr("#dm-trig", "aria-controls"), None);
         assert_eq!(
-            harness.attr("#dm-trig", "data-monoxus-dropdown-menu-trigger").as_deref(),
+            harness
+                .attr("#dm-trig", "data-monoxus-dropdown-menu-trigger")
+                .as_deref(),
             Some("")
         );
         assert!(harness.query("#dm-content").is_none());
@@ -401,14 +406,19 @@ mod native_tests {
             Some("dm-grp-heading")
         );
         assert_eq!(harness.attr("#dm-grp", "role").as_deref(), Some("group"));
-        assert_eq!(harness.attr("#dm-sep", "role").as_deref(), Some("separator"));
+        assert_eq!(
+            harness.attr("#dm-sep", "role").as_deref(),
+            Some("separator")
+        );
 
         // Modal outside click closes menu without clicking outside button (`DM-3`)
         click_and_pump(&mut harness, "#dm-next-focus");
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#dm-content").is_none());
         assert_eq!(
-            harness.attr("#dm-probe-state", "data-outside-clicks").as_deref(),
+            harness
+                .attr("#dm-probe-state", "data-outside-clicks")
+                .as_deref(),
             Some("0")
         );
     }
@@ -430,7 +440,11 @@ mod native_tests {
         );
 
         // ArrowDown skips disabled item ("dm-item-disabled") and lands on "dm-item-paste" (`M-6`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "dm-item-paste");
 
         // Enter on item with close_on_select = false fires on_select and keeps menu open (`M-10`)
@@ -442,7 +456,11 @@ mod native_tests {
         );
 
         // ArrowDown to "dm-item-prevent" (Print) and Space activates with prevent_default() -> stays open (`M-10`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "dm-item-prevent");
         send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
         assert!(harness.query("#dm-content").is_some());
@@ -458,7 +476,11 @@ mod native_tests {
         // End highlights last enabled item ("dm-sub-trig"), ArrowDown wraps to first ("dm-item-cut") (`3B D-5`)
         send_key_and_pump(&mut harness, Key::Named(NamedKey::End), Code::End);
         assert_native_focus_id(&harness, "dm-sub-trig");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "dm-item-cut");
 
         // Escape closes menu and returns focus to trigger (`3B D-2`)
@@ -476,7 +498,11 @@ mod native_tests {
         // Switch to non-modal first, then open via Enter
         click_and_pump(&mut harness, "#dm-toggle-modal");
         focus_node(&mut harness, "#dm-trig");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#dm-content").is_some());
 
@@ -533,7 +559,11 @@ mod native_tests {
 
         // Focus sub-item then ArrowLeft closes submenu back to SubTrigger
         focus_node(&mut harness, "#dm-sub-email");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#dm-sub-content").is_none());
         assert_native_focus_id(&harness, "dm-sub-trig");
@@ -614,7 +644,10 @@ mod native_tests {
             .expect("content node")
             .scroll_offset()
             .y;
-        assert!(initial_scroll_y <= 1.0, "initial_scroll_y={initial_scroll_y}");
+        assert!(
+            initial_scroll_y <= 1.0,
+            "initial_scroll_y={initial_scroll_y}"
+        );
 
         // ArrowDown down to offscreen Foxtrot must scroll container
         for expected in [
@@ -624,7 +657,11 @@ mod native_tests {
             "dm-scroll-echo",
             "dm-scroll-foxtrot",
         ] {
-            send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+            send_key_and_pump(
+                &mut harness,
+                Key::Named(NamedKey::ArrowDown),
+                Code::ArrowDown,
+            );
             assert_native_focus_id(&harness, expected);
         }
         advance_frame_and_pump(&mut harness, 0.02);
@@ -642,7 +679,8 @@ mod native_tests {
         let foxtrot_rect = harness.layout_rect("#dm-scroll-foxtrot");
         assert!(
             foxtrot_rect.y >= content_rect.y - 1.0
-                && foxtrot_rect.y + foxtrot_rect.height <= content_rect.y + content_rect.height + 1.0,
+                && foxtrot_rect.y + foxtrot_rect.height
+                    <= content_rect.y + content_rect.height + 1.0,
             "Foxtrot {foxtrot_rect:?} must be visible inside {content_rect:?}"
         );
 
@@ -748,7 +786,11 @@ mod native_tests {
         // Jump to last item, ArrowDown at last item must clamp at last item (no wrap to dm-clamp-1)
         send_key_and_pump(&mut harness, Key::Named(NamedKey::End), Code::End);
         assert_native_focus_id(&harness, "dm-clamp-3");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "dm-clamp-3");
     }
 
@@ -763,7 +805,11 @@ mod native_tests {
         assert!(harness.query("#dm-clamp-content").is_some());
 
         // IME Process key must not dismiss open menu (`FM-OVL-1`, `radix#4153`).
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::Process), Code::Unidentified);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::Process),
+            Code::Unidentified,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#dm-clamp-content").is_some());
 
@@ -782,13 +828,17 @@ mod native_tests {
 
         let on_esc = match stage() {
             0 => None,
-            1 => Some(EventHandler::new(move |_evt: monoxus::menu::MenuPreventableEvent| {
-                cb1_hits.set(cb1_hits() + 1);
-            })),
-            _ => Some(EventHandler::new(move |evt: monoxus::menu::MenuPreventableEvent| {
-                cb2_hits.set(cb2_hits() + 1);
-                evt.prevent_default();
-            })),
+            1 => Some(EventHandler::new(
+                move |_evt: monoxus::menu::MenuPreventableEvent| {
+                    cb1_hits.set(cb1_hits() + 1);
+                },
+            )),
+            _ => Some(EventHandler::new(
+                move |evt: monoxus::menu::MenuPreventableEvent| {
+                    cb2_hits.set(cb2_hits() + 1);
+                    evt.prevent_default();
+                },
+            )),
         };
 
         rsx! {
@@ -919,9 +969,13 @@ mod native_tests {
                 && !closed_wrapper_style.contains("pointer-events: auto;"),
             "H-5: closed floating wrapper must emit pointer-events: none; (not auto), got: {closed_wrapper_style}"
         );
-        let closed_float_style = harness.attr("#w1-pe-float-content", "style").unwrap_or_default();
+        let closed_float_style = harness
+            .attr("#w1-pe-float-content", "style")
+            .unwrap_or_default();
         assert_eq!(
-            harness.attr("#w1-pe-float-content", "data-state").as_deref(),
+            harness
+                .attr("#w1-pe-float-content", "data-state")
+                .as_deref(),
             Some("closed")
         );
         assert!(
@@ -934,9 +988,13 @@ mod native_tests {
         );
 
         // H-5 (static under modal pointer lock): must emit pointer-events: auto;
-        let static_modal_style = harness.attr("#w1-pe-static-content", "style").unwrap_or_default();
+        let static_modal_style = harness
+            .attr("#w1-pe-static-content", "style")
+            .unwrap_or_default();
         assert_eq!(
-            harness.attr("#w1-pe-static-content", "data-state").as_deref(),
+            harness
+                .attr("#w1-pe-static-content", "data-state")
+                .as_deref(),
             Some("open")
         );
         assert!(
@@ -954,9 +1012,13 @@ mod native_tests {
 
         click_and_pump(&mut harness, "#w1-pe-float-trig");
         advance_frame_and_pump(&mut harness, 0.02);
-        let open_float_style = harness.attr("#w1-pe-float-content", "style").unwrap_or_default();
+        let open_float_style = harness
+            .attr("#w1-pe-float-content", "style")
+            .unwrap_or_default();
         assert_eq!(
-            harness.attr("#w1-pe-float-content", "data-state").as_deref(),
+            harness
+                .attr("#w1-pe-float-content", "data-state")
+                .as_deref(),
             Some("open")
         );
         assert!(
@@ -1213,7 +1275,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#dm-d6-italic-ind", "data-disabled").as_deref(),
+            harness
+                .attr("#dm-d6-italic-ind", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(

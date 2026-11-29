@@ -37,10 +37,8 @@ pub fn ComboboxViewport(props: ComboboxViewportProps) -> Element {
     let is_open = ctx.runtime.is_open();
     let input_value = ctx.runtime.input_value();
     let reg_ver = *ctx.runtime.state.registry_version.read();
-    let scroll_guard: Rc<RefCell<Option<WatcherGuard>>> =
-        use_hook(|| Rc::new(RefCell::new(None)));
-    let resize_guard: Rc<RefCell<Option<WatcherGuard>>> =
-        use_hook(|| Rc::new(RefCell::new(None)));
+    let scroll_guard: Rc<RefCell<Option<WatcherGuard>>> = use_hook(|| Rc::new(RefCell::new(None)));
+    let resize_guard: Rc<RefCell<Option<WatcherGuard>>> = use_hook(|| Rc::new(RefCell::new(None)));
 
     {
         let rt = ctx.runtime.clone();

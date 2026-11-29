@@ -3,9 +3,7 @@ use monoxus::{
     date_field::DateFieldSegmentItem,
     date_range_field::*,
     foundation::{
-        date_time::{
-            CalendarDate, CalendarLocale, DateValue, DateValueRange, FieldInvalidEvent,
-        },
+        date_time::{CalendarDate, CalendarLocale, DateValue, DateValueRange, FieldInvalidEvent},
         shared::Direction,
     },
 };

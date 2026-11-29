@@ -19,8 +19,7 @@ pub use ui_sdk::menu::types::{
 };
 
 /// Canonical parts exposed across `Menu` and its wrapper primitives, emitting `data-monoxus-*` markers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum MenuPart {
     Root,
     Trigger,

@@ -5,17 +5,13 @@
 
 #![allow(unused_imports, dead_code)]
 
-use dioxus::prelude::*;
-use crate::playground_fixtures::{playground_select, playground_toast, playground_tooltip};
 use crate::common;
+use crate::playground_fixtures::{playground_select, playground_toast, playground_tooltip};
 use common::native_fixture::*;
+use dioxus::prelude::*;
 use keyboard_types::{Code, Key, Modifiers, NamedKey};
 use monoxus::toast::{TOAST_STORE, ToastOptions, toast};
 use std::time::Duration;
-
-
-
-
 
 /// Test 1: Select document order, roving focus, and synchronous/closed typeahead
 ///
@@ -68,7 +64,11 @@ fn test_native_select_document_order_and_roving_focus() {
     );
 
     // Send ArrowDown: roving focus advances to next item in document tree order ("banana")
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     let after_down1 = harness.attr("#select-content", "aria-activedescendant");
     assert!(
         after_down1.as_deref().unwrap_or("").contains("banana"),
@@ -76,7 +76,11 @@ fn test_native_select_document_order_and_roving_focus() {
     );
 
     // Send ArrowDown again: roving focus advances to "blueberry"
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
     let after_down2 = harness.attr("#select-content", "aria-activedescendant");
     assert!(
         after_down2.as_deref().unwrap_or("").contains("blueberry"),
@@ -530,7 +534,8 @@ fn test_native_select_wheel_scroll_alignment() {
 
     let initial_trigger_rect = harness.layout_rect("#select-trigger");
     let initial_content_rect = harness.layout_rect("#select-content");
-    let initial_gap = initial_content_rect.y - (initial_trigger_rect.y + initial_trigger_rect.height);
+    let initial_gap =
+        initial_content_rect.y - (initial_trigger_rect.y + initial_trigger_rect.height);
     assert!(
         (initial_gap - 4.0).abs() <= 1.0,
         "Initial gap between trigger bottom and content top should be ~4.0px, got {initial_gap}"
@@ -553,7 +558,12 @@ fn test_native_select_wheel_scroll_alignment() {
 
     // Verify container scroll offset updated directly on the overflow ancestor node
     let container_node = harness.node("#scroll-container");
-    let container_scroll_y = harness.base().get_node(container_node).unwrap().scroll_offset().y;
+    let container_scroll_y = harness
+        .base()
+        .get_node(container_node)
+        .unwrap()
+        .scroll_offset()
+        .y;
     assert_eq!(
         container_scroll_y, 50.0,
         "Container scroll offset must be 50.0px after wheel scroll"
@@ -567,7 +577,8 @@ fn test_native_select_wheel_scroll_alignment() {
         scrolled_content_rect.y
     );
 
-    let scrolled_gap = scrolled_content_rect.y - (scrolled_trigger_rect.y + scrolled_trigger_rect.height);
+    let scrolled_gap =
+        scrolled_content_rect.y - (scrolled_trigger_rect.y + scrolled_trigger_rect.height);
     assert!(
         (scrolled_gap - 4.0).abs() <= 1.0,
         "Scrolled gap between trigger bottom and content top should remain ~4.0px, got {scrolled_gap}"
@@ -616,9 +627,18 @@ fn test_native_select_dismiss_and_wheel_anchor_survive_scrollable_item_autoscrol
     let s1_content = "#select-content";
 
     // Initial state: both selects collapsed, no content mounted
-    assert_eq!(harness.attr(s3_trigger, "aria-expanded").as_deref(), Some("false"));
-    assert_eq!(harness.attr(s1_trigger, "aria-expanded").as_deref(), Some("false"));
-    assert!(harness.query(s3_content).is_none(), "No listbox should be mounted initially");
+    assert_eq!(
+        harness.attr(s3_trigger, "aria-expanded").as_deref(),
+        Some("false")
+    );
+    assert_eq!(
+        harness.attr(s1_trigger, "aria-expanded").as_deref(),
+        Some("false")
+    );
+    assert!(
+        harness.query(s3_content).is_none(),
+        "No listbox should be mounted initially"
+    );
 
     // Open Section 3
     click_and_pump(&mut harness, s3_trigger);
@@ -629,12 +649,19 @@ fn test_native_select_dismiss_and_wheel_anchor_survive_scrollable_item_autoscrol
         Some("true"),
         "Section 3 trigger should be expanded"
     );
-    assert!(harness.query(s3_content).is_some(), "Section 3 content should be mounted");
+    assert!(
+        harness.query(s3_content).is_some(),
+        "Section 3 content should be mounted"
+    );
 
     // ArrowDown through the enabled items so the inner viewport auto-scrolls
     focus_node(&mut harness, s3_content);
     for _ in 0..6 {
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
     }
     advance_frame_and_pump(&mut harness, 0.02);
     advance_frame_and_pump(&mut harness, 0.02);
@@ -675,7 +702,8 @@ fn test_native_select_dismiss_and_wheel_anchor_survive_scrollable_item_autoscrol
 
     let initial_trigger_rect = harness.layout_rect(s3_trigger);
     let initial_content_rect = harness.layout_rect(s3_content);
-    let initial_gap = initial_content_rect.y - (initial_trigger_rect.y + initial_trigger_rect.height);
+    let initial_gap =
+        initial_content_rect.y - (initial_trigger_rect.y + initial_trigger_rect.height);
 
     // Wheel over the outer container, away from the 280px-wide trigger/content column
     wheel_at_and_pump(&mut harness, 550.0, 150.0, 0.0, -50.0);
@@ -699,7 +727,8 @@ fn test_native_select_dismiss_and_wheel_anchor_survive_scrollable_item_autoscrol
         "Outer container scroll offset should advance, got {container_scroll_after}"
     );
 
-    let scrolled_gap = scrolled_content_rect.y - (scrolled_trigger_rect.y + scrolled_trigger_rect.height);
+    let scrolled_gap =
+        scrolled_content_rect.y - (scrolled_trigger_rect.y + scrolled_trigger_rect.height);
     assert!(
         (scrolled_gap - initial_gap).abs() <= 2.0,
         "Content must stay anchored to trigger after outer scroll (initial gap={initial_gap}, scrolled gap={scrolled_gap})"
@@ -733,7 +762,10 @@ fn test_native_select_dismiss_and_wheel_anchor_survive_scrollable_item_autoscrol
         Some("true"),
         "Section 1 trigger should be expanded"
     );
-    assert!(harness.query(s1_content).is_some(), "Section 1 content should be mounted");
+    assert!(
+        harness.query(s1_content).is_some(),
+        "Section 1 content should be mounted"
+    );
     assert_eq!(
         harness.attr(s3_trigger, "aria-expanded").as_deref(),
         Some("false"),
@@ -806,7 +838,8 @@ fn test_native_select_window_viewport_scroll_alignment() {
 
     let initial_trigger_rect = harness.layout_rect("#select-trigger");
     let initial_content_rect = harness.layout_rect("#select-content");
-    let initial_gap = initial_content_rect.y - (initial_trigger_rect.y + initial_trigger_rect.height);
+    let initial_gap =
+        initial_content_rect.y - (initial_trigger_rect.y + initial_trigger_rect.height);
     assert!(
         (initial_gap - 4.0).abs() <= 1.0,
         "Initial gap between trigger bottom and content top should be ~4.0px, got {initial_gap}"
@@ -850,13 +883,13 @@ fn test_native_select_window_viewport_scroll_alignment() {
     );
 
     // 4. Maintained side-offset gap (~4.0px) in page coordinates:
-    let page_gap = scrolled_content_rect.y - (scrolled_trigger_rect.y + scrolled_trigger_rect.height);
+    let page_gap =
+        scrolled_content_rect.y - (scrolled_trigger_rect.y + scrolled_trigger_rect.height);
     assert!(
         (page_gap - 4.0).abs() <= 1.0,
         "Page gap between trigger bottom and content top under viewport scroll should remain ~4.0px, got {page_gap}"
     );
 }
-
 
 /// Test 7: Bottom viewport collision flips to Top on initial open without wheel scroll
 ///
@@ -956,29 +989,30 @@ fn test_native_toast_pointer_capture_out_of_bounds_release_button_guard_and_lost
     use monoxus::toast::ToastActionData;
     let mouse_pid = BlitzPointerId::Mouse.to_dom_pointer_id();
 
-    let drag_move_to = |harness: &mut blitz_test_harness::Harness<dioxus_native_dom::DioxusDocument>,
-                        x: f32,
-                        y: f32| {
-        harness.dispatch(UiEvent::PointerMove(BlitzPointerEvent {
-            id: BlitzPointerId::Mouse,
-            is_primary: true,
-            coords: PointerCoords {
-                page_x: x,
-                page_y: y,
-                screen_x: x,
-                screen_y: y,
-                client_x: x,
-                client_y: y,
-            },
-            button: MouseEventButton::Main,
-            buttons: MouseEventButtons::Primary,
-            mods: Default::default(),
-            details: PointerDetails::default(),
-            element: Default::default(),
-            active_pointers: Default::default(),
-        }));
-        harness.pump();
-    };
+    let drag_move_to =
+        |harness: &mut blitz_test_harness::Harness<dioxus_native_dom::DioxusDocument>,
+         x: f32,
+         y: f32| {
+            harness.dispatch(UiEvent::PointerMove(BlitzPointerEvent {
+                id: BlitzPointerId::Mouse,
+                is_primary: true,
+                coords: PointerCoords {
+                    page_x: x,
+                    page_y: y,
+                    screen_x: x,
+                    screen_y: y,
+                    client_x: x,
+                    client_y: y,
+                },
+                button: MouseEventButton::Main,
+                buttons: MouseEventButtons::Primary,
+                mods: Default::default(),
+                details: PointerDetails::default(),
+                element: Default::default(),
+                active_pointers: Default::default(),
+            }));
+            harness.pump();
+        };
 
     let mut harness = mount_native_scenario(playground_toast::ToastPage);
     harness.set_viewport_size(800, 1400);
@@ -1031,7 +1065,10 @@ fn test_native_toast_pointer_capture_out_of_bounds_release_button_guard_and_lost
     // Release outside the button so click does not dismiss toast
     harness.mouse_up_at(10.0, 10.0);
     harness.pump();
-    assert_eq!(harness.attr(toast_sel, "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr(toast_sel, "data-state").as_deref(),
+        Some("open")
+    );
 
     // -------------------------------------------------------------------------
     // Part B: Mid-drag lostpointercapture cancels swipe and snaps back cleanly
@@ -1173,7 +1210,8 @@ fn test_native_toast_stack_collapsed_clamp_hover_expand_gap_bridge_and_timer_pau
     assert!(harness.query(sel2).is_some(), "Back toast must mount");
 
     // Verify default [data-close-button] has visible 24x24 clickable geometry
-    let close_rect = harness.layout_rect("#monoxus-toast-viewport li[data-index=\"0\"] [data-close-button]");
+    let close_rect =
+        harness.layout_rect("#monoxus-toast-viewport li[data-index=\"0\"] [data-close-button]");
     assert!(
         (close_rect.width - 24.0).abs() <= 1.0 && (close_rect.height - 24.0).abs() <= 1.0,
         "Default [data-close-button] must render at 24x24px, got {}x{}",
@@ -1196,7 +1234,10 @@ fn test_native_toast_stack_collapsed_clamp_hover_expand_gap_bridge_and_timer_pau
     let r0_col = harness.layout_rect(sel0);
     let r1_col = harness.layout_rect(sel1);
     let r2_col = harness.layout_rect(sel2);
-    assert!(r0_col.height > 30.0, "Front card must have real measured height");
+    assert!(
+        r0_col.height > 30.0,
+        "Front card must have real measured height"
+    );
     assert!(
         (r1_col.height - r0_col.height * 0.95).abs() <= 1.5
             && (r2_col.height - r0_col.height * 0.90).abs() <= 1.5,
@@ -1299,7 +1340,10 @@ fn test_native_toast_stack_collapsed_clamp_hover_expand_gap_bridge_and_timer_pau
     );
     {
         let _guard = dioxus::core::RuntimeGuard::new(harness.doc.vdom.runtime());
-        assert!(!TOAST_STORE.read().paused, "Timers must resume after mouseleave");
+        assert!(
+            !TOAST_STORE.read().paused,
+            "Timers must resume after mouseleave"
+        );
     }
 
     // Also verify opposite height polarity: TALL back card (4 lines) behind SHORT front card (1 line)
@@ -1643,8 +1687,7 @@ fn test_native_tooltip_184px_grid_long_token_no_horizontal_overflow() {
     let p1 = harness.layout_rect("#tooltip-content p");
     let code1 = harness.layout_rect("#tooltip-content code");
     assert!(
-        p1.x + p1.width <= c1.x + c1.width + 0.5
-            && code1.x + code1.width <= c1.x + c1.width + 0.5,
+        p1.x + p1.width <= c1.x + c1.width + 0.5 && code1.x + code1.width <= c1.x + c1.width + 0.5,
         "Inner <p> ({:?}) and <code> ({:?}) must wrap within 184px tooltip ({:?})",
         p1,
         code1,
@@ -1885,9 +1928,15 @@ fn test_native_toast_in_place_content_update_remeasures_clamped_and_front_height
             .find(|t| t.id == id_back)
             .map(|t| t.content_generation)
             .unwrap_or(0);
-        (store.toast_height(id_back).expect("updated back height"), cg)
+        (
+            store.toast_height(id_back).expect("updated back height"),
+            cg,
+        )
     };
-    assert_eq!(back_content_gen, 1, "In-place add_toast update must bump content_generation");
+    assert_eq!(
+        back_content_gen, 1,
+        "In-place add_toast update must bump content_generation"
+    );
     assert!(
         h_back_after > h_back_before + 20.0,
         "Collapsed back card in-place update must re-measure taller auto height (before={h_back_before}, after={h_back_after})"
@@ -2040,9 +2089,7 @@ fn test_native_toast_pointer_snapback_loading_click_and_clear_all_focus_hover_re
         let store = TOAST_STORE.read();
         assert!(!store.has_active_toasts());
         assert!(
-            !store.interaction_state.hovered
-                && !store.interaction_state.focused
-                && !store.expanded,
+            !store.interaction_state.hovered && !store.interaction_state.focused && !store.expanded,
             "#clear-all emptying active queue must clear hovered, focused, and expanded state"
         );
     }
@@ -2126,13 +2173,17 @@ fn test_native_toast_document_visibility_occlusion_pauses_and_resumes_timers() {
     advance_frame_and_pump(&mut harness, 0.2);
 
     let toast_sel = format!("#monoxus-toast-{}", tid.0);
-    assert_eq!(harness.attr(&toast_sel, "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr(&toast_sel, "data-state").as_deref(),
+        Some("open")
+    );
     let rem_before_hide = {
         let _guard = dioxus::core::RuntimeGuard::new(harness.doc.vdom.runtime());
         TOAST_STORE.read().toasts[0].remaining_duration
     };
     assert!(
-        rem_before_hide < Duration::from_millis(550) && rem_before_hide > Duration::from_millis(200),
+        rem_before_hide < Duration::from_millis(550)
+            && rem_before_hide > Duration::from_millis(200),
         "Timer must tick down prior to occlusion, got {rem_before_hide:?}"
     );
 
@@ -2214,39 +2265,36 @@ fn test_native_toast_concurrent_three_toast_countdown_same_frame_batch() {
     }
 
     let auto_closed = Arc::new(AtomicUsize::new(0));
-    let ids = harness
-        .doc
-        .vdom
-        .in_scope(dioxus::core::ScopeId::ROOT, || {
-            toast::dismiss(None);
-            let mut store = TOAST_STORE.write();
-            store.toasts.clear();
-            store.toast_heights.clear();
-            store.config = monoxus::toast::ToastConfig::default();
-            store.set_page_hidden(false);
-            store.set_hovered(false);
-            store.set_focused(false);
-            store.set_swiping(false);
-            drop(store);
+    let ids = harness.doc.vdom.in_scope(dioxus::core::ScopeId::ROOT, || {
+        toast::dismiss(None);
+        let mut store = TOAST_STORE.write();
+        store.toasts.clear();
+        store.toast_heights.clear();
+        store.config = monoxus::toast::ToastConfig::default();
+        store.set_page_hidden(false);
+        store.set_hovered(false);
+        store.set_focused(false);
+        store.set_swiping(false);
+        drop(store);
 
-            let lifespan = Duration::from_millis(300);
-            let mut dispatched = Vec::with_capacity(3);
-            for title in ["Batch Toast 1", "Batch Toast 2", "Batch Toast 3"] {
-                let counter = auto_closed.clone();
-                let cb = Callback::new(move |()| {
-                    counter.fetch_add(1, Ordering::SeqCst);
-                });
-                dispatched.push(toast::info(
-                    title,
-                    Some(ToastOptions {
-                        duration: Some(lifespan),
-                        on_auto_close: Some(cb),
-                        ..Default::default()
-                    }),
-                ));
-            }
-            dispatched
-        });
+        let lifespan = Duration::from_millis(300);
+        let mut dispatched = Vec::with_capacity(3);
+        for title in ["Batch Toast 1", "Batch Toast 2", "Batch Toast 3"] {
+            let counter = auto_closed.clone();
+            let cb = Callback::new(move |()| {
+                counter.fetch_add(1, Ordering::SeqCst);
+            });
+            dispatched.push(toast::info(
+                title,
+                Some(ToastOptions {
+                    duration: Some(lifespan),
+                    on_auto_close: Some(cb),
+                    ..Default::default()
+                }),
+            ));
+        }
+        dispatched
+    });
     harness.pump();
 
     let sels: Vec<String> = ids
@@ -2429,8 +2477,14 @@ fn test_native_toast_pointer_close_and_action_keep_viewport_unfocused_and_collap
         Some("closed"),
         "Clicking [data-close-button] must dismiss front card"
     );
-    assert_eq!(harness.attr(&mid_sel, "data-state").as_deref(), Some("open"));
-    assert_eq!(harness.attr(&back_sel, "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr(&mid_sel, "data-state").as_deref(),
+        Some("open")
+    );
+    assert_eq!(
+        harness.attr(&back_sel, "data-state").as_deref(),
+        Some("open")
+    );
     assert_ne!(
         harness.base().active_focus_node_id(),
         Some(vp_nid),
@@ -2488,7 +2542,10 @@ fn test_native_toast_pointer_close_and_action_keep_viewport_unfocused_and_collap
         Some("closed"),
         "Clicking [data-button] without prevent_default must dismiss toast"
     );
-    assert_eq!(harness.attr(&back_sel, "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr(&back_sel, "data-state").as_deref(),
+        Some("open")
+    );
     assert_ne!(
         harness.base().active_focus_node_id(),
         Some(vp_nid),
@@ -2540,6 +2597,3 @@ fn test_native_toast_pointer_close_and_action_keep_viewport_unfocused_and_collap
         assert!(TOAST_STORE.peek().toasts.is_empty());
     }
 }
-
-
-

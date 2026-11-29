@@ -223,8 +223,7 @@ impl PaginationRuntime {
         custom_id: Option<String>,
         disabled: bool,
     ) -> PaginationPageAttributes {
-        self.definition()
-            .page_attributes(page, custom_id, disabled)
+        self.definition().page_attributes(page, custom_id, disabled)
     }
 
     pub fn prev_button_attributes(
@@ -232,7 +231,8 @@ impl PaginationRuntime {
         custom_id: Option<String>,
         disabled: bool,
     ) -> PaginationPrevButtonAttributes {
-        self.definition().prev_button_attributes(custom_id, disabled)
+        self.definition()
+            .prev_button_attributes(custom_id, disabled)
     }
 
     pub fn next_button_attributes(
@@ -240,7 +240,8 @@ impl PaginationRuntime {
         custom_id: Option<String>,
         disabled: bool,
     ) -> PaginationNextButtonAttributes {
-        self.definition().next_button_attributes(custom_id, disabled)
+        self.definition()
+            .next_button_attributes(custom_id, disabled)
     }
 }
 

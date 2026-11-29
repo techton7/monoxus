@@ -106,10 +106,20 @@ pub fn ScrollAreaRoot(props: ScrollAreaRootProps) -> Element {
     };
 
     let mut base = Vec::with_capacity(6);
-    base.push(Attribute::new("id", root_attrs.id().to_string(), None, false));
+    base.push(Attribute::new(
+        "id",
+        root_attrs.id().to_string(),
+        None,
+        false,
+    ));
     base.push(Attribute::new("style", base_style, None, false));
     base.push(Attribute::new("dir", dir_str, None, false));
-    base.push(Attribute::new("data-monoxus-scroll-area-root", "", None, false));
+    base.push(Attribute::new(
+        "data-monoxus-scroll-area-root",
+        "",
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "onpointerenter",
         AttributeValue::Listener(

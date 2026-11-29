@@ -198,8 +198,7 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
         standalone_ctl.get()
     };
 
-    let initial_checked_for_reset =
-        use_hook(|| props.checked.unwrap_or(props.default_checked));
+    let initial_checked_for_reset = use_hook(|| props.checked.unwrap_or(props.default_checked));
     let on_reset_fn = {
         let has_group = group_ctx.is_some();
         move || {
@@ -248,9 +247,7 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
         CheckedState::Unchecked => SnapshotValue::Bool(false),
         CheckedState::Indeterminate => SnapshotValue::text("indeterminate"),
     };
-    let agent_label = effective_name
-        .clone()
-        .unwrap_or_else(|| root_id.clone());
+    let agent_label = effective_name.clone().unwrap_or_else(|| root_id.clone());
     let agent_group_ctx = group_ctx.clone();
     let agent_item_value = props.value.clone();
     let agent_reader_group_ctx = group_ctx.clone();
@@ -284,9 +281,7 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
                 }
                 let target_state = match dispatch.action.as_str() {
                     "toggle" => {
-                        let cur = if is_in_group
-                            && let Some(ref g) = agent_group_ctx
-                        {
+                        let cur = if is_in_group && let Some(ref g) = agent_group_ctx {
                             if g.is_item_checked(&agent_item_value) {
                                 CheckedState::Checked
                             } else {
@@ -316,9 +311,8 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
                                 }
                             },
                             _ => {
-                                return DispatchExecResult::ok().with_host_error(
-                                    "missing or invalid argument 'checked'",
-                                );
+                                return DispatchExecResult::ok()
+                                    .with_host_error("missing or invalid argument 'checked'");
                             }
                         }
                     }
@@ -328,24 +322,22 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
                     }
                 };
 
-                if is_in_group
-                    && let Some(ref g) = agent_group_ctx
-                {
+                if is_in_group && let Some(ref g) = agent_group_ctx {
                     let currently_checked = g.is_item_checked(&agent_item_value);
                     let want_checked = target_state.is_checked();
                     if currently_checked != want_checked {
-                        let outcome = g.toggle_item_with_context(
-                            agent_item_value.clone(),
-                            dispatch.ctx,
-                        );
+                        let outcome =
+                            g.toggle_item_with_context(agent_item_value.clone(), dispatch.ctx);
                         if outcome.is_canceled() {
                             return DispatchExecResult::ok().with_canceled(true);
                         }
                         if outcome.is_accepted() {
                             let ev_ctx = outcome.context().unwrap_or(dispatch.ctx);
                             let ev = ChangeEvent::new(target_state, ev_ctx);
-                            if let Some(details_cb) =
-                                on_checked_change_details_slot.try_read().ok().and_then(|s| *s)
+                            if let Some(details_cb) = on_checked_change_details_slot
+                                .try_read()
+                                .ok()
+                                .and_then(|s| *s)
                             {
                                 details_cb.call(ev.clone());
                             }
@@ -361,13 +353,9 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
                         .with_expected("checked", checked_state_to_snap_val(target_state))
                 } else {
                     let outcome = standalone_ctl.set_with_context(target_state, dispatch.ctx);
-                    let mut res =
-                        DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                    let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                     if !outcome.is_canceled() {
-                        res = res.with_expected(
-                            "checked",
-                            checked_state_to_snap_val(target_state),
-                        );
+                        res = res.with_expected("checked", checked_state_to_snap_val(target_state));
                     }
                     res
                 }
@@ -375,9 +363,7 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
         },
         || {
             Rc::new(move || {
-                let state = if is_in_group
-                    && let Some(ref g) = agent_reader_group_ctx
-                {
+                let state = if is_in_group && let Some(ref g) = agent_reader_group_ctx {
                     if g.is_item_checked(&agent_reader_item_value) {
                         CheckedState::Checked
                     } else {
@@ -414,7 +400,12 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
     push_attr_opt(&mut base, "id", attrs.id);
     base.push(Attribute::new("type", attrs.r#type, None, false));
     base.push(Attribute::new("role", attrs.role, None, false));
-    base.push(Attribute::new("aria-checked", attrs.aria_checked, None, false));
+    base.push(Attribute::new(
+        "aria-checked",
+        attrs.aria_checked,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-required", attrs.aria_required);
     push_attr_opt(&mut base, "aria-readonly", attrs.aria_readonly);
     push_attr_opt(&mut base, "aria-invalid", attrs.aria_invalid);
@@ -444,9 +435,7 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
             Some(EventHandler::new(move |_evt: MouseEvent| {
                 if !effective_disabled && !effective_read_only {
                     let ctx = ChangeContext::new(ChangeReason::Toggle, ChangeSource::Mouse);
-                    if is_in_group
-                        && let Some(ref g) = group_ctx
-                    {
+                    if is_in_group && let Some(ref g) = group_ctx {
                         let next = if g.is_item_checked(&item_value) {
                             CheckedState::Unchecked
                         } else {
@@ -456,8 +445,10 @@ pub fn CheckboxRoot(props: CheckboxRootProps) -> Element {
                         if outcome.is_accepted() {
                             let ev_ctx = outcome.context().unwrap_or(ctx);
                             let ev = ChangeEvent::new(next, ev_ctx);
-                            if let Some(details_cb) =
-                                on_checked_change_details_slot.try_read().ok().and_then(|s| *s)
+                            if let Some(details_cb) = on_checked_change_details_slot
+                                .try_read()
+                                .ok()
+                                .and_then(|s| *s)
                             {
                                 details_cb.call(ev.clone());
                             }
@@ -735,9 +726,7 @@ pub fn CheckboxGroup(props: CheckboxGroupProps) -> Element {
     let mut reset_epoch_sig = use_signal(|| group_reset_epoch);
     sync_signal(&mut reset_epoch_sig, group_reset_epoch);
 
-    let agent_label = effective_name
-        .clone()
-        .unwrap_or_else(|| group_id.clone());
+    let agent_label = effective_name.clone().unwrap_or_else(|| group_id.clone());
     use_agent_surface(
         props.agent.as_ref(),
         SurfaceMetaDefaults::new(),
@@ -748,8 +737,7 @@ pub fn CheckboxGroup(props: CheckboxGroupProps) -> Element {
                 .into_iter()
                 .map(SnapshotValue::Text)
                 .collect();
-            let mut snap =
-                ComponentSnapshot::new().with_field("values", SnapshotValue::List(vals));
+            let mut snap = ComponentSnapshot::new().with_field("values", SnapshotValue::List(vals));
             if effective_read_only {
                 snap = snap.with_field("read_only", SnapshotValue::Bool(true));
             }
@@ -786,8 +774,7 @@ pub fn CheckboxGroup(props: CheckboxGroupProps) -> Element {
                         let expected: Vec<SnapshotValue> =
                             list.iter().cloned().map(SnapshotValue::Text).collect();
                         let outcome = values_ctl.set_with_context(list, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("values", SnapshotValue::List(expected));
                         }
@@ -805,17 +792,15 @@ pub fn CheckboxGroup(props: CheckboxGroupProps) -> Element {
                         let mut next = Vec::with_capacity(items.len());
                         for item in items {
                             let SnapshotValue::Text(s) = item else {
-                                return DispatchExecResult::ok().with_host_error(
-                                    "all elements of 'values' must be strings",
-                                );
+                                return DispatchExecResult::ok()
+                                    .with_host_error("all elements of 'values' must be strings");
                             };
                             next.push(s.clone());
                         }
                         let expected: Vec<SnapshotValue> =
                             next.iter().cloned().map(SnapshotValue::Text).collect();
                         let outcome = values_ctl.set_with_context(next, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("values", SnapshotValue::List(expected));
                         }

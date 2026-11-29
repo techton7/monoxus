@@ -10,7 +10,9 @@ use crate::{
         ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, DispatchExecResult,
         SnapshotValue, SurfaceMetaDefaults, use_agent_surface,
     },
-    calendar::{CalendarMode, CalendarRootProps, CalendarSnapshot, components::render_calendar_root},
+    calendar::{
+        CalendarMode, CalendarRootProps, CalendarSnapshot, components::render_calendar_root,
+    },
     date_field::{
         components::{
             SegmentFieldRootSpec, render_segment_field_chrome, use_segment_field_runtime,
@@ -478,9 +480,7 @@ pub(crate) fn render_picker_content_surface(
     push_event_handler(
         &mut base,
         "onkeydown",
-        Some(EventHandler::new(move |evt: KeyboardEvent| {
-            keydown_cb(evt)
-        })),
+        Some(EventHandler::new(move |evt: KeyboardEvent| keydown_cb(evt))),
     );
     push_event_handler(
         &mut base,
@@ -699,13 +699,24 @@ pub fn DatePickerRoot(props: DatePickerRootProps) -> Element {
         .with_dir(resolved_dir);
 
     let state = use_signal(|| {
-        DatePickerState::new(def.clone(), initial_value, initial_placeholder, initial_open)
+        DatePickerState::new(
+            def.clone(),
+            initial_value,
+            initial_placeholder,
+            initial_open,
+        )
     });
     let value_sig = use_signal(|| initial_value);
     let calendar_value_sig = use_signal(|| initial_value.map(|v| v.date()));
     let placeholder_sig = use_signal(|| initial_placeholder);
     let calendar_placeholder_sig = use_signal(|| initial_placeholder.date());
-    let open_sig = use_signal(|| if effective_disabled { false } else { initial_open });
+    let open_sig = use_signal(|| {
+        if effective_disabled {
+            false
+        } else {
+            initial_open
+        }
+    });
     let trigger_dom_id = use_signal(|| None::<String>);
     let content_dom_id = use_signal(|| None::<String>);
 
@@ -809,12 +820,15 @@ pub fn DatePickerRoot(props: DatePickerRootProps) -> Element {
         },
     ));
 
-    use_effect(use_reactive((&props.value, &props.placeholder, &props.open), {
-        let mut rt = runtime.clone();
-        move |(ext_val, ext_ph, ext_open)| {
-            rt.reconcile_external_state(ext_val, ext_ph, ext_open);
-        }
-    }));
+    use_effect(use_reactive(
+        (&props.value, &props.placeholder, &props.open),
+        {
+            let mut rt = runtime.clone();
+            move |(ext_val, ext_ph, ext_open)| {
+                rt.reconcile_external_state(ext_val, ext_ph, ext_open);
+            }
+        },
+    ));
 
     use_context_provider(|| DatePickerContext(runtime.clone()));
 
@@ -858,11 +872,7 @@ pub fn DatePickerRoot(props: DatePickerRootProps) -> Element {
                     ActionDescriptor::new("close", "Close date picker popover", false),
                 ];
                 if !effective_read_only {
-                    actions.push(ActionDescriptor::new(
-                        "set",
-                        "Set ISO date value",
-                        true,
-                    ));
+                    actions.push(ActionDescriptor::new("set", "Set ISO date value", true));
                     actions.push(ActionDescriptor::new(
                         "clear",
                         "Clear selected date value",
@@ -879,41 +889,41 @@ pub fn DatePickerRoot(props: DatePickerRootProps) -> Element {
                 Rc::new(move |dispatch| {
                     let mut rt = rt_handle.clone();
                     match dispatch.action.as_str() {
-                    "open" => {
-                        let canceled = rt.set_open_with_context(true, dispatch.ctx);
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    "close" => {
-                        let canceled = rt.set_open_with_context(false, dispatch.ctx);
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    "set" => match dispatch.args.get("value") {
-                        Some(SnapshotValue::Null) => {
+                        "open" => {
+                            let canceled = rt.set_open_with_context(true, dispatch.ctx);
+                            DispatchExecResult::ok().with_canceled(canceled)
+                        }
+                        "close" => {
+                            let canceled = rt.set_open_with_context(false, dispatch.ctx);
+                            DispatchExecResult::ok().with_canceled(canceled)
+                        }
+                        "set" => match dispatch.args.get("value") {
+                            Some(SnapshotValue::Null) => {
+                                let canceled =
+                                    rt.handle_field_value_change_with_context(None, dispatch.ctx);
+                                DispatchExecResult::ok().with_canceled(canceled)
+                            }
+                            Some(SnapshotValue::Text(raw)) => {
+                                let Some(parsed) = DateValue::from_iso_str(raw.trim()) else {
+                                    return DispatchExecResult::ok()
+                                        .with_host_error(format!("invalid ISO date: {raw}"));
+                                };
+                                let canceled = rt.handle_field_value_change_with_context(
+                                    Some(parsed),
+                                    dispatch.ctx,
+                                );
+                                DispatchExecResult::ok().with_canceled(canceled)
+                            }
+                            _ => DispatchExecResult::ok()
+                                .with_host_error("missing ISO date argument `value`"),
+                        },
+                        "clear" => {
                             let canceled =
                                 rt.handle_field_value_change_with_context(None, dispatch.ctx);
                             DispatchExecResult::ok().with_canceled(canceled)
                         }
-                        Some(SnapshotValue::Text(raw)) => {
-                            let Some(parsed) = DateValue::from_iso_str(raw.trim()) else {
-                                return DispatchExecResult::ok()
-                                    .with_host_error(format!("invalid ISO date: {raw}"));
-                            };
-                            let canceled = rt.handle_field_value_change_with_context(
-                                Some(parsed),
-                                dispatch.ctx,
-                            );
-                            DispatchExecResult::ok().with_canceled(canceled)
-                        }
-                        _ => DispatchExecResult::ok()
-                            .with_host_error("missing ISO date argument `value`"),
-                    },
-                    "clear" => {
-                        let canceled =
-                            rt.handle_field_value_change_with_context(None, dispatch.ctx);
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    other => DispatchExecResult::ok()
-                        .with_host_error(format!("unsupported date-picker action: {other}")),
+                        other => DispatchExecResult::ok()
+                            .with_host_error(format!("unsupported date-picker action: {other}")),
                     }
                 })
             },
@@ -994,7 +1004,8 @@ pub fn DatePickerRoot(props: DatePickerRootProps) -> Element {
             }
         },
     };
-    let mut field_rt = use_segment_field_runtime::<DateFieldPolicy>(&field_spec, initial_placeholder);
+    let mut field_rt =
+        use_segment_field_runtime::<DateFieldPolicy>(&field_spec, initial_placeholder);
 
     // Sync calendar/picker-initiated value & placeholder changes into the embedded DateField
     // without forcing uncontrolled DatePicker into controlled DateField mode.

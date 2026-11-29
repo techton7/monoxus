@@ -2,9 +2,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use ui_sdk::foundation::shared::{ElementScrollMetrics, ElementSize};
 use oxidase::WatcherGuard;
 use oxidase::dom::ResizeObserverBox;
+use ui_sdk::foundation::shared::{ElementScrollMetrics, ElementSize};
 
 use super::floating_measure::{get_element_client_rect, measure_element_without_animation};
 

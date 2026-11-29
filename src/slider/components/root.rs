@@ -250,9 +250,7 @@ pub fn SliderRoot(props: SliderRootProps) -> Element {
                                 let mut parsed = Vec::with_capacity(items.len());
                                 for item in items {
                                     match item {
-                                        SnapshotValue::Float(v) if v.is_finite() => {
-                                            parsed.push(*v)
-                                        }
+                                        SnapshotValue::Float(v) if v.is_finite() => parsed.push(*v),
                                         SnapshotValue::Int(n) => parsed.push(*n as f64),
                                         _ => {
                                             return DispatchExecResult::ok().with_host_error(
@@ -270,8 +268,7 @@ pub fn SliderRoot(props: SliderRootProps) -> Element {
                             }
                         };
                         let (outcome, snapped) = rt.set_from_agent(requested, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             let expected = if *rt.is_single.peek() {
                                 SnapshotValue::Float(

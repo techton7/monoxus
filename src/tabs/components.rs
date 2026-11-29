@@ -139,8 +139,7 @@ pub fn TabsRoot(props: TabsRootProps) -> Element {
             AgentSurface::new("tabs", agent_label)
                 .with_disabled(disabled)
                 .with_snapshot(
-                    ComponentSnapshot::new()
-                        .with_field("value", SnapshotValue::text(active_now)),
+                    ComponentSnapshot::new().with_field("value", SnapshotValue::text(active_now)),
                 )
                 .with_actions(vec![
                     ActionDescriptor::new("select", "Select a tab by value", true),
@@ -175,7 +174,12 @@ pub fn TabsRoot(props: TabsRootProps) -> Element {
         },
     );
     let mut base = Vec::with_capacity(5);
-    base.push(Attribute::new("id", root_attrs.id().to_string(), None, false));
+    base.push(Attribute::new(
+        "id",
+        root_attrs.id().to_string(),
+        None,
+        false,
+    ));
     base.push(Attribute::new("dir", resolved_dir.as_str(), None, false));
     base.push(Attribute::new(
         "data-orientation",

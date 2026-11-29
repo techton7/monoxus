@@ -7,7 +7,9 @@ use std::{
 use dioxus::prelude::*;
 use futures_timer::Delay;
 use oxidase::dom::FocusOptions;
-use oxidase::dom::observer::{CaptureEventKind, CaptureEventMask, observe_capture_events_with_mask};
+use oxidase::dom::observer::{
+    CaptureEventKind, CaptureEventMask, observe_capture_events_with_mask,
+};
 use ui_sdk::kernel::{ChangeContext, ChangeEvent, ChangeReason, ChangeSource};
 
 use crate::foundation::{
@@ -47,9 +49,9 @@ use super::{
         should_dismiss_on_focus_outside,
     },
     types::{
-        NAVIGATION_MENU_CLOSE_GRACE_MS, NavigationMenuActivationMode,
-        NavigationMenuFocusProxySide, NavigationMenuIndicatorPosition, NavigationMenuMotion,
-        NavigationMenuOutsideBehavior, NavigationMenuViewportSize,
+        NAVIGATION_MENU_CLOSE_GRACE_MS, NavigationMenuActivationMode, NavigationMenuFocusProxySide,
+        NavigationMenuIndicatorPosition, NavigationMenuMotion, NavigationMenuOutsideBehavior,
+        NavigationMenuViewportSize,
     },
 };
 
@@ -546,63 +548,65 @@ pub fn use_navigation_menu_root_runtime(
 
     let ctx_dismiss = base_ctx.clone();
     let on_dismiss_details = use_hook(|| {
-        EventHandler::new(move |(event, change_evt): (DismissEvent, ChangeEvent<bool>)| {
-            if !ctx_dismiss.is_alive()
-                || ctx_dismiss
-                    .value
-                    .try_peek()
-                    .map(|v| v.is_empty())
-                    .unwrap_or(true)
-            {
-                return;
-            }
-            let cfg = ctx_dismiss
-                .active_content_config
-                .try_read()
-                .ok()
-                .and_then(|c| c.clone())
-                .unwrap_or_default();
-            let str_evt = ChangeEvent::new(String::new(), change_evt.to_context());
-            let was_inside_content = matches!(event, DismissEvent::Escape)
-                && !cfg.content_id.is_empty()
-                && (ctx_dismiss
-                    .focus_tracker
-                    .try_borrow()
-                    .is_ok_and(|ft| ft.current_within(&cfg.content_id))
-                    || is_active_element_inside(&cfg.content_id));
-            let outcome = ctx_dismiss.set_value_with_event(String::new(), &str_evt);
-            if str_evt.is_canceled() {
-                change_evt.cancel();
-            }
-            if str_evt.is_propagation_allowed() {
-                change_evt.allow_propagation();
-            }
-            if !outcome.is_accepted() {
-                return;
-            }
-            match event {
-                DismissEvent::Escape => {
-                    if let Some(ref item_state) = cfg.item_state {
-                        item_state.set_was_escape_close(true);
-                    }
-                    if !cfg.content_id.is_empty() {
-                        remove_from_tab_order(&cfg.content_id);
-                    }
-                    if was_inside_content && !cfg.trigger_id.is_empty() {
-                        restore_focus_element_by_id_with_options(
-                            &cfg.trigger_id,
-                            FocusOptions::with_focus_visible(true, Some(true)),
-                        );
-                    }
+        EventHandler::new(
+            move |(event, change_evt): (DismissEvent, ChangeEvent<bool>)| {
+                if !ctx_dismiss.is_alive()
+                    || ctx_dismiss
+                        .value
+                        .try_peek()
+                        .map(|v| v.is_empty())
+                        .unwrap_or(true)
+                {
+                    return;
                 }
-                DismissEvent::PointerDownOutside => {
-                    if !cfg.content_id.is_empty() {
-                        remove_from_tab_order(&cfg.content_id);
-                    }
+                let cfg = ctx_dismiss
+                    .active_content_config
+                    .try_read()
+                    .ok()
+                    .and_then(|c| c.clone())
+                    .unwrap_or_default();
+                let str_evt = ChangeEvent::new(String::new(), change_evt.to_context());
+                let was_inside_content = matches!(event, DismissEvent::Escape)
+                    && !cfg.content_id.is_empty()
+                    && (ctx_dismiss
+                        .focus_tracker
+                        .try_borrow()
+                        .is_ok_and(|ft| ft.current_within(&cfg.content_id))
+                        || is_active_element_inside(&cfg.content_id));
+                let outcome = ctx_dismiss.set_value_with_event(String::new(), &str_evt);
+                if str_evt.is_canceled() {
+                    change_evt.cancel();
                 }
-                DismissEvent::FocusOutside => {}
-            }
-        })
+                if str_evt.is_propagation_allowed() {
+                    change_evt.allow_propagation();
+                }
+                if !outcome.is_accepted() {
+                    return;
+                }
+                match event {
+                    DismissEvent::Escape => {
+                        if let Some(ref item_state) = cfg.item_state {
+                            item_state.set_was_escape_close(true);
+                        }
+                        if !cfg.content_id.is_empty() {
+                            remove_from_tab_order(&cfg.content_id);
+                        }
+                        if was_inside_content && !cfg.trigger_id.is_empty() {
+                            restore_focus_element_by_id_with_options(
+                                &cfg.trigger_id,
+                                FocusOptions::with_focus_visible(true, Some(true)),
+                            );
+                        }
+                    }
+                    DismissEvent::PointerDownOutside => {
+                        if !cfg.content_id.is_empty() {
+                            remove_from_tab_order(&cfg.content_id);
+                        }
+                    }
+                    DismissEvent::FocusOutside => {}
+                }
+            },
+        )
     });
 
     let dismiss_layer = use_dismissable_layer_with_details(
@@ -849,11 +853,7 @@ impl NavigationMenuContext {
         if !self.is_alive() {
             return ChangeOutcome::Unchanged;
         }
-        let current = self
-            .value
-            .try_peek()
-            .map(|v| v.clone())
-            .unwrap_or_default();
+        let current = self.value.try_peek().map(|v| v.clone()).unwrap_or_default();
         if current == next_value {
             return ChangeOutcome::Unchanged;
         }
@@ -951,16 +951,8 @@ impl NavigationMenuContext {
             self.set_value(String::new());
             return;
         }
-        let current = self
-            .value
-            .try_peek()
-            .map(|v| v.clone())
-            .unwrap_or_default();
-        let disable_toggle = self
-            .disable_toggle
-            .try_peek()
-            .map(|d| *d)
-            .unwrap_or(false);
+        let current = self.value.try_peek().map(|v| v.clone()).unwrap_or_default();
+        let disable_toggle = self.disable_toggle.try_peek().map(|d| *d).unwrap_or(false);
         let next = if self.is_root_menu {
             if current == item_value {
                 String::new()
@@ -995,11 +987,7 @@ impl NavigationMenuContext {
     }
 
     pub fn active_item_open_on_hover(&self) -> bool {
-        let current = self
-            .value
-            .try_peek()
-            .map(|v| v.clone())
-            .unwrap_or_default();
+        let current = self.value.try_peek().map(|v| v.clone()).unwrap_or_default();
         if current.is_empty() {
             return false;
         }
@@ -1017,11 +1005,7 @@ impl NavigationMenuContext {
     }
 
     pub fn active_item_open_on_hover_opt(&self) -> Option<bool> {
-        let current = self
-            .value
-            .try_peek()
-            .map(|v| v.clone())
-            .unwrap_or_default();
+        let current = self.value.try_peek().map(|v| v.clone()).unwrap_or_default();
         if current.is_empty() {
             return None;
         }
@@ -1458,8 +1442,7 @@ impl NavigationMenuContext {
         value: &str,
         content_id_override: Option<String>,
     ) -> NavigationMenuAriaOwnsAttributes {
-        self.def()
-            .aria_owns_attributes(value, content_id_override)
+        self.def().aria_owns_attributes(value, content_id_override)
     }
 
     #[allow(clippy::too_many_arguments)]

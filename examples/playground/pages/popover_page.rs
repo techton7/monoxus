@@ -1,8 +1,6 @@
 use crate::popover::PopoverPlayground;
 use dioxus::prelude::*;
-use monoxus::popover::{
-    PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger,
-};
+use monoxus::popover::{PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger};
 
 #[component]
 pub fn PopoverPage() -> Element {

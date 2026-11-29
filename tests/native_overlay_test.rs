@@ -4,15 +4,12 @@
 //! using Blitz test harness over shared scenarios directly from `examples/playground/`.
 
 use crate::common;
+use crate::playground_fixtures::{
+    playground_alert_dialog, playground_dialog, playground_popover, playground_tooltip,
+};
 use common::native_fixture::*;
 use dioxus::prelude::*;
-use crate::playground_fixtures::{playground_popover, playground_tooltip, playground_dialog, playground_alert_dialog};
 use keyboard_types::{Code, Key, NamedKey};
-
-
-
-
-
 
 /// Test 1: Popover floating and dismissal lifecycle
 ///
@@ -204,7 +201,11 @@ fn test_native_dialog_and_alert_dialog_lifecycle() {
     assert_rect_non_empty(&dialog_harness, "#dialog-content");
 
     // Escape key dismissal
-    send_key_and_pump(&mut dialog_harness, Key::Named(NamedKey::Escape), Code::Escape);
+    send_key_and_pump(
+        &mut dialog_harness,
+        Key::Named(NamedKey::Escape),
+        Code::Escape,
+    );
     advance_frame_and_pump(&mut dialog_harness, 0.25);
 
     assert!(
@@ -306,7 +307,9 @@ fn test_native_dialog_and_alert_dialog_lifecycle() {
 fn test_native_double_correction_invariants() {
     let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     use oxidase_floating_ui::compute_coords_from_placement;
-    use oxidase_floating_ui::geometry::{ElementOrVirtual, ElementRects, Placement, Rect, Strategy};
+    use oxidase_floating_ui::geometry::{
+        ElementOrVirtual, ElementRects, Placement, Rect, Strategy,
+    };
     use oxidase_floating_ui::platform::NativeFloatingPlatform;
     use oxidase_floating_ui::types::{FloatingPlatform, GetElementRectsArgs, Platform};
 
@@ -377,11 +380,9 @@ fn test_native_double_correction_invariants() {
                 };
                 let varied_coords = compute_coords_from_placement(&varied_rects, placement, rtl);
                 assert_eq!(
-                    canonical_coords,
-                    varied_coords,
+                    canonical_coords, varied_coords,
                     "compute_coords_from_placement must ignore floating.x/y for placement={:?}, rtl={:?}",
-                    placement,
-                    rtl
+                    placement, rtl
                 );
             }
         }
@@ -411,8 +412,9 @@ fn test_native_double_correction_invariants() {
     let harness = mount_native_scenario(FloatingFixedScenario);
     let platform = NativeFloatingPlatform::new(harness.doc.inner.clone());
 
-    let rects_from_fp = FloatingPlatform::get_element_rects(&platform, "ref-target", "float-target")
-        .expect("FloatingPlatform::get_element_rects must succeed");
+    let rects_from_fp =
+        FloatingPlatform::get_element_rects(&platform, "ref-target", "float-target")
+            .expect("FloatingPlatform::get_element_rects must succeed");
     assert_eq!(
         rects_from_fp.floating.x, 0.0,
         "FloatingPlatform floating.x must be 0.0 to prevent double-correction under Strategy::Fixed"
@@ -499,7 +501,11 @@ fn test_native_dialog_and_alert_dialog_keyboard_activation() {
 
     // Enter on trigger opens dialog
     focus_node(&mut dialog_harness, "#dialog-trigger");
-    send_key_and_pump(&mut dialog_harness, Key::Named(NamedKey::Enter), Code::Enter);
+    send_key_and_pump(
+        &mut dialog_harness,
+        Key::Named(NamedKey::Enter),
+        Code::Enter,
+    );
 
     assert!(
         dialog_harness.query("#dialog-content").is_some(),
@@ -664,7 +670,9 @@ fn test_native_popover_and_dialog_focus_visible_modality_and_pointer_dismiss_res
     // -------------------------------------------------------------------------
     #[component]
     fn NonModalPopoverOutsideFocusScenario() -> Element {
-        use monoxus::popover::{PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger};
+        use monoxus::popover::{
+            PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger,
+        };
         rsx! {
             div {
                 style: "width: 600px; height: 400px; padding: 24px;",
@@ -733,7 +741,9 @@ fn test_native_tooltip_focus_visible_gating_and_passive_grace_corridor() {
 
     #[component]
     fn TooltipModalityScenario() -> Element {
-        use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger};
+        use monoxus::tooltip::{
+            TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger,
+        };
         rsx! {
             div {
                 style: "width: 600px; height: 400px; padding: 40px; display: flex; gap: 24px;",
@@ -1124,7 +1134,9 @@ fn test_native_tooltip_pointer_down_closes_immediately_and_cancels_pending_open(
     harness.dispatch(UiEvent::PointerDown(down_event));
     drain_polls_and_resolve(&mut harness);
     assert_eq!(
-        harness.attr("#tt-immediate-trigger", "data-state").as_deref(),
+        harness
+            .attr("#tt-immediate-trigger", "data-state")
+            .as_deref(),
         Some("closed"),
         "LMB pointerdown on trigger must transition tooltip to closed immediately before pointerup/click"
     );
@@ -1135,7 +1147,9 @@ fn test_native_tooltip_pointer_down_closes_immediately_and_cancels_pending_open(
     );
 
     // Release pointer outside to keep state clean
-    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(5.0, 5.0)));
+    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
+        5.0, 5.0,
+    )));
     drain_polls_and_resolve(&mut harness);
 
     // Part 2: Hover delayed trigger, press LMB down before delay expires -> pending open timer cancelled
@@ -1149,8 +1163,12 @@ fn test_native_tooltip_pointer_down_closes_immediately_and_cancels_pending_open(
         "Delayed tooltip must still be closed before delay_duration"
     );
 
-    harness.dispatch(UiEvent::PointerDown(blitz_test_harness::mouse_pointer_event(dx, dy)));
-    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(dx, dy)));
+    harness.dispatch(UiEvent::PointerDown(
+        blitz_test_harness::mouse_pointer_event(dx, dy),
+    ));
+    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
+        dx, dy,
+    )));
     drain_polls_and_resolve(&mut harness);
 
     std::thread::sleep(std::time::Duration::from_millis(220));
@@ -1209,19 +1227,27 @@ fn test_native_tooltip_pointer_down_respects_close_on_trigger_click_false() {
     advance_frame_and_pump(&mut harness, 0.02);
     assert!(harness.query("#tt-keep-open-content").is_some());
 
-    harness.dispatch(UiEvent::PointerDown(blitz_test_harness::mouse_pointer_event(tx, ty)));
+    harness.dispatch(UiEvent::PointerDown(
+        blitz_test_harness::mouse_pointer_event(tx, ty),
+    ));
     advance_frame_and_pump(&mut harness, 0.05);
     assert_eq!(
-        harness.attr("#tt-keep-open-trigger", "data-state").as_deref(),
+        harness
+            .attr("#tt-keep-open-trigger", "data-state")
+            .as_deref(),
         Some("open"),
         "LMB pointerdown must NOT close tooltip when close_on_trigger_click is false"
     );
     assert!(harness.query("#tt-keep-open-content").is_some());
 
-    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(tx, ty)));
+    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
+        tx, ty,
+    )));
     advance_frame_and_pump(&mut harness, 0.05);
     assert_eq!(
-        harness.attr("#tt-keep-open-trigger", "data-state").as_deref(),
+        harness
+            .attr("#tt-keep-open-trigger", "data-state")
+            .as_deref(),
         Some("open"),
         "Click release must NOT close tooltip when close_on_trigger_click is false"
     );
@@ -1236,9 +1262,7 @@ fn test_native_tooltip_outside_pointer_up_does_not_stick_open_on_native_focus() 
 
     #[component]
     fn HoverPressLeaveScenario() -> Element {
-        use monoxus::tooltip::{
-            TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger,
-        };
+        use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger};
         rsx! {
             div {
                 style: "width: 600px; height: 400px; padding: 40px; display: flex; gap: 32px;",
@@ -1288,9 +1312,14 @@ fn test_native_tooltip_outside_pointer_up_does_not_stick_open_on_native_focus() 
     advance_frame_and_pump(&mut harness, 0.02);
     assert!(harness.query("#tt-c1-content").is_some());
 
-    harness.dispatch(UiEvent::PointerDown(blitz_test_harness::mouse_pointer_event(tx1, ty1)));
+    harness.dispatch(UiEvent::PointerDown(
+        blitz_test_harness::mouse_pointer_event(tx1, ty1),
+    ));
     drain_polls_and_resolve(&mut harness);
-    assert_eq!(harness.attr("#tt-c1-trigger", "data-state").as_deref(), Some("closed"));
+    assert_eq!(
+        harness.attr("#tt-c1-trigger", "data-state").as_deref(),
+        Some("closed")
+    );
     // Ensure native DOM focus is on trigger (non-focus-visible pointer focus)
     if let Some(doc) = oxidase::Document::current()
         && let Some(el) = doc.element_by_id("tt-c1-trigger")
@@ -1301,7 +1330,9 @@ fn test_native_tooltip_outside_pointer_up_does_not_stick_open_on_native_focus() 
     assert_native_focus_id(&harness, "tt-c1-trigger");
 
     harness.move_mouse_to(5.0, 5.0);
-    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(5.0, 5.0)));
+    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
+        5.0, 5.0,
+    )));
     advance_frame_and_pump(&mut harness, 0.25);
     assert!(
         harness.query("#tt-c1-content").is_none(),
@@ -1330,7 +1361,9 @@ fn test_native_tooltip_outside_pointer_up_does_not_stick_open_on_native_focus() 
     advance_frame_and_pump(&mut harness, 0.02);
     assert!(harness.query("#tt-c2-content").is_some());
 
-    harness.dispatch(UiEvent::PointerDown(blitz_test_harness::mouse_pointer_event(tx2, ty2)));
+    harness.dispatch(UiEvent::PointerDown(
+        blitz_test_harness::mouse_pointer_event(tx2, ty2),
+    ));
     drain_polls_and_resolve(&mut harness);
     if let Some(doc) = oxidase::Document::current()
         && let Some(el) = doc.element_by_id("tt-c2-trigger")
@@ -1339,10 +1372,15 @@ fn test_native_tooltip_outside_pointer_up_does_not_stick_open_on_native_focus() 
         focus_node(&mut harness, "#tt-c2-trigger");
     }
     assert_native_focus_id(&harness, "tt-c2-trigger");
-    assert_eq!(harness.attr("#tt-c2-trigger", "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr("#tt-c2-trigger", "data-state").as_deref(),
+        Some("open")
+    );
 
     harness.move_mouse_to(5.0, 5.0);
-    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(5.0, 5.0)));
+    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
+        5.0, 5.0,
+    )));
     advance_frame_and_pump(&mut harness, 0.25);
     assert_eq!(
         harness.attr("#tt-c2-trigger", "data-state").as_deref(),
@@ -1357,15 +1395,14 @@ fn test_native_tooltip_outside_pointer_up_does_not_stick_open_on_native_focus() 
 
 /// Test 18: pointer_down_inside suppresses trigger_focus even when ignore_non_keyboard_focus == false, and resets cleanly
 #[test]
-fn test_native_tooltip_pointer_down_inside_suppresses_focus_even_when_ignore_non_keyboard_focus_false() {
+fn test_native_tooltip_pointer_down_inside_suppresses_focus_even_when_ignore_non_keyboard_focus_false()
+ {
     let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     use blitz_traits::events::UiEvent;
 
     #[component]
     fn IgnoreNonKeyboardFalseScenario() -> Element {
-        use monoxus::tooltip::{
-            TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger,
-        };
+        use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger};
         rsx! {
             div {
                 style: "width: 600px; height: 400px; padding: 40px; display: flex; gap: 24px;",
@@ -1394,7 +1431,9 @@ fn test_native_tooltip_pointer_down_inside_suppresses_focus_even_when_ignore_non
 
     // 1. LMB down on trigger sets pointer_down_inside = true; native focus during pointerdown MUST be suppressed
     //    even though ignore_non_keyboard_focus == false
-    harness.dispatch(UiEvent::PointerDown(blitz_test_harness::mouse_pointer_event(tx, ty)));
+    harness.dispatch(UiEvent::PointerDown(
+        blitz_test_harness::mouse_pointer_event(tx, ty),
+    ));
     drain_polls_and_resolve(&mut harness);
     // Explicitly drive focus while pointer is still down if Blitz defers focus to pointerup/click
     focus_node(&mut harness, "#tt-d-trigger");
@@ -1407,7 +1446,9 @@ fn test_native_tooltip_pointer_down_inside_suppresses_focus_even_when_ignore_non
     assert!(harness.query("#tt-d-content").is_none());
 
     // 2. Release LMB outside trigger -> document pointerup observer resets pointer_down_inside cleanly
-    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(5.0, 5.0)));
+    harness.dispatch(UiEvent::PointerUp(blitz_test_harness::mouse_pointer_event(
+        5.0, 5.0,
+    )));
     drain_polls_and_resolve(&mut harness);
     advance_frame_and_pump(&mut harness, 0.02);
 
@@ -1430,9 +1471,7 @@ fn test_native_tooltip_keyboard_focus_stays_open_on_pointer_leave_and_closes_on_
 
     #[component]
     fn KeyboardFocusScenario() -> Element {
-        use monoxus::tooltip::{
-            TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger,
-        };
+        use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger};
         rsx! {
             div {
                 style: "width: 600px; height: 400px; padding: 40px; display: flex; gap: 24px;",
@@ -1484,7 +1523,10 @@ fn test_native_tooltip_keyboard_focus_stays_open_on_pointer_leave_and_closes_on_
     // 3. Escape closes keyboard-focus-opened tooltip
     send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
     advance_frame_and_pump(&mut harness, 0.25);
-    assert_eq!(harness.attr("#tt-e-trigger", "data-state").as_deref(), Some("closed"));
+    assert_eq!(
+        harness.attr("#tt-e-trigger", "data-state").as_deref(),
+        Some("closed")
+    );
     assert!(harness.query("#tt-e-content").is_none());
 
     // 4. Re-open via Tab, then blur by clicking #lead-btn-e -> closes tooltip

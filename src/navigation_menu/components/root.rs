@@ -153,32 +153,34 @@ pub fn NavigationMenuRoot(props: NavigationMenuRootProps) -> Element {
                 ])
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "select" => {
-                    let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
-                        return DispatchExecResult::ok()
-                            .with_host_error("missing or invalid `value` argument");
-                    };
-                    let outcome = agent_ctx.set_value_with_context(v.clone(), dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "select" => {
+                        let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid `value` argument");
+                        };
+                        let outcome = agent_ctx.set_value_with_context(v.clone(), dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
                     }
-                }
-                "close" => {
-                    let outcome = agent_ctx.set_value_with_context(String::new(), dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
+                    "close" => {
+                        let outcome = agent_ctx.set_value_with_context(String::new(), dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
                     }
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported navigation-menu action: {other}")),
-            })
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported navigation-menu action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );
@@ -186,7 +188,12 @@ pub fn NavigationMenuRoot(props: NavigationMenuRootProps) -> Element {
     let root_attrs = ctx.root_attributes(Some(dom_id));
 
     let mut base = Vec::with_capacity(6);
-    base.push(Attribute::new("id", root_attrs.id().to_owned(), None, false));
+    base.push(Attribute::new(
+        "id",
+        root_attrs.id().to_owned(),
+        None,
+        false,
+    ));
     push_attr_opt(
         &mut base,
         "aria-label",

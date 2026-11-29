@@ -306,7 +306,11 @@ fn fm_ovl_1_select_ime_process_key_does_not_dismiss_open_select() {
     assert!(harness.query(".fm-ovl1-sel-content").is_some());
 
     // IME Process key must not dismiss open Select (`FM-OVL-1`, `radix#4153`).
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::Process), Code::Unidentified);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::Process),
+        Code::Unidentified,
+    );
     advance_frame_and_pump(&mut harness, 0.02);
     assert!(harness.query(".fm-ovl1-sel-content").is_some());
 
@@ -505,9 +509,5 @@ fn fm_ovl_7_select_arrow_emits_attrs_and_registers_arrow_id() {
     );
     assert!(harness.attr("#fm7-sel-arrow-el", "data-side").is_some());
     assert!(harness.attr("#fm7-sel-arrow-el", "data-align").is_some());
-    assert_eq!(
-        arrow_slot.0.borrow().as_deref(),
-        Some("fm7-sel-arrow-el")
-    );
+    assert_eq!(arrow_slot.0.borrow().as_deref(), Some("fm7-sel-arrow-el"));
 }
-

@@ -1,9 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::foundation::{
-    compose::{
-        collect_user_attrs, merge_props, push_bool_data_attr, push_event_handler,
-    },
+    compose::{collect_user_attrs, merge_props, push_bool_data_attr, push_event_handler},
     shared::use_stable_id,
 };
 use crate::popover::components::PopoverContext;

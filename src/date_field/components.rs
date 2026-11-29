@@ -365,34 +365,34 @@ pub(crate) fn render_segment_field_root<P: SegmentFieldUiPolicy>(
                 Rc::new(move |dispatch| {
                     let mut rt = rt_handle.clone();
                     match dispatch.action.as_str() {
-                    "set" => match dispatch.args.get("value") {
-                        Some(SnapshotValue::Null) => {
+                        "set" => match dispatch.args.get("value") {
+                            Some(SnapshotValue::Null) => {
+                                let canceled = rt.set_value_from_agent(None, dispatch.ctx);
+                                DispatchExecResult::ok().with_canceled(canceled)
+                            }
+                            Some(SnapshotValue::Text(raw)) => {
+                                let Some(parsed) = P::parse_iso(raw.trim()) else {
+                                    return DispatchExecResult::ok().with_host_error(format!(
+                                        "invalid ISO {}: {raw}",
+                                        P::AGENT_VALUE_LABEL
+                                    ));
+                                };
+                                let canceled = rt.set_value_from_agent(Some(parsed), dispatch.ctx);
+                                DispatchExecResult::ok().with_canceled(canceled)
+                            }
+                            _ => DispatchExecResult::ok().with_host_error(format!(
+                                "missing ISO {} argument `value`",
+                                P::AGENT_VALUE_LABEL
+                            )),
+                        },
+                        "clear" => {
                             let canceled = rt.set_value_from_agent(None, dispatch.ctx);
                             DispatchExecResult::ok().with_canceled(canceled)
                         }
-                        Some(SnapshotValue::Text(raw)) => {
-                            let Some(parsed) = P::parse_iso(raw.trim()) else {
-                                return DispatchExecResult::ok().with_host_error(format!(
-                                    "invalid ISO {}: {raw}",
-                                    P::AGENT_VALUE_LABEL
-                                ));
-                            };
-                            let canceled = rt.set_value_from_agent(Some(parsed), dispatch.ctx);
-                            DispatchExecResult::ok().with_canceled(canceled)
-                        }
-                        _ => DispatchExecResult::ok().with_host_error(format!(
-                            "missing ISO {} argument `value`",
-                            P::AGENT_VALUE_LABEL
+                        other => DispatchExecResult::ok().with_host_error(format!(
+                            "unsupported {} action: {other}",
+                            P::AGENT_KIND
                         )),
-                    },
-                    "clear" => {
-                        let canceled = rt.set_value_from_agent(None, dispatch.ctx);
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    other => DispatchExecResult::ok().with_host_error(format!(
-                        "unsupported {} action: {other}",
-                        P::AGENT_KIND
-                    )),
                     }
                 })
             },
@@ -512,10 +512,19 @@ pub(crate) fn render_segment_field_input_with_runtime<P: SegmentFieldUiPolicy>(
     push_attr_opt(&mut base, "aria-labelledby", attrs.aria_labelledby);
     push_attr_opt(&mut base, "aria-describedby", attrs.aria_describedby);
     push_attr_opt(&mut base, "aria-invalid", attrs.aria_invalid);
-    base.push(Attribute::new("aria-disabled", attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-disabled",
+        attrs.aria_disabled,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-required", attrs.aria_required);
     base.push(Attribute::new("dir", attrs.dir, None, false));
-    push_attr_opt(&mut base, "data-range-field-part", attrs.data_range_field_part);
+    push_attr_opt(
+        &mut base,
+        "data-range-field-part",
+        attrs.data_range_field_part,
+    );
     push_attr_opt(&mut base, "data-invalid", attrs.data_invalid);
     push_attr_opt(&mut base, "data-disabled", attrs.data_disabled);
     push_attr_opt(&mut base, "data-required", attrs.data_required);
@@ -592,9 +601,7 @@ pub(crate) fn render_segment_field_segment<P: SegmentFieldUiPolicy>(
         .or_else(|| segments.iter().find(|s| s.kind() == spec.part).cloned())
         .unwrap_or_else(|| FieldSegmentItem {
             index: spec.index.unwrap_or(0),
-            id: runtime
-                .rels
-                .segment_id(spec.index.unwrap_or(0), spec.part),
+            id: runtime.rels.segment_id(spec.index.unwrap_or(0), spec.part),
             segment: FieldSegment {
                 kind: spec.part,
                 value: String::new(),
@@ -660,10 +667,20 @@ pub(crate) fn render_segment_field_segment<P: SegmentFieldUiPolicy>(
     push_attr_opt(&mut base, "aria-valuenow", attrs.aria_valuenow);
     push_attr_opt(&mut base, "aria-valuetext", attrs.aria_valuetext);
     push_attr_opt(&mut base, "aria-invalid", attrs.aria_invalid);
-    base.push(Attribute::new("aria-disabled", attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-disabled",
+        attrs.aria_disabled,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-readonly", attrs.aria_readonly);
     push_attr_opt(&mut base, "aria-hidden", attrs.aria_hidden);
-    base.push(Attribute::new("data-segment", attrs.data_segment, None, false));
+    base.push(Attribute::new(
+        "data-segment",
+        attrs.data_segment,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-placeholder", attrs.data_placeholder);
     push_attr_opt(&mut base, "data-invalid", attrs.data_invalid);
     push_attr_opt(&mut base, "data-disabled", attrs.data_disabled);

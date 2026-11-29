@@ -576,24 +576,14 @@ impl SliderRuntime {
             def.min
         } else if key == "End" {
             def.max
-        } else if let Some((direction, multiplier)) = resolve_keyboard_step_direction(
-            key,
-            def.orientation,
-            def.direction,
-            def.inverted,
-        ) {
+        } else if let Some((direction, multiplier)) =
+            resolve_keyboard_step_direction(key, def.orientation, def.direction, def.inverted)
+        {
             let mult = if shift_key { 10 } else { multiplier };
             if let Some(custom_steps) = def.steps.as_deref() {
                 get_next_custom_step_value(current_val, custom_steps, direction, mult)
             } else {
-                get_next_step_value(
-                    current_val,
-                    def.min,
-                    def.max,
-                    def.step,
-                    direction,
-                    mult,
-                )
+                get_next_step_value(current_val, def.min, def.max, def.step, direction, mult)
             }
         } else {
             return;

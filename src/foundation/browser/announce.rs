@@ -145,9 +145,7 @@ fn encode_js_string(input: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        LIVE_ANNOUNCER_ID, announce_polite, capture_announcements, encode_js_string,
-    };
+    use super::{LIVE_ANNOUNCER_ID, announce_polite, capture_announcements, encode_js_string};
 
     #[test]
     fn announce_polite_records_non_empty_and_skips_whitespace() {

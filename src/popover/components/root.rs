@@ -16,11 +16,8 @@ use crate::foundation::{
     state::{ControllableConfig, use_controllable_signal_config},
 };
 use crate::popover::{
-    components::PopoverContext,
-    relationships::PopoverRelationships,
-    runtime::use_popover_runtime_with_ctl,
-    state::Popover,
-    types::POPOVER_GEOMETRY_NAMESPACE,
+    components::PopoverContext, relationships::PopoverRelationships,
+    runtime::use_popover_runtime_with_ctl, state::Popover, types::POPOVER_GEOMETRY_NAMESPACE,
 };
 
 #[derive(Props, Clone, PartialEq)]
@@ -100,7 +97,10 @@ pub fn PopoverRoot(props: PopoverRootProps) -> Element {
                     Rc::new(move |next_open| {
                         setter_ctl.set_with_context(
                             next_open,
-                            ChangeContext::new(ChangeReason::Programmatic, ChangeSource::Programmatic),
+                            ChangeContext::new(
+                                ChangeReason::Programmatic,
+                                ChangeSource::Programmatic,
+                            ),
                         );
                     }),
                 );

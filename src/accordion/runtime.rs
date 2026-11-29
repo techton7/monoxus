@@ -68,8 +68,8 @@ where
         use_hook(|| CopyValue::new(None));
 
     let initial_active = accordion.active_values().to_vec();
-    let initial_tab_stop = (!accordion.current_tab_stop().is_empty())
-        .then(|| accordion.current_tab_stop().to_owned());
+    let initial_tab_stop =
+        (!accordion.current_tab_stop().is_empty()).then(|| accordion.current_tab_stop().to_owned());
 
     let roving = use_roving_focus_group(
         accordion.roving_config(),
@@ -129,8 +129,8 @@ pub(crate) fn use_accordion_runtime_controllable(
         use_hook(|| CopyValue::new(None));
     on_multiple_change_slot.set(on_values_change);
 
-    let initial_tab_stop = (!accordion.current_tab_stop().is_empty())
-        .then(|| accordion.current_tab_stop().to_owned());
+    let initial_tab_stop =
+        (!accordion.current_tab_stop().is_empty()).then(|| accordion.current_tab_stop().to_owned());
 
     let roving = use_roving_focus_group(
         accordion.roving_config(),
@@ -253,8 +253,8 @@ impl AccordionRuntime {
             .read()
             .iter()
             .any(|v| v == value);
-        attrs.aria_controls = (is_open || is_mounted)
-            .then(|| accordion.relationships().content_id(value));
+        attrs.aria_controls =
+            (is_open || is_mounted).then(|| accordion.relationships().content_id(value));
         attrs
     }
 

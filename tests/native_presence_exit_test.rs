@@ -8,7 +8,6 @@ use common::native_fixture::*;
 use dioxus::prelude::*;
 use monoxus::foundation::overlay::{Presence, PresenceState, use_presence};
 
-
 #[test]
 fn test_native_presence_exit_animation_unmount() {
     let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -143,22 +142,30 @@ fn fm_w1_guard_presence_handle_restores_animation_fill_mode_and_syncs_retain_mou
     // 1. Trigger exit on both fill-mode targets -> transition to Suspended.
     click_and_pump(&mut harness, "#close-fill-targets");
     assert_eq!(
-        harness.attr("#presence-prior-fill", "data-presence").as_deref(),
+        harness
+            .attr("#presence-prior-fill", "data-presence")
+            .as_deref(),
         Some("suspended")
     );
     assert_eq!(
-        harness.attr("#presence-no-fill", "data-presence").as_deref(),
+        harness
+            .attr("#presence-no-fill", "data-presence")
+            .as_deref(),
         Some("suspended")
     );
 
     // 2. Advance past 0.2s exit animation -> AnimationEnd completes close cycle and applies forwards guard.
     advance_frame_and_pump(&mut harness, 0.25);
     assert_eq!(
-        harness.attr("#presence-prior-fill", "data-presence").as_deref(),
+        harness
+            .attr("#presence-prior-fill", "data-presence")
+            .as_deref(),
         Some("unmounted")
     );
     assert_eq!(
-        harness.attr("#presence-no-fill", "data-presence").as_deref(),
+        harness
+            .attr("#presence-no-fill", "data-presence")
+            .as_deref(),
         Some("unmounted")
     );
 

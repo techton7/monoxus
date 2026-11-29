@@ -3,7 +3,8 @@ use monoxus::foundation::shared::{Direction, DirectionProvider};
 use monoxus::pagination::*;
 
 const BTN_BASE_STYLE: &str = "display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 36px; padding: 0 12px; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; box-sizing: border-box; transition: all 0.15s ease; outline: none;";
-const BTN_DEFAULT_STYLE: &str = "background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer;";
+const BTN_DEFAULT_STYLE: &str =
+    "background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer;";
 const BTN_SELECTED_STYLE: &str = "background-color: #7c3aed; color: #ffffff; border: 1px solid #6d28d9; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(124, 58, 237, 0.25);";
 const BTN_DISABLED_STYLE: &str = "background-color: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; opacity: 0.65; cursor: not-allowed;";
 const ELLIPSIS_STYLE: &str = "display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 28px; color: #64748b; font-size: 0.875rem; font-weight: 600; user-select: none;";

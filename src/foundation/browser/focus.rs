@@ -118,7 +118,9 @@ fn is_tabbable_element(el: &oxidase::dom::Element) -> bool {
     if el.has_attribute("disabled")
         || el.has_attribute("hidden")
         || el.has_attribute("inert")
-        || el.closest("[hidden],[inert],[aria-hidden='true']").is_some()
+        || el
+            .closest("[hidden],[inert],[aria-hidden='true']")
+            .is_some()
     {
         return false;
     }
@@ -244,9 +246,7 @@ pub fn restore_tab_order(container_id: &str) {
 /// Starts a document-wide keyboard-modality monitor: capture-phase `KeyDown` emits `true`,
 /// and `PointerDown`/`PointerMove` emit `false` on transitions.
 #[allow(dead_code)]
-pub fn start_keyboard_modality_monitor(
-    on_change: impl FnMut(bool) + 'static,
-) -> WatcherGuard {
+pub fn start_keyboard_modality_monitor(on_change: impl FnMut(bool) + 'static) -> WatcherGuard {
     let runtime = dioxus::core::Runtime::try_current();
     let scope_id = runtime.as_ref().and_then(|rt| rt.try_current_scope_id());
     let on_change_cell: Rc<RefCell<Box<dyn FnMut(bool)>>> =
@@ -281,9 +281,7 @@ pub fn start_keyboard_modality_monitor(
         CaptureEventMask::KEY_DOWN | CaptureEventMask::POINTER_DOWN,
         move |event| match event.kind {
             oxidase::dom::observer::CaptureEventKind::KeyDown { .. } => emit_for_capture(true),
-            oxidase::dom::observer::CaptureEventKind::PointerDown { .. } => {
-                emit_for_capture(false)
-            }
+            oxidase::dom::observer::CaptureEventKind::PointerDown { .. } => emit_for_capture(false),
             oxidase::dom::observer::CaptureEventKind::Click { .. }
             | oxidase::dom::observer::CaptureEventKind::FocusIn => {}
         },
@@ -399,7 +397,11 @@ pub(crate) fn use_composite_focus_out_tracked(
     });
 
     let handle_focus_out = use_callback(move |evt: FocusEvent| {
-        let has_handler = handler_slot.try_read().ok().and_then(|slot| *slot).is_some();
+        let has_handler = handler_slot
+            .try_read()
+            .ok()
+            .and_then(|slot| *slot)
+            .is_some();
         if !has_handler {
             return;
         }
@@ -451,10 +453,7 @@ pub(crate) fn use_composite_focus_out_tracked(
     });
 
     let handle_region_dismiss = use_callback(move |(): ()| {
-        let saved = last_focus_evt
-            .try_read()
-            .ok()
-            .and_then(|slot| slot.clone());
+        let saved = last_focus_evt.try_read().ok().and_then(|slot| slot.clone());
         if let Some(evt) = saved {
             handle_focus_out.call(evt);
         }

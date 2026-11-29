@@ -85,10 +85,7 @@ fn tabs_attributes_publish_wai_aria_and_data_attributes() {
     assert_eq!(inactive_trigger.role(), "tab");
     assert!(!inactive_trigger.is_selected());
     assert_eq!(inactive_trigger.aria_selected(), "false");
-    assert_eq!(
-        inactive_trigger.aria_controls(),
-        None
-    );
+    assert_eq!(inactive_trigger.aria_controls(), None);
     assert_eq!(
         inactive_trigger.target_content_id(),
         scope.qualify("content-password")
@@ -147,16 +144,46 @@ fn tabs_root_level_disabled_cascades_to_list_and_triggers() {
 
 #[test]
 fn tabs_orientation_aware_navigation_keys() {
-    assert!(Tabs::is_navigation_key_for_orientation(TabsOrientation::Horizontal, "ArrowLeft"));
-    assert!(Tabs::is_navigation_key_for_orientation(TabsOrientation::Horizontal, "ArrowRight"));
-    assert!(!Tabs::is_navigation_key_for_orientation(TabsOrientation::Horizontal, "ArrowUp"));
-    assert!(!Tabs::is_navigation_key_for_orientation(TabsOrientation::Horizontal, "ArrowDown"));
+    assert!(Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Horizontal,
+        "ArrowLeft"
+    ));
+    assert!(Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Horizontal,
+        "ArrowRight"
+    ));
+    assert!(!Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Horizontal,
+        "ArrowUp"
+    ));
+    assert!(!Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Horizontal,
+        "ArrowDown"
+    ));
 
-    assert!(!Tabs::is_navigation_key_for_orientation(TabsOrientation::Vertical, "ArrowLeft"));
-    assert!(!Tabs::is_navigation_key_for_orientation(TabsOrientation::Vertical, "ArrowRight"));
-    assert!(Tabs::is_navigation_key_for_orientation(TabsOrientation::Vertical, "ArrowUp"));
-    assert!(Tabs::is_navigation_key_for_orientation(TabsOrientation::Vertical, "ArrowDown"));
+    assert!(!Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Vertical,
+        "ArrowLeft"
+    ));
+    assert!(!Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Vertical,
+        "ArrowRight"
+    ));
+    assert!(Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Vertical,
+        "ArrowUp"
+    ));
+    assert!(Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Vertical,
+        "ArrowDown"
+    ));
 
-    assert!(Tabs::is_navigation_key_for_orientation(TabsOrientation::Horizontal, "Home"));
-    assert!(Tabs::is_navigation_key_for_orientation(TabsOrientation::Vertical, "End"));
+    assert!(Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Horizontal,
+        "Home"
+    ));
+    assert!(Tabs::is_navigation_key_for_orientation(
+        TabsOrientation::Vertical,
+        "End"
+    ));
 }

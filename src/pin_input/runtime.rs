@@ -434,11 +434,7 @@ impl PinInputRuntime {
         false
     }
 
-    fn extract_inserted_segment(
-        prev_val: &str,
-        raw: &str,
-        prev_sel: PinInputSelection,
-    ) -> String {
+    fn extract_inserted_segment(prev_val: &str, raw: &str, prev_sel: PinInputSelection) -> String {
         if let (Some(s), Some(e)) = (prev_sel.start, prev_sel.end) {
             let prev_chars: Vec<char> = prev_val.chars().collect();
             let raw_chars: Vec<char> = raw.chars().collect();
@@ -583,11 +579,7 @@ impl PinInputRuntime {
     }
 
     /// Commits a sanitized value with explicit [`ChangeContext`].
-    pub fn commit_value_with_context(
-        &mut self,
-        next: String,
-        ctx: ChangeContext,
-    ) -> ChangeOutcome {
+    pub fn commit_value_with_context(&mut self, next: String, ctx: ChangeContext) -> ChangeOutcome {
         let max_len = *self.max_length.peek();
         let controlled = self.value_ctl.is_controlled();
         let outcome = self.value_ctl.set_with_context(next.clone(), ctx);
@@ -623,9 +615,7 @@ impl PinInputRuntime {
             *last = current.to_string();
             fire
         };
-        if should_fire
-            && let Some(handler) = self.on_complete.try_read().ok().and_then(|s| *s)
-        {
+        if should_fire && let Some(handler) = self.on_complete.try_read().ok().and_then(|s| *s) {
             handler.call(current.to_string());
         }
     }

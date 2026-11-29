@@ -586,12 +586,16 @@ fn test_native_retained_disclosure_remeasures_after_closed_resize() {
     click_and_pump(&mut harness, "#fm-w2-dsc-col-trig");
     click_and_pump(&mut harness, "#fm-w2-dsc-acc-trig");
     assert_eq!(
-        harness.attr("#fm-w2-dsc-col-content", "data-state").as_deref(),
+        harness
+            .attr("#fm-w2-dsc-col-content", "data-state")
+            .as_deref(),
         Some("closed")
     );
     assert!(harness.attr("#fm-w2-dsc-col-content", "hidden").is_some());
     assert_eq!(
-        harness.attr(".fm-w2-dsc-acc-content", "data-state").as_deref(),
+        harness
+            .attr(".fm-w2-dsc-acc-content", "data-state")
+            .as_deref(),
         Some("closed")
     );
     assert!(harness.attr(".fm-w2-dsc-acc-content", "hidden").is_some());

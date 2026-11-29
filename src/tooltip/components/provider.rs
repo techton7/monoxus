@@ -4,8 +4,7 @@ use dioxus::prelude::*;
 
 use crate::foundation::shared::{ScopeHandle, use_stable_id};
 use crate::tooltip::{
-    components::TooltipProviderContext,
-    runtime::use_tooltip_provider_runtime,
+    components::TooltipProviderContext, runtime::use_tooltip_provider_runtime,
     state::TooltipProvider as TooltipProviderDef,
 };
 

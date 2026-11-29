@@ -119,11 +119,7 @@ pub fn ToolbarLink(props: ToolbarLinkProps) -> Element {
                         return;
                     }
                 }
-                roving_for_key.handle_keydown(
-                    Some(&key_for_roving),
-                    &kb_evt,
-                    None::<fn(&str)>,
-                );
+                roving_for_key.handle_keydown(Some(&key_for_roving), &kb_evt, None::<fn(&str)>);
             })
             .erase(),
         ),

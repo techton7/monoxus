@@ -9,10 +9,8 @@ use crate::agent::{
     SnapshotValue, SurfaceMetaDefaults, use_agent_surface,
 };
 use crate::collapsible::{
-    components::CollapsibleContext,
-    relationships::CollapsibleRelationships,
-    runtime::use_collapsible_runtime_controllable,
-    state::Collapsible,
+    components::CollapsibleContext, relationships::CollapsibleRelationships,
+    runtime::use_collapsible_runtime_controllable, state::Collapsible,
 };
 use crate::foundation::{
     compose::{collect_user_attrs, merge_props, push_bool_data_attr},
@@ -170,7 +168,12 @@ pub fn CollapsibleRoot(props: CollapsibleRootProps) -> Element {
     );
     let mut base = Vec::with_capacity(4);
     base.push(Attribute::new("id", attrs.id().to_string(), None, false));
-    base.push(Attribute::new("data-state", attrs.data_state_str(), None, false));
+    base.push(Attribute::new(
+        "data-state",
+        attrs.data_state_str(),
+        None,
+        false,
+    ));
     push_bool_data_attr(&mut base, "data-disabled", attrs.is_disabled());
 
     let user = collect_user_attrs(props.class, props.style, props.attributes);

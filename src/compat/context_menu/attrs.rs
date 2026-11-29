@@ -1,9 +1,9 @@
 // [KEEP-MONOXUS-BRAND] Compat `ContextMenu` attribute aliases and `ContextMenuTriggerAttributes` emitting `data-monoxus-*`.
+use crate::compat::menu::attrs::rewrite_part_attr_to_monoxus;
 use ui_sdk::foundation::{
     compose::{Slottable, project_as_child},
     state::DataState,
 };
-use crate::compat::menu::attrs::rewrite_part_attr_to_monoxus;
 
 pub use crate::compat::menu::{
     MenuArrowAttributes as ContextMenuArrowAttributes,
@@ -34,9 +34,11 @@ pub struct ContextMenuTriggerAttributes {
 
 impl ContextMenuTriggerAttributes {
     pub fn from_parts(id: String, open: bool, disabled: bool) -> Self {
-        Self::from(ui_sdk::context_menu::attrs::ContextMenuTriggerAttributes::from_parts(
-            id, open, disabled,
-        ))
+        Self::from(
+            ui_sdk::context_menu::attrs::ContextMenuTriggerAttributes::from_parts(
+                id, open, disabled,
+            ),
+        )
     }
 
     pub fn project_as_child<T, C>(&self, target: T, content: Slottable<C>) -> (T, Self, C) {

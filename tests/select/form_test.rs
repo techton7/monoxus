@@ -114,13 +114,19 @@ fn fm_col_4_select_empty_multiple_hidden_input_emits_single_empty_placeholder() 
     advance_frame_and_pump(&mut harness, 0.02);
     assert_eq!(
         harness
-            .attr("input[type='hidden'][name='fm_col4_tags'][value='rust']", "value")
+            .attr(
+                "input[type='hidden'][name='fm_col4_tags'][value='rust']",
+                "value"
+            )
             .as_deref(),
         Some("rust")
     );
     assert_eq!(
         harness
-            .attr("input[type='hidden'][name='fm_col4_tags'][value='wasm']", "value")
+            .attr(
+                "input[type='hidden'][name='fm_col4_tags'][value='wasm']",
+                "value"
+            )
             .as_deref(),
         Some("wasm")
     );

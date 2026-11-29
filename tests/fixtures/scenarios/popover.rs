@@ -9,8 +9,8 @@ use monoxus::{
         state::DataState,
     },
     popover::{
-        use_popover_runtime, Popover, PopoverCloseFocusPolicy, PopoverOpenFocusPolicy,
-        PopoverScrollLockPolicy,
+        Popover, PopoverCloseFocusPolicy, PopoverOpenFocusPolicy, PopoverScrollLockPolicy,
+        use_popover_runtime,
     },
 };
 
@@ -379,11 +379,7 @@ fn close_focus_policy_label(policy: &PopoverCloseFocusPolicy) -> String {
 }
 
 fn outside_behavior_label(dismisses: bool) -> &'static str {
-    if dismisses {
-        "dismisses"
-    } else {
-        "ignored"
-    }
+    if dismisses { "dismisses" } else { "ignored" }
 }
 
 fn popover_content_style(

@@ -38,13 +38,13 @@ pub struct RangeFieldRuntime<P: RangeFieldPolicy + SegmentFieldUiPolicy> {
     pub(crate) end_ctl: ControllableSignal<Option<P::Value>>,
     pub(crate) placeholder_ctl: ControllableSignal<P::Value>,
     pub on_value_change: CopyValue<Option<EventHandler<ChronoRange<P::Value>>>>,
-    pub on_value_change_details: CopyValue<Option<EventHandler<ChangeEvent<ChronoRange<P::Value>>>>>,
+    pub on_value_change_details:
+        CopyValue<Option<EventHandler<ChangeEvent<ChronoRange<P::Value>>>>>,
     pub on_start_value_change: CopyValue<Option<EventHandler<Option<P::Value>>>>,
     pub on_start_value_change_details:
         CopyValue<Option<EventHandler<ChangeEvent<Option<P::Value>>>>>,
     pub on_end_value_change: CopyValue<Option<EventHandler<Option<P::Value>>>>,
-    pub on_end_value_change_details:
-        CopyValue<Option<EventHandler<ChangeEvent<Option<P::Value>>>>>,
+    pub on_end_value_change_details: CopyValue<Option<EventHandler<ChangeEvent<Option<P::Value>>>>>,
     pub is_date_unavailable: CopyValue<Option<Callback<CalendarDate, bool>>>,
     pub validate: CopyValue<Option<Callback<ChronoRange<P::Value>, Option<Vec<String>>>>>,
     pub on_invalid: CopyValue<Option<EventHandler<FieldInvalidEvent>>>,
@@ -143,7 +143,10 @@ impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> RangeFieldRuntime<P> {
     /// Registers a custom `id` from `*RangeFieldLabel` so `aria-labelledby` stays synced (`DEF-5C-07`).
     pub fn register_custom_label_id(&mut self, id: Option<String>) {
         let normalized = id.filter(|s| !s.is_empty());
-        if self.custom_label_id.try_peek().is_ok_and(|cur| *cur != normalized)
+        if self
+            .custom_label_id
+            .try_peek()
+            .is_ok_and(|cur| *cur != normalized)
             && let Ok(mut guard) = self.custom_label_id.try_write()
         {
             *guard = normalized;
@@ -166,7 +169,11 @@ impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> RangeFieldRuntime<P> {
     }
 
     pub fn default_part_value(&self, kind: FieldRangeEndpoint) -> Option<P::Value> {
-        let dv = self.default_value.try_read().map(|v| *v).unwrap_or_default();
+        let dv = self
+            .default_value
+            .try_read()
+            .map(|v| *v)
+            .unwrap_or_default();
         match kind {
             FieldRangeEndpoint::Start => dv.start,
             FieldRangeEndpoint::End => dv.end,
@@ -498,7 +505,9 @@ impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> RangeFieldRuntime<P> {
 
         if !part_controlled {
             let value_canceled = if !self.value_ctl.is_controlled() {
-                self.value_ctl.set_with_context(next_range, ctx).is_canceled()
+                self.value_ctl
+                    .set_with_context(next_range, ctx)
+                    .is_canceled()
             } else {
                 Self::notify_controlled_fallback(
                     next_range,
@@ -522,7 +531,9 @@ impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> RangeFieldRuntime<P> {
             self.state.write().set_part_value(kind, next);
         } else {
             let value_canceled = if self.value_ctl.is_controlled() {
-                self.value_ctl.set_with_context(next_range, ctx).is_canceled()
+                self.value_ctl
+                    .set_with_context(next_range, ctx)
+                    .is_canceled()
             } else {
                 Self::notify_controlled_fallback(
                     next_range,
@@ -621,9 +632,7 @@ impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> RangeFieldRuntime<P> {
 }
 
 /// Dioxus context wrapping [`RangeFieldRuntime`].
-pub struct RangeFieldContext<P: RangeFieldPolicy + SegmentFieldUiPolicy>(
-    pub RangeFieldRuntime<P>,
-);
+pub struct RangeFieldContext<P: RangeFieldPolicy + SegmentFieldUiPolicy>(pub RangeFieldRuntime<P>);
 
 impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> Clone for RangeFieldContext<P> {
     fn clone(&self) -> Self {
@@ -638,8 +647,8 @@ impl<P: RangeFieldPolicy + SegmentFieldUiPolicy> PartialEq for RangeFieldContext
 }
 
 /// Consumes the nearest ancestor [`RangeFieldRuntime<P>`] context.
-pub fn use_range_field_context<P: RangeFieldPolicy + SegmentFieldUiPolicy>()
--> RangeFieldRuntime<P> {
+pub fn use_range_field_context<P: RangeFieldPolicy + SegmentFieldUiPolicy>() -> RangeFieldRuntime<P>
+{
     use_context::<RangeFieldContext<P>>().0
 }
 

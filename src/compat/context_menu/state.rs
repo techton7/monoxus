@@ -1,13 +1,15 @@
 // [KEEP-MONOXUS-BRAND] Thin `ContextMenuState` wrapper over `ui_sdk` preserving Monoxus/Radix CSS vars and `data-monoxus-*` attrs.
+use crate::compat::menu::{MenuContentState, MenuOpenFocusTarget, MenuVariant, menu_css_vars};
 use ui_sdk::foundation::{
     overlay::{FloatingLayer, GeometryVars, PortalHost},
     shared::Direction,
     state::DataState,
 };
-use crate::compat::menu::{MenuContentState, MenuOpenFocusTarget, MenuVariant, menu_css_vars};
 
 use super::{
-    attrs::{ContextMenuContentAttributes, ContextMenuRootAttributes, ContextMenuTriggerAttributes},
+    attrs::{
+        ContextMenuContentAttributes, ContextMenuRootAttributes, ContextMenuTriggerAttributes,
+    },
     relationships::ContextMenuRelationships,
     types::{ContextMenuTriggerAction, VirtualAnchorPoint},
 };
@@ -181,7 +183,10 @@ mod tests {
         let rel = ContextMenuRelationships::new(ScopeHandle::root("context-menu").child("cm-1"));
         let state = ContextMenuState::new(rel, true);
 
-        assert_eq!(state.root_attrs().part_attr, "data-monoxus-context-menu-root");
+        assert_eq!(
+            state.root_attrs().part_attr,
+            "data-monoxus-context-menu-root"
+        );
         let trigger = state.trigger_attrs(false);
         assert_eq!(trigger.part_attr, "data-monoxus-context-menu-trigger");
         assert_eq!(trigger.style, "-webkit-touch-callout: none;");
@@ -190,13 +195,22 @@ mod tests {
             "data-monoxus-context-menu-content"
         );
         assert_eq!(CONTEXT_MENU_PARTS.len(), 20);
-        assert_eq!(CONTEXT_MENU_RADIX_COMPATIBILITY_PREFIX, "radix-context-menu");
+        assert_eq!(
+            CONTEXT_MENU_RADIX_COMPATIBILITY_PREFIX,
+            "radix-context-menu"
+        );
         assert_eq!(CONTEXT_MENU_RADIX_ANCHOR_LABEL, "trigger");
 
         let layer = FloatingLayer::new(PlacementSide::Right).with_namespace("context-menu");
         let geometry = layer.geometry_vars(Rect::new(10.0, 20.0, 0.0, 0.0), Size::new(140.0, 96.0));
         let vars = state.css_vars(&geometry);
-        assert!(vars.iter().any(|(k, _)| k == "--monoxus-context-menu-content-transform-origin"));
-        assert!(vars.iter().any(|(k, _)| k == "--radix-context-menu-trigger-width"));
+        assert!(
+            vars.iter()
+                .any(|(k, _)| k == "--monoxus-context-menu-content-transform-origin")
+        );
+        assert!(
+            vars.iter()
+                .any(|(k, _)| k == "--radix-context-menu-trigger-width")
+        );
     }
 }

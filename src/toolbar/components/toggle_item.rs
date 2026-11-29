@@ -174,11 +174,7 @@ pub fn ToolbarToggleItem(props: ToolbarToggleItemProps) -> Element {
                     }
                     return;
                 }
-                roving_key_down.handle_keydown(
-                    Some(&key_for_roving),
-                    &kb_evt,
-                    None::<fn(&str)>,
-                );
+                roving_key_down.handle_keydown(Some(&key_for_roving), &kb_evt, None::<fn(&str)>);
             })
             .erase(),
         ),

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use monoxus::{
     foundation::shared::ScopeHandle,
-    select::{apply_document_order, Select, SelectItemData, SelectItemRegistration, SelectRuntime},
+    select::{Select, SelectItemData, SelectItemRegistration, SelectRuntime, apply_document_order},
 };
 
 #[test]
@@ -159,26 +159,42 @@ fn select_grouped_items_depth_first_document_order_contract() {
         // 1. Initial Home navigation -> G1-A
         runtime.highlight_first();
         assert_eq!(runtime.highlighted_value().as_deref(), Some("G1-A"));
-        let attrs = runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
-        assert_eq!(attrs.aria_activedescendant(), Some(rels.item_id("G1-A").as_str()));
+        let attrs =
+            runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
+        assert_eq!(
+            attrs.aria_activedescendant(),
+            Some(rels.item_id("G1-A").as_str())
+        );
 
         // 2. highlight_next -> G1-B
         runtime.highlight_next();
         assert_eq!(runtime.highlighted_value().as_deref(), Some("G1-B"));
-        let attrs = runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
-        assert_eq!(attrs.aria_activedescendant(), Some(rels.item_id("G1-B").as_str()));
+        let attrs =
+            runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
+        assert_eq!(
+            attrs.aria_activedescendant(),
+            Some(rels.item_id("G1-B").as_str())
+        );
 
         // 3. highlight_next -> G2-C
         runtime.highlight_next();
         assert_eq!(runtime.highlighted_value().as_deref(), Some("G2-C"));
-        let attrs = runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
-        assert_eq!(attrs.aria_activedescendant(), Some(rels.item_id("G2-C").as_str()));
+        let attrs =
+            runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
+        assert_eq!(
+            attrs.aria_activedescendant(),
+            Some(rels.item_id("G2-C").as_str())
+        );
 
         // 4. highlight_next -> G2-D
         runtime.highlight_next();
         assert_eq!(runtime.highlighted_value().as_deref(), Some("G2-D"));
-        let attrs = runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
-        assert_eq!(attrs.aria_activedescendant(), Some(rels.item_id("G2-D").as_str()));
+        let attrs =
+            runtime.content_attributes(runtime.highlighted_value().map(|v| rels.item_id(&v)));
+        assert_eq!(
+            attrs.aria_activedescendant(),
+            Some(rels.item_id("G2-D").as_str())
+        );
 
         // 5. highlight_prev -> G2-C
         runtime.highlight_prev();
@@ -364,9 +380,5 @@ fn select_native_blitz_document_order_query_contract() {
         .expect("native document query_descendant_order must succeed");
 
     // Proves exact pre-order depth-first traversal [opt-1-a, opt-1-b, opt-2-c, opt-2-d]
-    assert_eq!(
-        ordered,
-        vec!["opt-1-a", "opt-1-b", "opt-2-c", "opt-2-d"]
-    );
+    assert_eq!(ordered, vec!["opt-1-a", "opt-1-b", "opt-2-c", "opt-2-d"]);
 }
-

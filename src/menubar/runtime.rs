@@ -42,9 +42,7 @@ impl MenubarRuntimeContext {
         loop_focus: bool,
         submenu_open_delay_ms: Option<u64>,
     ) -> Self {
-        let initial_active = value_state
-            .try_peek_cloned()
-            .filter(|v| !v.is_empty());
+        let initial_active = value_state.try_peek_cloned().filter(|v| !v.is_empty());
         let initial_state = MenubarState::new(relationships.clone())
             .with_active_value(initial_active)
             .with_direction(dir)
@@ -92,11 +90,7 @@ impl MenubarRuntimeContext {
             .unwrap_or_default()
     }
 
-    pub fn register_menu(
-        &self,
-        entry: MenubarMenuEntry,
-        menu_handles: MenubarMenuHandles,
-    ) {
+    pub fn register_menu(&self, entry: MenubarMenuEntry, menu_handles: MenubarMenuHandles) {
         {
             let mut st = self.state;
             if let Ok(mut w) = st.try_write() {
@@ -297,7 +291,10 @@ impl MenubarRuntimeContext {
                     FocusOptions::with_focus_visible(false, Some(true)),
                 );
             }
-            MenubarNavigationStep::FocusAndOpenMenu { value, trigger_id: _ } => {
+            MenubarNavigationStep::FocusAndOpenMenu {
+                value,
+                trigger_id: _,
+            } => {
                 evt.prevent_default();
                 evt.stop_propagation();
                 self.open_menu(&value, MenuOpenFocusTarget::FirstItem);

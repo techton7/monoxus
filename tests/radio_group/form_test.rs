@@ -73,7 +73,8 @@ mod native_tests {
         // 1. Initial State:
         // `plan` is unselected -> zero entries for `plan`! (RG-13: unselected radio group does not submit name="")
         // `tier` is "starter" -> submits ("tier", "starter")
-        let initial_entries = collect_form_data("subscription-form").expect("collect_form_data initial");
+        let initial_entries =
+            collect_form_data("subscription-form").expect("collect_form_data initial");
         assert_eq!(
             initial_entries,
             vec![("tier".to_string(), "starter".to_string())],
@@ -82,7 +83,8 @@ mod native_tests {
 
         // 2. Select "free" on `#plan-free`
         click_and_pump(&mut harness, "#plan-free");
-        let entries_after_free = collect_form_data("subscription-form").expect("collect after free");
+        let entries_after_free =
+            collect_form_data("subscription-form").expect("collect after free");
         assert_eq!(
             entries_after_free,
             vec![
@@ -94,7 +96,8 @@ mod native_tests {
         // 3. Select "pro" on `#plan-pro` and "scale" on `#tier-scale`
         click_and_pump(&mut harness, "#plan-pro");
         click_and_pump(&mut harness, "#tier-scale");
-        let entries_after_pro_scale = collect_form_data("subscription-form").expect("collect after pro scale");
+        let entries_after_pro_scale =
+            collect_form_data("subscription-form").expect("collect after pro scale");
         assert_eq!(
             entries_after_pro_scale,
             vec![
@@ -109,7 +112,8 @@ mod native_tests {
             .dispatch_form_reset("subscription-form");
         advance_frame_and_pump(&mut harness, 0.016);
 
-        let entries_after_reset = collect_form_data("subscription-form").expect("collect after reset");
+        let entries_after_reset =
+            collect_form_data("subscription-form").expect("collect after reset");
         assert_eq!(
             entries_after_reset,
             vec![("tier".to_string(), "starter".to_string())],
@@ -123,9 +127,29 @@ mod native_tests {
         let tier_scale_id = harness.node("#tier-scale");
 
         let base = harness.base();
-        assert_eq!(base.get_node(plan_free_id).unwrap().attr("aria-checked".into()), Some("false"));
-        assert_eq!(base.get_node(plan_pro_id).unwrap().attr("aria-checked".into()), Some("false"));
-        assert_eq!(base.get_node(tier_starter_id).unwrap().attr("aria-checked".into()), Some("true"));
-        assert_eq!(base.get_node(tier_scale_id).unwrap().attr("aria-checked".into()), Some("false"));
+        assert_eq!(
+            base.get_node(plan_free_id)
+                .unwrap()
+                .attr("aria-checked".into()),
+            Some("false")
+        );
+        assert_eq!(
+            base.get_node(plan_pro_id)
+                .unwrap()
+                .attr("aria-checked".into()),
+            Some("false")
+        );
+        assert_eq!(
+            base.get_node(tier_starter_id)
+                .unwrap()
+                .attr("aria-checked".into()),
+            Some("true")
+        );
+        assert_eq!(
+            base.get_node(tier_scale_id)
+                .unwrap()
+                .attr("aria-checked".into()),
+            Some("false")
+        );
     }
 }

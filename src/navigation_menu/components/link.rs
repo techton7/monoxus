@@ -126,11 +126,7 @@ pub fn NavigationMenuLink(props: NavigationMenuLinkProps) -> Element {
     let handle_pointer_dismiss = {
         let ctx = ctx.clone();
         move || {
-            let open_val = ctx
-                .value
-                .try_peek()
-                .map(|v| v.clone())
-                .unwrap_or_default();
+            let open_val = ctx.value.try_peek().map(|v| v.clone()).unwrap_or_default();
             if open_val.is_empty() {
                 return;
             }
@@ -161,11 +157,21 @@ pub fn NavigationMenuLink(props: NavigationMenuLinkProps) -> Element {
     };
 
     let mut base = Vec::with_capacity(16);
-    base.push(Attribute::new("id", link_attrs.id().to_owned(), None, false));
+    base.push(Attribute::new(
+        "id",
+        link_attrs.id().to_owned(),
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "href", link_attrs.href().map(str::to_owned));
     push_attr_opt(&mut base, "target", link_attrs.target().map(str::to_owned));
     push_attr_opt(&mut base, "rel", link_attrs.rel().map(str::to_owned));
-    base.push(Attribute::new("tabindex", link_attrs.tabindex(), None, false));
+    base.push(Attribute::new(
+        "tabindex",
+        link_attrs.tabindex(),
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-current", link_attrs.aria_current());
     push_attr_opt(&mut base, "data-active", link_attrs.data_active());
     push_attr_opt(&mut base, "data-focused", link_attrs.data_focused());

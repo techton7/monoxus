@@ -63,8 +63,16 @@ pub fn ScrollAreaViewport(props: ScrollAreaViewportProps) -> Element {
 
     let base_style = format!(
         "scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: stretch; overflow-x: {}; overflow-y: {};",
-        if scrollbar_x_enabled { "scroll" } else { "hidden" },
-        if scrollbar_y_enabled { "scroll" } else { "hidden" },
+        if scrollbar_x_enabled {
+            "scroll"
+        } else {
+            "hidden"
+        },
+        if scrollbar_y_enabled {
+            "scroll"
+        } else {
+            "hidden"
+        },
     );
 
     let viewport_attrs = ScrollAreaViewportAttributes::new(&viewport_id);

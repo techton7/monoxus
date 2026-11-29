@@ -217,9 +217,18 @@ mod native_tests {
             harness.attr("#mb-root", "aria-orientation").as_deref(),
             Some("horizontal")
         );
-        assert_eq!(harness.attr("#mb-trig-file", "role").as_deref(), Some("menuitem"));
-        assert_eq!(harness.attr("#mb-trig-file", "tabindex").as_deref(), Some("0"));
-        assert_eq!(harness.attr("#mb-trig-view", "tabindex").as_deref(), Some("-1"));
+        assert_eq!(
+            harness.attr("#mb-trig-file", "role").as_deref(),
+            Some("menuitem")
+        );
+        assert_eq!(
+            harness.attr("#mb-trig-file", "tabindex").as_deref(),
+            Some("0")
+        );
+        assert_eq!(
+            harness.attr("#mb-trig-view", "tabindex").as_deref(),
+            Some("-1")
+        );
         assert_eq!(harness.attr("#mb-trig-file", "aria-controls"), None);
 
         // Hovering View while closed does NOT open View (`MB-3`)
@@ -230,16 +239,28 @@ mod native_tests {
 
         // Closed horizontal ArrowRight skips disabled Edit trigger and moves focus to View WITHOUT opening (`MB-2`)
         focus_node(&mut harness, "#mb-trig-file");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "mb-trig-view");
         assert!(harness.query("#mb-content-view").is_none());
 
         // ArrowRight wraps back to File trigger (`loop_focus: true`, `3B D-5`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "mb-trig-file");
 
         // ArrowDown opens File and focuses first item (`MB-2`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-content-file").is_some());
         assert_relative_below(&harness, "#mb-trig-file", "#mb-content-file", 2.0);
@@ -269,7 +290,10 @@ mod native_tests {
         click_and_pump(&mut harness, "#mb-outside-btn");
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-content-view").is_none());
-        assert_eq!(harness.attr("#mb-probe", "data-active").as_deref(), Some(""));
+        assert_eq!(
+            harness.attr("#mb-probe", "data-active").as_deref(),
+            Some("")
+        );
     }
 
     #[test]
@@ -279,38 +303,66 @@ mod native_tests {
 
         // Open File via ArrowDown -> mb-file-new
         focus_node(&mut harness, "#mb-trig-file");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert_native_focus_id(&harness, "mb-file-new");
 
         // Navigate down to SubTrigger (mb-file-share), ArrowRight opens submenu (`MB-6`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "mb-file-share");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-file-share-sub").is_some());
         assert!(harness.query("#mb-content-file").is_some());
         assert_native_focus_id(&harness, "mb-share-email");
 
         // Inside SubContent, ArrowLeft closes ONLY submenu back to SubTrigger (does NOT switch menubar menu) (`MB-6`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-file-share-sub").is_none());
         assert!(harness.query("#mb-content-file").is_some());
         assert_native_focus_id(&harness, "mb-file-share");
 
         // Re-open submenu and test ArrowRight on leaf item inside SubContent -> switches to next Menubar menu ("view") (`MB-6`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert_native_focus_id(&harness, "mb-share-email");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-content-file").is_none());
         assert!(harness.query("#mb-content-view").is_some());
         assert_native_focus_id(&harness, "mb-view-zoom");
 
         // Inside top-level View content, ArrowLeft switches back to File (`MB-6`)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-content-view").is_none());
         assert!(harness.query("#mb-content-file").is_some());
@@ -369,16 +421,28 @@ mod native_tests {
 
         // Open File via ArrowDown -> mb-rtl-item-1, then ArrowDown -> mb-rtl-sub-trig
         focus_node(&mut harness, "#mb-rtl-trig-file");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#mb-rtl-content-file").is_some());
         assert_native_focus_id(&harness, "mb-rtl-item-1");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "mb-rtl-sub-trig");
 
         // In RTL, ArrowLeft opens the submenu to the LEFT of SubTrigger
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.02);
 
@@ -485,7 +549,9 @@ mod native_tests {
         let sub_rect = harness.layout_rect("#mb-flip-file-share-sub");
         let vp = harness.base().viewport().window_size;
         assert_eq!(
-            harness.attr("#mb-flip-file-share-sub", "data-side").as_deref(),
+            harness
+                .attr("#mb-flip-file-share-sub", "data-side")
+                .as_deref(),
             Some("left"),
             "LTR right-edge submenu must flip to data-side=\"left\": sub={sub_rect:?}, trigger={trigger_rect:?}, vp={vp:?}"
         );
@@ -498,7 +564,9 @@ mod native_tests {
             Some("open")
         );
         assert_eq!(
-            harness.attr("#mb-flip-file-share", "data-highlighted").as_deref(),
+            harness
+                .attr("#mb-flip-file-share", "data-highlighted")
+                .as_deref(),
             Some("")
         );
 
@@ -510,7 +578,9 @@ mod native_tests {
         harness.move_mouse_to(gap_x, share_cy);
         drain_polls_and_resolve(&mut harness);
         assert_eq!(
-            harness.attr("#mb-flip-file-share-sub", "data-state").as_deref(),
+            harness
+                .attr("#mb-flip-file-share-sub", "data-state")
+                .as_deref(),
             Some("open"),
             "Moving leftward across gap toward flipped-left SubContent must keep submenu open"
         );
@@ -530,7 +600,9 @@ mod native_tests {
             "Submenu must remain mounted after waiting >150ms motionless inside flipped-left SubContent"
         );
         assert_eq!(
-            harness.attr("#mb-flip-file-share-sub", "data-state").as_deref(),
+            harness
+                .attr("#mb-flip-file-share-sub", "data-state")
+                .as_deref(),
             Some("open")
         );
         assert_eq!(
@@ -542,7 +614,9 @@ mod native_tests {
         harness.move_mouse_to(gap_x, share_cy);
         drain_polls_and_resolve(&mut harness);
         assert_eq!(
-            harness.attr("#mb-flip-file-share-sub", "data-state").as_deref(),
+            harness
+                .attr("#mb-flip-file-share-sub", "data-state")
+                .as_deref(),
             Some("open"),
             "Return corridor moving rightward from flipped-left SubContent toward Share must keep submenu open"
         );
@@ -554,7 +628,9 @@ mod native_tests {
         advance_frame_and_pump(&mut harness, 0.02);
         drain_polls_and_resolve(&mut harness);
         assert_eq!(
-            harness.attr("#mb-flip-file-share-sub", "data-state").as_deref(),
+            harness
+                .attr("#mb-flip-file-share-sub", "data-state")
+                .as_deref(),
             Some("open"),
             "Returning onto Share from flipped-left SubContent must keep submenu open cleanly"
         );
@@ -563,7 +639,9 @@ mod native_tests {
             Some("open")
         );
         assert_eq!(
-            harness.attr("#mb-flip-file-share", "data-highlighted").as_deref(),
+            harness
+                .attr("#mb-flip-file-share", "data-highlighted")
+                .as_deref(),
             Some("")
         );
 
@@ -697,7 +775,11 @@ mod native_tests {
         assert_eq!(harness.text_content("#w1-mb-cb2"), "file");
 
         // H-6: ArrowRight with custom MenubarRoot id queries live DOM order and switches to Edit
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         assert!(harness.query("#w1-mb-content-edit").is_some());
         assert_eq!(harness.text_content("#w1-mb-cb1"), "");
@@ -932,11 +1014,15 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#mb-d6-status-ind", "data-disabled").as_deref(),
+            harness
+                .attr("#mb-d6-status-ind", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#mb-d6-r-tabs-ind", "data-disabled").as_deref(),
+            harness
+                .attr("#mb-d6-r-tabs-ind", "data-disabled")
+                .as_deref(),
             Some("")
         );
     }

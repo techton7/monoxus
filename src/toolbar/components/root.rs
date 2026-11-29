@@ -5,9 +5,7 @@ use crate::foundation::{
     shared::{Direction, Orientation, ScopeHandle, use_direction_context, use_stable_id},
 };
 use crate::toolbar::{
-    components::ToolbarRootContext,
-    runtime::use_toolbar_runtime,
-    state::Toolbar as ToolbarState,
+    components::ToolbarRootContext, runtime::use_toolbar_runtime, state::Toolbar as ToolbarState,
 };
 
 #[derive(Clone, PartialEq, Props)]
@@ -61,9 +59,7 @@ pub fn ToolbarRoot(props: ToolbarRootProps) -> Element {
     });
 
     let root_attrs = runtime.root_attributes();
-    let resolved_id = props
-        .id
-        .unwrap_or_else(|| root_attrs.id().to_string());
+    let resolved_id = props.id.unwrap_or_else(|| root_attrs.id().to_string());
 
     let mut base = Vec::with_capacity(6);
     base.push(Attribute::new("id", resolved_id, None, false));

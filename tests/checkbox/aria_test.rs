@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use monoxus::{
-    checkbox::{
-        Checkbox, CheckboxIndicator, CheckboxPart, CheckedState, CHECKBOX_PARTS,
-    },
+    checkbox::{CHECKBOX_PARTS, Checkbox, CheckboxIndicator, CheckboxPart, CheckedState},
     foundation::state::DataState,
 };
 
@@ -30,7 +28,10 @@ fn test_checkbox_checked_state_pure_matrix() {
 
     assert_eq!(CheckedState::Unchecked.data_state(), DataState::Unchecked);
     assert_eq!(CheckedState::Checked.data_state(), DataState::Checked);
-    assert_eq!(CheckedState::Indeterminate.data_state(), DataState::Indeterminate);
+    assert_eq!(
+        CheckedState::Indeterminate.data_state(),
+        DataState::Indeterminate
+    );
 
     assert_eq!(CheckedState::from(true), CheckedState::Checked);
     assert_eq!(CheckedState::from(false), CheckedState::Unchecked);
@@ -120,7 +121,10 @@ mod native_tests {
         let ind_check_id = harness.node("#ind-checked");
         let ind_check_node = base.get_node(ind_check_id).unwrap();
         assert_eq!(ind_check_node.attr("data-state".into()), Some("checked"));
-        assert_eq!(ind_check_node.attr("data-checkbox-indicator".into()), Some(""));
+        assert_eq!(
+            ind_check_node.attr("data-checkbox-indicator".into()),
+            Some("")
+        );
         assert!(
             ind_check_node
                 .attr("style".into())

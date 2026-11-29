@@ -147,67 +147,70 @@ pub fn use_modal_layer(active: bool, config: ModalLayerConfig) -> ModalLayerHand
         lock_id: lock_id_slot,
     };
 
-    use_effect(use_reactive((&active, &config), move |(is_active, cur_cfg)| {
-        let mut shield_slot = handle.shield_guard;
-        let mut sl_slot = handle.scroll_lock_held;
+    use_effect(use_reactive(
+        (&active, &config),
+        move |(is_active, cur_cfg)| {
+            let mut shield_slot = handle.shield_guard;
+            let mut sl_slot = handle.scroll_lock_held;
 
-        if !is_active {
-            let old = shield_slot.try_write().ok().and_then(|mut w| w.take());
-            drop(old);
-            let was_held = sl_slot
-                .try_write()
-                .map(|mut w| {
-                    let prev = *w;
-                    *w = false;
-                    prev
-                })
-                .unwrap_or(false);
-            if was_held && !cur_cfg.lock_id.is_empty() {
-                release_scroll_lock(&cur_cfg.lock_id, cur_cfg.restore_delay);
+            if !is_active {
+                let old = shield_slot.try_write().ok().and_then(|mut w| w.take());
+                drop(old);
+                let was_held = sl_slot
+                    .try_write()
+                    .map(|mut w| {
+                        let prev = *w;
+                        *w = false;
+                        prev
+                    })
+                    .unwrap_or(false);
+                if was_held && !cur_cfg.lock_id.is_empty() {
+                    release_scroll_lock(&cur_cfg.lock_id, cur_cfg.restore_delay);
+                }
+                return;
             }
-            return;
-        }
 
-        if let Some(mode) = cur_cfg.shield_policy.to_shield_mode() {
-            let keep_refs: Vec<&str> = cur_cfg
-                .keep_ids
-                .iter()
-                .filter(|id| !id.is_empty())
-                .map(String::as_str)
-                .collect();
-            let old = shield_slot.try_write().ok().and_then(|mut w| w.take());
-            drop(old);
-            let next_guard = shield_external_dom(&keep_refs, mode);
-            if let Ok(mut w) = shield_slot.try_write() {
-                *w = Some(next_guard);
+            if let Some(mode) = cur_cfg.shield_policy.to_shield_mode() {
+                let keep_refs: Vec<&str> = cur_cfg
+                    .keep_ids
+                    .iter()
+                    .filter(|id| !id.is_empty())
+                    .map(String::as_str)
+                    .collect();
+                let old = shield_slot.try_write().ok().and_then(|mut w| w.take());
+                drop(old);
+                let next_guard = shield_external_dom(&keep_refs, mode);
+                if let Ok(mut w) = shield_slot.try_write() {
+                    *w = Some(next_guard);
+                }
+            } else {
+                let old = shield_slot.try_write().ok().and_then(|mut w| w.take());
+                drop(old);
             }
-        } else {
-            let old = shield_slot.try_write().ok().and_then(|mut w| w.take());
-            drop(old);
-        }
 
-        if cur_cfg.prevent_scroll && !cur_cfg.lock_id.is_empty() {
-            acquire_scroll_lock_with_options(
-                &cur_cfg.lock_id,
-                cur_cfg.prevent_body_pointer_events,
-            );
-            if let Ok(mut w) = sl_slot.try_write() {
-                *w = true;
+            if cur_cfg.prevent_scroll && !cur_cfg.lock_id.is_empty() {
+                acquire_scroll_lock_with_options(
+                    &cur_cfg.lock_id,
+                    cur_cfg.prevent_body_pointer_events,
+                );
+                if let Ok(mut w) = sl_slot.try_write() {
+                    *w = true;
+                }
+            } else {
+                let was_held = sl_slot
+                    .try_write()
+                    .map(|mut w| {
+                        let prev = *w;
+                        *w = false;
+                        prev
+                    })
+                    .unwrap_or(false);
+                if was_held && !cur_cfg.lock_id.is_empty() {
+                    release_scroll_lock(&cur_cfg.lock_id, None);
+                }
             }
-        } else {
-            let was_held = sl_slot
-                .try_write()
-                .map(|mut w| {
-                    let prev = *w;
-                    *w = false;
-                    prev
-                })
-                .unwrap_or(false);
-            if was_held && !cur_cfg.lock_id.is_empty() {
-                release_scroll_lock(&cur_cfg.lock_id, None);
-            }
-        }
-    }));
+        },
+    ));
 
     use_drop(move || {
         handle.release();
@@ -428,7 +431,9 @@ impl FocusScopeHandle {
         }
 
         let shift = evt.modifiers().shift();
-        let active_idx = candidates.iter().position(|id| is_element_focused_by_id(id));
+        let active_idx = candidates
+            .iter()
+            .position(|id| is_element_focused_by_id(id));
 
         let next_target = match (active_idx, shift) {
             (Some(0), true) => candidates.last(),
@@ -440,7 +445,10 @@ impl FocusScopeHandle {
 
         if let Some(target_id) = next_target {
             evt.prevent_default();
-            focus_element_sync_or_defer(target_id, FocusOptions::with_focus_visible(true, Some(true)));
+            focus_element_sync_or_defer(
+                target_id,
+                FocusOptions::with_focus_visible(true, Some(true)),
+            );
             true
         } else {
             false
@@ -514,41 +522,44 @@ pub fn use_focus_scope(
         on_close_auto_focus: on_close_slot,
     };
 
-    use_effect(use_reactive((&active, &config), move |(is_active, cur_cfg)| {
-        let prev_active = handle.was_active.try_read().map(|g| *g).unwrap_or(false);
-        if is_active && !prev_active {
-            let mut wa = handle.was_active;
-            if let Ok(mut w) = wa.try_write() {
-                *w = true;
+    use_effect(use_reactive(
+        (&active, &config),
+        move |(is_active, cur_cfg)| {
+            let prev_active = handle.was_active.try_read().map(|g| *g).unwrap_or(false);
+            if is_active && !prev_active {
+                let mut wa = handle.was_active;
+                if let Ok(mut w) = wa.try_write() {
+                    *w = true;
+                }
+                if cur_cfg.restore_target_id.is_some() {
+                    handle.set_restore_target(cur_cfg.restore_target_id.clone());
+                }
+                if cur_cfg.suppress_tab_order && !cur_cfg.container_id.is_empty() {
+                    remove_from_tab_order(&cur_cfg.container_id);
+                    let cid = cur_cfg.container_id.clone();
+                    let h = handle;
+                    spawn_root_task(async move {
+                        let _ = oxidase::frame::next_frame().await;
+                        if h.is_alive() && h.was_active.try_read().is_ok_and(|a| *a) {
+                            remove_from_tab_order(&cid);
+                        }
+                    });
+                } else {
+                    handle.apply_open_focus();
+                }
+            } else if !is_active && prev_active {
+                let mut wa = handle.was_active;
+                if let Ok(mut w) = wa.try_write() {
+                    *w = false;
+                }
+                let mut gen_slot = handle.open_gen;
+                let _ = gen_slot.try_write().map(|mut g| *g = g.wrapping_add(1));
+                if cur_cfg.suppress_tab_order && !cur_cfg.container_id.is_empty() {
+                    restore_tab_order(&cur_cfg.container_id);
+                }
             }
-            if cur_cfg.restore_target_id.is_some() {
-                handle.set_restore_target(cur_cfg.restore_target_id.clone());
-            }
-            if cur_cfg.suppress_tab_order && !cur_cfg.container_id.is_empty() {
-                remove_from_tab_order(&cur_cfg.container_id);
-                let cid = cur_cfg.container_id.clone();
-                let h = handle;
-                spawn_root_task(async move {
-                    let _ = oxidase::frame::next_frame().await;
-                    if h.is_alive() && h.was_active.try_read().is_ok_and(|a| *a) {
-                        remove_from_tab_order(&cid);
-                    }
-                });
-            } else {
-                handle.apply_open_focus();
-            }
-        } else if !is_active && prev_active {
-            let mut wa = handle.was_active;
-            if let Ok(mut w) = wa.try_write() {
-                *w = false;
-            }
-            let mut gen_slot = handle.open_gen;
-            let _ = gen_slot.try_write().map(|mut g| *g = g.wrapping_add(1));
-            if cur_cfg.suppress_tab_order && !cur_cfg.container_id.is_empty() {
-                restore_tab_order(&cur_cfg.container_id);
-            }
-        }
-    }));
+        },
+    ));
 
     use_drop(move || {
         if let Ok(mut flag) = alive.try_write() {

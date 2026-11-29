@@ -45,8 +45,7 @@ use super::{
 };
 
 pub use crate::date_field::{
-    DateFieldSegment as DateRangeFieldSegment,
-    DateFieldSegmentProps as DateRangeFieldSegmentProps,
+    DateFieldSegment as DateRangeFieldSegment, DateFieldSegmentProps as DateRangeFieldSegmentProps,
 };
 
 /// Plain Rust specification for [`render_range_field_root`].
@@ -327,7 +326,13 @@ where
         {
             let mut rt = runtime.clone();
             move |(ext_val, ext_start, ext_end, ext_ph, inv_override)| {
-                rt.reconcile_external_state(ext_val, ext_start, ext_end, ext_ph, Some(inv_override));
+                rt.reconcile_external_state(
+                    ext_val,
+                    ext_start,
+                    ext_end,
+                    ext_ph,
+                    Some(inv_override),
+                );
             }
         },
     ));
@@ -491,32 +496,32 @@ where
                 Rc::new(move |dispatch| {
                     let mut rt = rt_handle.clone();
                     match dispatch.action.as_str() {
-                    "set" => match parse_agent_range_arg(
-                        &dispatch.args,
-                        P::parse_iso,
-                        P::AGENT_VALUE_LABEL,
-                    ) {
-                        Ok((start, end)) => {
-                            let canceled =
-                                rt.set_range_from_agent(ChronoRange { start, end }, dispatch.ctx);
+                        "set" => match parse_agent_range_arg(
+                            &dispatch.args,
+                            P::parse_iso,
+                            P::AGENT_VALUE_LABEL,
+                        ) {
+                            Ok((start, end)) => {
+                                let canceled = rt
+                                    .set_range_from_agent(ChronoRange { start, end }, dispatch.ctx);
+                                DispatchExecResult::ok().with_canceled(canceled)
+                            }
+                            Err(err) => DispatchExecResult::ok().with_host_error(err),
+                        },
+                        "clear" => {
+                            let canceled = rt.set_range_from_agent(
+                                ChronoRange {
+                                    start: None,
+                                    end: None,
+                                },
+                                dispatch.ctx,
+                            );
                             DispatchExecResult::ok().with_canceled(canceled)
                         }
-                        Err(err) => DispatchExecResult::ok().with_host_error(err),
-                    },
-                    "clear" => {
-                        let canceled = rt.set_range_from_agent(
-                            ChronoRange {
-                                start: None,
-                                end: None,
-                            },
-                            dispatch.ctx,
-                        );
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    other => DispatchExecResult::ok().with_host_error(format!(
-                        "unsupported {} action: {other}",
-                        P::RANGE_AGENT_KIND
-                    )),
+                        other => DispatchExecResult::ok().with_host_error(format!(
+                            "unsupported {} action: {other}",
+                            P::RANGE_AGENT_KIND
+                        )),
                     }
                 })
             },

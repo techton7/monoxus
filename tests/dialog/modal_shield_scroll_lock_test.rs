@@ -2,8 +2,7 @@
 use dioxus::prelude::*;
 #[cfg(feature = "native")]
 use monoxus::dialog::{
-    DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle,
-    DialogTrigger,
+    DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger,
 };
 
 #[cfg(feature = "native")]
@@ -133,13 +132,19 @@ mod native_tests {
 
         {
             let base = harness.base();
-            assert_eq!(base.get_node(ext_id).unwrap().attr("aria-hidden".into()), None);
+            assert_eq!(
+                base.get_node(ext_id).unwrap().attr("aria-hidden".into()),
+                None
+            );
             assert_eq!(base.get_node(ext_id).unwrap().attr("inert".into()), None);
             assert_eq!(
                 base.get_node(pre_id).unwrap().attr("aria-hidden".into()),
                 Some("true")
             );
-            assert_eq!(base.get_node(live_id).unwrap().attr("aria-hidden".into()), None);
+            assert_eq!(
+                base.get_node(live_id).unwrap().attr("aria-hidden".into()),
+                None
+            );
         }
 
         // Open modal Dialog
@@ -470,8 +475,16 @@ mod native_tests {
                 base.get_node(ext_id).unwrap().attr("aria-hidden".into()),
                 Some("true")
             );
-            assert!(base.get_node(ext_id).unwrap().attr("inert".into()).is_some());
-            assert_eq!(base.get_node(live_id).unwrap().attr("aria-hidden".into()), None);
+            assert!(
+                base.get_node(ext_id)
+                    .unwrap()
+                    .attr("inert".into())
+                    .is_some()
+            );
+            assert_eq!(
+                base.get_node(live_id).unwrap().attr("aria-hidden".into()),
+                None
+            );
 
             let pop_style = base
                 .get_node(pop_cid)
@@ -489,7 +502,10 @@ mod native_tests {
 
         {
             let base = harness.base();
-            assert_eq!(base.get_node(ext_id).unwrap().attr("aria-hidden".into()), None);
+            assert_eq!(
+                base.get_node(ext_id).unwrap().attr("aria-hidden".into()),
+                None
+            );
             assert_eq!(base.get_node(ext_id).unwrap().attr("inert".into()), None);
         }
 

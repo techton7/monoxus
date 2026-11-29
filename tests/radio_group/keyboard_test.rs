@@ -224,11 +224,29 @@ mod native_tests {
         // 1. Initially unselected: all items are aria-checked="false"
         {
             let base = harness.base();
-            assert_eq!(base.get_node(item_a_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(item_c_id).unwrap().attr("aria-checked".into()), Some("false"));
-            assert_eq!(base.get_node(item_d_id).unwrap().attr("aria-checked".into()), Some("false"));
+            assert_eq!(
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(item_c_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
+            assert_eq!(
+                base.get_node(item_d_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
             // item-a is first enabled item, so it has tabindex="0"
-            assert_eq!(base.get_node(item_a_id).unwrap().attr("tabindex".into()), Some("0"));
+            assert_eq!(
+                base.get_node(item_a_id).unwrap().attr("tabindex".into()),
+                Some("0")
+            );
         }
 
         // 2. Focus item-a via focus_node (simulating Tab into unselected group)
@@ -238,7 +256,9 @@ mod native_tests {
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_a_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("false"),
                 "Tab/focus into unselected group must NOT auto-select"
             );
@@ -250,7 +270,9 @@ mod native_tests {
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_a_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("false"),
                 "Enter key must be suppressed and NOT select radio item"
             );
@@ -262,7 +284,9 @@ mod native_tests {
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_a_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true"),
                 "Space must select unselected focused radio item"
             );
@@ -274,7 +298,9 @@ mod native_tests {
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_a_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true"),
                 "Space on already-checked radio item must NOT uncheck"
             );
@@ -282,32 +308,48 @@ mod native_tests {
 
         // 6. Arrow-key roving focus WITH immediate auto-selection (RG-3, D-5)
         // ArrowDown from item-a skips disabled item-b and lands on item-c, auto-selecting it!
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "#item-c");
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_a_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("false")
             );
             assert_eq!(
-                base.get_node(item_c_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_c_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true"),
                 "ArrowDown must move focus AND immediately auto-select target item"
             );
         }
 
         // ArrowRight from item-c advances to item-d and auto-selects item-d
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "#item-d");
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_c_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_c_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("false")
             );
             assert_eq!(
-                base.get_node(item_d_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_d_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true"),
                 "ArrowRight must move focus AND immediately auto-select item-d"
             );
@@ -319,18 +361,26 @@ mod native_tests {
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_c_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_c_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true")
             );
         }
 
         // ArrowLeft from item-c skips disabled item-b and reaches item-a, auto-selecting it
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "#item-a");
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_a_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_a_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true")
             );
         }
@@ -347,25 +397,43 @@ mod native_tests {
         // Initially "x" is selected
         {
             let base = harness.base();
-            assert_eq!(base.get_node(item_x_id).unwrap().attr("aria-checked".into()), Some("true"));
-            assert_eq!(base.get_node(item_y_id).unwrap().attr("aria-checked".into()), Some("false"));
+            assert_eq!(
+                base.get_node(item_x_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("true")
+            );
+            assert_eq!(
+                base.get_node(item_y_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
+                Some("false")
+            );
         }
 
         // Focus ro-x and press ArrowDown
         focus_node(&mut harness, "#ro-x");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
 
         // Focus moved to ro-y, but selection remains on ro-x!
         assert_native_focus_id(&harness, "#ro-y");
         {
             let base = harness.base();
             assert_eq!(
-                base.get_node(item_x_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_x_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("true"),
                 "Selection must remain on initial item in read-only group"
             );
             assert_eq!(
-                base.get_node(item_y_id).unwrap().attr("aria-checked".into()),
+                base.get_node(item_y_id)
+                    .unwrap()
+                    .attr("aria-checked".into()),
                 Some("false"),
                 "Read-only group must NOT auto-select on arrow navigation"
             );

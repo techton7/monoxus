@@ -103,8 +103,8 @@ pub fn use_portal_host_context(
     override_host: Option<PortalHost>,
     fallback: PortalHost,
 ) -> PortalHost {
-    let inherited = try_consume_context::<MonoxusConfigContext>()
-        .and_then(|ctx| (ctx.default_portal_to)());
+    let inherited =
+        try_consume_context::<MonoxusConfigContext>().and_then(|ctx| (ctx.default_portal_to)());
     override_host.or(inherited).unwrap_or(fallback)
 }
 
@@ -179,7 +179,12 @@ mod tests {
             }
         }
 
-        let mut dom = VirtualDom::new_with_props(App, AppProps { out: Rc::clone(&out) });
+        let mut dom = VirtualDom::new_with_props(
+            App,
+            AppProps {
+                out: Rc::clone(&out),
+            },
+        );
         dom.rebuild_in_place();
 
         let snap = out.borrow().clone().expect("probe snapshot");

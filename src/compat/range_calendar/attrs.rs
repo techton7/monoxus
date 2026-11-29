@@ -6,8 +6,7 @@ use ui_sdk::foundation::date_time::{CalendarDate, CalendarLocale};
 pub use ui_sdk::range_calendar::attrs::RangeCalendarCellAttrs;
 
 // [KEEP-MONOXUS-BRAND] Preserve `data_bits_day` compatibility attribute alongside `data_range_calendar_day`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct RangeCalendarDayAttrs {
     pub id: String,
     pub role: &'static str,
@@ -41,13 +40,15 @@ impl RangeCalendarDayAttrs {
         cell: &RangeCalendarCellAttrs,
         is_tabbable: bool,
     ) -> Self {
-        Self::from(ui_sdk::range_calendar::attrs::RangeCalendarDayAttrs::from_cell(
-            id,
-            date,
-            locale,
-            cell,
-            is_tabbable,
-        ))
+        Self::from(
+            ui_sdk::range_calendar::attrs::RangeCalendarDayAttrs::from_cell(
+                id,
+                date,
+                locale,
+                cell,
+                is_tabbable,
+            ),
+        )
     }
 }
 

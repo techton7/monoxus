@@ -103,29 +103,32 @@ pub fn DropdownMenuRoot(props: DropdownMenuRootProps) -> Element {
                 ])
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "open" => {
-                    let outcome = agent_root.request_open_change_with_context(true, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "open" => {
+                        let outcome =
+                            agent_root.request_open_change_with_context(true, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
                     }
-                }
-                "close" => {
-                    let event = ChangeEvent::new(false, dispatch.ctx);
-                    let outcome = agent_root.close_menu_tree_with_event(true, &event);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
+                    "close" => {
+                        let event = ChangeEvent::new(false, dispatch.ctx);
+                        let outcome = agent_root.close_menu_tree_with_event(true, &event);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
                     }
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported dropdown-menu action: {other}")),
-            })
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported dropdown-menu action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );

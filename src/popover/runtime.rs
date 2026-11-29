@@ -259,8 +259,8 @@ fn use_popover_runtime_inner(
         (*arrow_padding_override.read()).unwrap_or_else(|| floating_cfg.arrow_padding());
     floating_spec.hide_when_detached =
         (*hide_when_detached_override.read()).unwrap_or_else(|| floating_cfg.hide_when_detached());
-    floating_spec.sticky =
-        (*sticky_override.read()).unwrap_or_else(|| floating_cfg.sticky()) == StickyStrategy::Always;
+    floating_spec.sticky = (*sticky_override.read()).unwrap_or_else(|| floating_cfg.sticky())
+        == StickyStrategy::Always;
     floating_spec.namespace = Some(POPOVER_GEOMETRY_NAMESPACE.to_owned());
 
     let floating = use_floating_layer(
@@ -348,17 +348,19 @@ fn use_popover_runtime_inner(
         })
     });
     let on_dismiss_details_bridge = use_hook(move || {
-        EventHandler::new(move |(event, change_event): (DismissEvent, ChangeEvent<bool>)| {
-            let accepted =
-                propose_popover_open(open_ctl, on_open_change_slot, false, &change_event);
-            if accepted {
-                let is_pointer = matches!(event, DismissEvent::PointerDownOutside);
-                let mut ptr = last_dismiss_was_pointer;
-                let _ = ptr.try_write().map(|mut w| *w = is_pointer);
-                let mut out_ptr = last_dismiss_was_outside_pointer;
-                let _ = out_ptr.try_write().map(|mut w| *w = is_pointer);
-            }
-        })
+        EventHandler::new(
+            move |(event, change_event): (DismissEvent, ChangeEvent<bool>)| {
+                let accepted =
+                    propose_popover_open(open_ctl, on_open_change_slot, false, &change_event);
+                if accepted {
+                    let is_pointer = matches!(event, DismissEvent::PointerDownOutside);
+                    let mut ptr = last_dismiss_was_pointer;
+                    let _ = ptr.try_write().map(|mut w| *w = is_pointer);
+                    let mut out_ptr = last_dismiss_was_outside_pointer;
+                    let _ = out_ptr.try_write().map(|mut w| *w = is_pointer);
+                }
+            },
+        )
     });
 
     let dismiss = use_dismissable_layer_with_details(
@@ -809,7 +811,9 @@ impl PopoverRuntime {
 
     pub fn unregister_trigger_id(&self, id: &str) {
         let mut trigger_id = self.state.trigger_id;
-        if trigger_id.try_peek().is_ok_and(|c| c.as_deref() == Some(id))
+        if trigger_id
+            .try_peek()
+            .is_ok_and(|c| c.as_deref() == Some(id))
             && let Ok(mut current) = trigger_id.try_write()
         {
             *current = None;
@@ -826,7 +830,9 @@ impl PopoverRuntime {
 
     pub fn unregister_content_id(&self, id: &str) {
         let mut content_id = self.state.content_id;
-        if content_id.try_peek().is_ok_and(|c| c.as_deref() == Some(id))
+        if content_id
+            .try_peek()
+            .is_ok_and(|c| c.as_deref() == Some(id))
             && let Ok(mut current) = content_id.try_write()
         {
             *current = None;
@@ -976,23 +982,40 @@ impl PopoverRuntime {
 
     pub fn capture_trigger(&self, mounted: PopoverMountedHandle) {
         let mut trigger_handle = self.state.trigger_handle;
-        let _ = trigger_handle.try_write().map(|mut w| *w = Some(mounted.clone()));
-        self.capture_focus_target(effective_trigger_id(&self.popover, self.state), mounted.clone());
-        if self.state.anchor_handle.try_peek().is_ok_and(|a| a.is_none()) {
+        let _ = trigger_handle
+            .try_write()
+            .map(|mut w| *w = Some(mounted.clone()));
+        self.capture_focus_target(
+            effective_trigger_id(&self.popover, self.state),
+            mounted.clone(),
+        );
+        if self
+            .state
+            .anchor_handle
+            .try_peek()
+            .is_ok_and(|a| a.is_none())
+        {
             self.state.floating.capture_anchor(mounted);
         }
     }
 
     pub fn capture_anchor(&self, mounted: PopoverMountedHandle) {
         let mut anchor_handle = self.state.anchor_handle;
-        let _ = anchor_handle.try_write().map(|mut w| *w = Some(mounted.clone()));
+        let _ = anchor_handle
+            .try_write()
+            .map(|mut w| *w = Some(mounted.clone()));
         self.state.floating.capture_anchor(mounted);
     }
 
     pub fn capture_content(&self, mounted: PopoverMountedHandle) {
         let mut content_handle = self.state.content_handle;
-        let _ = content_handle.try_write().map(|mut w| *w = Some(mounted.clone()));
-        self.capture_focus_target(effective_content_id(&self.popover, self.state), mounted.clone());
+        let _ = content_handle
+            .try_write()
+            .map(|mut w| *w = Some(mounted.clone()));
+        self.capture_focus_target(
+            effective_content_id(&self.popover, self.state),
+            mounted.clone(),
+        );
         self.state.floating.capture_content(mounted);
     }
 
@@ -1099,7 +1122,13 @@ impl PopoverRuntime {
         if self.run_escape_guards() {
             return false;
         }
-        if let Some(handler) = self.state.on_escape_key_down.try_read().ok().and_then(|h| *h) {
+        if let Some(handler) = self
+            .state
+            .on_escape_key_down
+            .try_read()
+            .ok()
+            .and_then(|h| *h)
+        {
             let evt: EscapeKeyDownEvent = PreventableEvent::empty();
             handler.call(evt.clone());
             if evt.is_default_prevented() {
@@ -1112,7 +1141,12 @@ impl PopoverRuntime {
             false,
             ChangeContext::new(ChangeReason::EscapeKey, ChangeSource::Keyboard),
         );
-        if !propose_popover_open(self.state.open_ctl, self.on_open_change, false, &change_event) {
+        if !propose_popover_open(
+            self.state.open_ctl,
+            self.on_open_change,
+            false,
+            &change_event,
+        ) {
             return false;
         }
         if !escape_behavior.bubbles() && !change_event.is_propagation_allowed() {
@@ -1151,7 +1185,13 @@ impl PopoverRuntime {
             {
                 handler.call(evt.clone());
             }
-            if let Some(handler) = self.state.on_interact_outside.try_read().ok().and_then(|h| *h) {
+            if let Some(handler) = self
+                .state
+                .on_interact_outside
+                .try_read()
+                .ok()
+                .and_then(|h| *h)
+            {
                 handler.call(evt.clone());
             }
             if evt.is_default_prevented() {
@@ -1161,8 +1201,12 @@ impl PopoverRuntime {
                 false,
                 ChangeContext::new(ChangeReason::OutsidePress, ChangeSource::Mouse),
             );
-            if !propose_popover_open(self.state.open_ctl, self.on_open_change, false, &change_event)
-            {
+            if !propose_popover_open(
+                self.state.open_ctl,
+                self.on_open_change,
+                false,
+                &change_event,
+            ) {
                 return false;
             }
             if change_event.is_propagation_allowed() {
@@ -1194,7 +1238,13 @@ impl PopoverRuntime {
         let stack = self.dismiss_stack();
         let dismiss_layer = effective_dismiss_layer(&self.popover, self.state);
         if dismiss_layer.should_dismiss_outside_focus(target_owned.as_ref(), &stack) {
-            if let Some(handler) = self.state.on_interact_outside.try_read().ok().and_then(|h| *h) {
+            if let Some(handler) = self
+                .state
+                .on_interact_outside
+                .try_read()
+                .ok()
+                .and_then(|h| *h)
+            {
                 let evt: InteractOutsideEvent = PreventableEvent::new(target_owned);
                 handler.call(evt.clone());
                 if evt.is_default_prevented() {
@@ -1205,8 +1255,12 @@ impl PopoverRuntime {
                 false,
                 ChangeContext::new(ChangeReason::FocusOut, ChangeSource::Programmatic),
             );
-            if !propose_popover_open(self.state.open_ctl, self.on_open_change, false, &change_event)
-            {
+            if !propose_popover_open(
+                self.state.open_ctl,
+                self.on_open_change,
+                false,
+                &change_event,
+            ) {
                 return false;
             }
             if change_event.is_propagation_allowed() {
@@ -1311,7 +1365,12 @@ fn effective_content_id(popover: &Popover, state: PopoverRuntimeState) -> String
 fn run_popover_escape_guards(escape_guards: Signal<Vec<(String, OverlayEscapeGuardFn)>>) -> bool {
     let guards: Vec<OverlayEscapeGuardFn> = escape_guards
         .try_peek()
-        .map(|list| list.iter().rev().map(|(_, guard)| Rc::clone(guard)).collect())
+        .map(|list| {
+            list.iter()
+                .rev()
+                .map(|(_, guard)| Rc::clone(guard))
+                .collect()
+        })
         .unwrap_or_default();
     for guard in guards {
         if let Ok(mut cb) = guard.try_borrow_mut()
@@ -1505,7 +1564,9 @@ mod tests {
         let zero_height_geom = GeometryVars::new(
             "popover", 0.0, 0.0, 0.0, 0.0, 100.0, 100.0, 50.0, 20.0, 100.0, 0.0,
         );
-        assert!(!(zero_height_geom.content_width() > 0.0 && zero_height_geom.content_height() > 0.0));
+        assert!(
+            !(zero_height_geom.content_width() > 0.0 && zero_height_geom.content_height() > 0.0)
+        );
 
         let non_zero_geom = GeometryVars::new(
             "popover", 0.0, 0.0, 0.0, 0.0, 100.0, 100.0, 50.0, 20.0, 100.0, 50.0,

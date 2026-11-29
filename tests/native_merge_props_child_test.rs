@@ -109,7 +109,12 @@ fn LeafButton(props: LeafButtonProps) -> Element {
     let mut base: Vec<Attribute> = vec![
         Attribute::new("type", "button", None, false),
         Attribute::new("class", "leaf-btn", None, false),
-        Attribute::new("style", "--leaf: 3; width: 140px; height: 40px;", None, false),
+        Attribute::new(
+            "style",
+            "--leaf: 3; width: 140px; height: 40px;",
+            None,
+            false,
+        ),
     ];
     push_attr_opt(&mut base, "data-button-root", Some(""));
     base = base
@@ -208,13 +213,23 @@ fn fm_s1_1_three_layer_child_composition_merges_attrs_listeners_and_respects_pre
     );
 
     // 2. Attribute merge verification: class, style, aria-describedby union, invariant attr protection.
-    let cls = harness.attr("#composed-trigger", "class").unwrap_or_default();
+    let cls = harness
+        .attr("#composed-trigger", "class")
+        .unwrap_or_default();
     assert!(cls.contains("leaf-btn"), "missing leaf-btn: {cls}");
-    assert!(cls.contains("inner-trigger"), "missing inner-trigger: {cls}");
-    assert!(cls.contains("outer-trigger"), "missing outer-trigger: {cls}");
+    assert!(
+        cls.contains("inner-trigger"),
+        "missing inner-trigger: {cls}"
+    );
+    assert!(
+        cls.contains("outer-trigger"),
+        "missing outer-trigger: {cls}"
+    );
     assert!(cls.contains("user-cls"), "missing user-cls: {cls}");
 
-    let style = harness.attr("#composed-trigger", "style").unwrap_or_default();
+    let style = harness
+        .attr("#composed-trigger", "style")
+        .unwrap_or_default();
     assert!(style.contains("--leaf: 3"), "missing --leaf: {style}");
     assert!(style.contains("--inner: 2"), "missing --inner: {style}");
     assert!(style.contains("--outer: 1"), "missing --outer: {style}");
@@ -234,11 +249,15 @@ fn fm_s1_1_three_layer_child_composition_merges_attrs_listeners_and_respects_pre
 
     // Invariant attr `data-outer-state` must not be clobbered by `"tampered"`.
     assert_eq!(
-        harness.attr("#composed-trigger", "data-outer-state").as_deref(),
+        harness
+            .attr("#composed-trigger", "data-outer-state")
+            .as_deref(),
         Some("closed")
     );
     assert_eq!(
-        harness.attr("#composed-trigger", "aria-haspopup").as_deref(),
+        harness
+            .attr("#composed-trigger", "aria-haspopup")
+            .as_deref(),
         Some("dialog")
     );
     assert_eq!(
@@ -256,7 +275,12 @@ fn fm_s1_1_three_layer_child_composition_merges_attrs_listeners_and_respects_pre
 
     // 3. All 4 onmounted listeners (user + outer + inner + leaf) fired!
     let mounted = LOG.with(|l| l.borrow().clone());
-    for tag in ["user:mounted", "outer:mounted", "inner:mounted", "leaf:mounted"] {
+    for tag in [
+        "user:mounted",
+        "outer:mounted",
+        "inner:mounted",
+        "leaf:mounted",
+    ] {
         assert!(
             mounted.contains(&tag),
             "missing `{tag}` in mounted events: {mounted:?}"
@@ -372,7 +396,10 @@ fn fm_s1_1_presence_transition_status_and_keep_mounted() {
             .as_deref(),
         Some("idle")
     );
-    assert_eq!(harness.attr("#keep-mounted-panel", "data-ending-style"), None);
+    assert_eq!(
+        harness.attr("#keep-mounted-panel", "data-ending-style"),
+        None
+    );
     assert_eq!(harness.attr("#keep-mounted-panel", "hidden"), None);
 
     // Close -> enters Suspended / Ending with data-ending-style=""
@@ -419,7 +446,10 @@ fn fm_s1_1_presence_transition_status_and_keep_mounted() {
             .as_deref(),
         Some("none")
     );
-    assert_eq!(harness.attr("#keep-mounted-panel", "data-ending-style"), None);
+    assert_eq!(
+        harness.attr("#keep-mounted-panel", "data-ending-style"),
+        None
+    );
     assert!(
         harness.attr("#keep-mounted-panel", "hidden").is_some(),
         "keep_mounted closed node must carry hidden attribute"
@@ -434,7 +464,9 @@ fn fm_s1_1_presence_transition_status_and_keep_mounted() {
     // Reopen without advancing rAF yet -> enters Starting (data-starting-style="") and clears hidden
     let (tx, ty) = harness.center_of("#km-toggle");
     let click_evt = blitz_test_harness::mouse_pointer_event(tx, ty);
-    harness.dispatch(blitz_traits::events::UiEvent::PointerDown(click_evt.clone()));
+    harness.dispatch(blitz_traits::events::UiEvent::PointerDown(
+        click_evt.clone(),
+    ));
     harness.dispatch(blitz_traits::events::UiEvent::PointerUp(click_evt));
     drain_polls_and_resolve(&mut harness);
 
@@ -460,7 +492,10 @@ fn fm_s1_1_presence_transition_status_and_keep_mounted() {
             .as_deref(),
         Some("idle")
     );
-    assert_eq!(harness.attr("#keep-mounted-panel", "data-starting-style"), None);
+    assert_eq!(
+        harness.attr("#keep-mounted-panel", "data-starting-style"),
+        None
+    );
 }
 
 #[test]
@@ -659,9 +694,18 @@ fn fm_s1_2_controlled_veto_disabled_guards_child_forwarding_and_empty_attr_hygie
 
     // 1. Controlled Accordion veto: click B -> callback fires, DOM stays on A (B remains closed)
     click_and_pump(&mut harness, "#s12-acc-trig-b");
-    assert_eq!(harness.attr("#s12-acc-veto-count", "data-count").as_deref(), Some("1"));
-    assert_eq!(harness.attr("#s12-acc-trig-a", "data-state").as_deref(), Some("open"));
-    assert_eq!(harness.attr("#s12-acc-trig-b", "data-state").as_deref(), Some("closed"));
+    assert_eq!(
+        harness.attr("#s12-acc-veto-count", "data-count").as_deref(),
+        Some("1")
+    );
+    assert_eq!(
+        harness.attr("#s12-acc-trig-a", "data-state").as_deref(),
+        Some("open")
+    );
+    assert_eq!(
+        harness.attr("#s12-acc-trig-b", "data-state").as_deref(),
+        Some("closed")
+    );
 
     // 2. Controlled Tabs veto + disabled TabsRoot
     click_and_pump(&mut harness, "#s12-tab-2");
@@ -674,17 +718,35 @@ fn fm_s1_2_controlled_veto_disabled_guards_child_forwarding_and_empty_attr_hygie
             >= 1,
         "controlled Tabs on_value_change must fire on user activation"
     );
-    assert_eq!(harness.attr("#s12-tab-1", "data-state").as_deref(), Some("active"));
-    assert_eq!(harness.attr("#s12-tab-2", "data-state").as_deref(), Some("inactive"));
+    assert_eq!(
+        harness.attr("#s12-tab-1", "data-state").as_deref(),
+        Some("active")
+    );
+    assert_eq!(
+        harness.attr("#s12-tab-2", "data-state").as_deref(),
+        Some("inactive")
+    );
 
-    assert_eq!(harness.attr("#s12-tab-d2", "data-disabled").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#s12-tab-d2", "data-disabled").as_deref(),
+        Some("")
+    );
     click_and_pump(&mut harness, "#s12-tab-d2");
-    assert_eq!(harness.attr("#s12-tab-d1", "data-state").as_deref(), Some("active"));
-    assert_eq!(harness.attr("#s12-tab-d2", "data-state").as_deref(), Some("inactive"));
+    assert_eq!(
+        harness.attr("#s12-tab-d1", "data-state").as_deref(),
+        Some("active")
+    );
+    assert_eq!(
+        harness.attr("#s12-tab-d2", "data-state").as_deref(),
+        Some("inactive")
+    );
 
     // 3. Collapsible controlled veto, disabled trigger guard, prevent_default guard
     click_and_pump(&mut harness, "#s12-col-ctrl-trig");
-    assert_eq!(harness.attr("#s12-col-veto-count", "data-count").as_deref(), Some("1"));
+    assert_eq!(
+        harness.attr("#s12-col-veto-count", "data-count").as_deref(),
+        Some("1")
+    );
     assert_eq!(
         harness
             .attr("[data-testid=\"s12-col-ctrl\"]", "data-state")
@@ -693,7 +755,10 @@ fn fm_s1_2_controlled_veto_disabled_guards_child_forwarding_and_empty_attr_hygie
     );
 
     click_and_pump(&mut harness, "#s12-col-dis-trig");
-    assert_eq!(harness.attr("#s12-col-dis-clicks", "data-count").as_deref(), Some("0"));
+    assert_eq!(
+        harness.attr("#s12-col-dis-clicks", "data-count").as_deref(),
+        Some("0")
+    );
     assert_eq!(
         harness
             .attr("[data-testid=\"s12-col-dis\"]", "data-state")
@@ -702,7 +767,10 @@ fn fm_s1_2_controlled_veto_disabled_guards_child_forwarding_and_empty_attr_hygie
     );
 
     click_and_pump(&mut harness, "#s12-col-pd-trig");
-    assert_eq!(harness.attr("#s12-col-pd-clicks", "data-count").as_deref(), Some("1"));
+    assert_eq!(
+        harness.attr("#s12-col-pd-clicks", "data-count").as_deref(),
+        Some("1")
+    );
     assert_eq!(
         harness
             .attr("[data-testid=\"s12-col-pd\"]", "data-state")
@@ -713,23 +781,55 @@ fn fm_s1_2_controlled_veto_disabled_guards_child_forwarding_and_empty_attr_hygie
     // 4. AvatarImage void <img> has zero children; child forwarding preserves class/style/attrs/events
     let img_nid = harness.node("#s12-avatar-img");
     assert!(
-        harness.base().get_node(img_nid).unwrap().children.is_empty(),
+        harness
+            .base()
+            .get_node(img_nid)
+            .unwrap()
+            .children
+            .is_empty(),
         "AvatarImage void <img> must render zero child nodes"
     );
-    assert_eq!(harness.attr("#s12-avatar", "class").as_deref(), Some("av-cls"));
-    assert_eq!(harness.attr("#s12-progress", "class").as_deref(), Some("prog-cls"));
-    assert_eq!(harness.attr("#s12-progress", "data-prog-extra").as_deref(), Some("ok"));
-    assert_eq!(harness.attr("#s12-progress-ind", "class").as_deref(), Some("ind-cls"));
-    assert_eq!(harness.attr("#s12-field", "class").as_deref(), Some("fld-cls"));
-    assert_eq!(harness.attr("#s12-field", "data-fld-extra").as_deref(), Some("yes"));
-    assert_eq!(harness.attr("#s12-field-label", "class").as_deref(), Some("lbl-cls"));
+    assert_eq!(
+        harness.attr("#s12-avatar", "class").as_deref(),
+        Some("av-cls")
+    );
+    assert_eq!(
+        harness.attr("#s12-progress", "class").as_deref(),
+        Some("prog-cls")
+    );
+    assert_eq!(
+        harness.attr("#s12-progress", "data-prog-extra").as_deref(),
+        Some("ok")
+    );
+    assert_eq!(
+        harness.attr("#s12-progress-ind", "class").as_deref(),
+        Some("ind-cls")
+    );
+    assert_eq!(
+        harness.attr("#s12-field", "class").as_deref(),
+        Some("fld-cls")
+    );
+    assert_eq!(
+        harness.attr("#s12-field", "data-fld-extra").as_deref(),
+        Some("yes")
+    );
+    assert_eq!(
+        harness.attr("#s12-field-label", "class").as_deref(),
+        Some("lbl-cls")
+    );
     click_and_pump(&mut harness, "#s12-field-label");
-    assert_eq!(harness.attr("#s12-field-clicks", "data-count").as_deref(), Some("1"));
+    assert_eq!(
+        harness.attr("#s12-field-clicks", "data-count").as_deref(),
+        Some("1")
+    );
     assert_eq!(
         harness.attr("#s12-icon-svg", "data-icon-extra").as_deref(),
         Some("preserved")
     );
-    assert_eq!(harness.attr("#s12-icon-svg", "aria-hidden").as_deref(), Some("true"));
+    assert_eq!(
+        harness.attr("#s12-icon-svg", "aria-hidden").as_deref(),
+        Some("true")
+    );
 
     // 5. Zero empty class="" or style="" on unstyled Collapsible, Toolbar, Pagination
     for sel in [
@@ -742,8 +842,16 @@ fn fm_s1_2_controlled_veto_disabled_guards_child_forwarding_and_empty_attr_hygie
         "#s12-pg-1",
         "#s12-pg-next",
     ] {
-        assert_ne!(harness.attr(sel, "class").as_deref(), Some(""), "{sel} must not emit empty class");
-        assert_ne!(harness.attr(sel, "style").as_deref(), Some(""), "{sel} must not emit empty style");
+        assert_ne!(
+            harness.attr(sel, "class").as_deref(),
+            Some(""),
+            "{sel} must not emit empty class"
+        );
+        assert_ne!(
+            harness.attr(sel, "style").as_deref(),
+            Some(""),
+            "{sel} must not emit empty style"
+        );
     }
 }
 
@@ -850,20 +958,50 @@ fn fm_s1_3_three_layer_tooltip_dialog_button_composition() {
 
     // 2. Class, style, and data/ARIA attrs from all 3 layers are merged.
     let cls = harness.attr("#tri-btn", "class").unwrap_or_default();
-    assert!(cls.contains("tt-cls"), "missing TooltipTrigger class: {cls}");
-    assert!(cls.contains("dlg-cls"), "missing DialogTrigger class: {cls}");
+    assert!(
+        cls.contains("tt-cls"),
+        "missing TooltipTrigger class: {cls}"
+    );
+    assert!(
+        cls.contains("dlg-cls"),
+        "missing DialogTrigger class: {cls}"
+    );
     assert!(cls.contains("usr-cls"), "missing Button class: {cls}");
 
     let style = harness.attr("#tri-btn", "style").unwrap_or_default();
-    assert!(style.contains("--tt: 1"), "missing TooltipTrigger style: {style}");
-    assert!(style.contains("--dlg: 2"), "missing DialogTrigger style: {style}");
-    assert!(style.contains("padding: 4px"), "missing Button style: {style}");
+    assert!(
+        style.contains("--tt: 1"),
+        "missing TooltipTrigger style: {style}"
+    );
+    assert!(
+        style.contains("--dlg: 2"),
+        "missing DialogTrigger style: {style}"
+    );
+    assert!(
+        style.contains("padding: 4px"),
+        "missing Button style: {style}"
+    );
 
-    assert_eq!(harness.attr("#tri-btn", "data-tt-layer").as_deref(), Some("yes"));
-    assert_eq!(harness.attr("#tri-btn", "data-dlg-layer").as_deref(), Some("yes"));
-    assert_eq!(harness.attr("#tri-btn", "data-button-root").as_deref(), Some(""));
-    assert_eq!(harness.attr("#tri-btn", "aria-haspopup").as_deref(), Some("dialog"));
-    assert_eq!(harness.attr("#tri-btn", "data-state").as_deref(), Some("closed"));
+    assert_eq!(
+        harness.attr("#tri-btn", "data-tt-layer").as_deref(),
+        Some("yes")
+    );
+    assert_eq!(
+        harness.attr("#tri-btn", "data-dlg-layer").as_deref(),
+        Some("yes")
+    );
+    assert_eq!(
+        harness.attr("#tri-btn", "data-button-root").as_deref(),
+        Some("")
+    );
+    assert_eq!(
+        harness.attr("#tri-btn", "aria-haspopup").as_deref(),
+        Some("dialog")
+    );
+    assert_eq!(
+        harness.attr("#tri-btn", "data-state").as_deref(),
+        Some("closed")
+    );
 
     // 3. Variant 2: prevent_default() suppresses Dialog opening while still incrementing user counter.
     assert!(harness.query("#tri-dialog-veto-content").is_none());
@@ -896,7 +1034,9 @@ fn fm_s1_3_overlay_non_dom_roots_tooltip_isolation_and_controlled_veto() {
     use monoxus::alert_dialog::AlertDialogRoot;
     use monoxus::combobox::{ComboboxContent, ComboboxInput, ComboboxRoot, ComboboxTrigger};
     use monoxus::date_picker::{DatePickerContent, DatePickerRoot, DatePickerTrigger};
-    use monoxus::dialog::{DialogClose, DialogContent, DialogRoot, DialogTrigger, EscapeKeyDownEvent};
+    use monoxus::dialog::{
+        DialogClose, DialogContent, DialogRoot, DialogTrigger, EscapeKeyDownEvent,
+    };
     use monoxus::foundation::overlay::DismissBehavior;
     use monoxus::hover_card::{HoverCardRoot, HoverCardTrigger};
     use monoxus::popover::{PopoverContent, PopoverRoot, PopoverTrigger};
@@ -1097,14 +1237,20 @@ fn fm_s1_3_overlay_non_dom_roots_tooltip_isolation_and_controlled_veto() {
         ("#veto-cbx-trig", "#veto-cbx-content", "#veto-cbx-count"),
         ("#veto-dp-trig", "#veto-dp-content", "#veto-dp-count"),
     ] {
-        assert!(harness.query(content_sel).is_none(), "{content_sel} must start unmounted");
+        assert!(
+            harness.query(content_sel).is_none(),
+            "{content_sel} must start unmounted"
+        );
         click_and_pump(&mut harness, trig_sel);
         let count = harness
             .attr(count_sel, "data-count")
             .as_deref()
             .and_then(|s| s.parse::<usize>().ok())
             .unwrap_or(0);
-        assert!(count >= 1, "{trig_sel} click must fire on_open_change (count={count})");
+        assert!(
+            count >= 1,
+            "{trig_sel} click must fire on_open_change (count={count})"
+        );
         assert!(
             harness.query(content_sel).is_none(),
             "{content_sel} must stay unmounted when controlled open=Some(false) vetoes"
@@ -1318,7 +1464,10 @@ fn fm_s1_4_select_modernization_range_calendar_child_and_menu_hygiene() {
     );
 
     // 1b. SelectGroup + SelectLabel auto-link aria-labelledby via context without group_key.
-    assert_eq!(harness.attr("#s14-sel-grp", "role").as_deref(), Some("group"));
+    assert_eq!(
+        harness.attr("#s14-sel-grp", "role").as_deref(),
+        Some("group")
+    );
     assert_eq!(
         harness.attr("#s14-sel-grp", "aria-labelledby").as_deref(),
         Some("s14-sel-grp-lbl")
@@ -1334,7 +1483,9 @@ fn fm_s1_4_select_modernization_range_calendar_child_and_menu_hygiene() {
 
     // 1d. SelectHiddenInput forwards GlobalAttributes.
     assert_eq!(
-        harness.attr("#s14-sel-hidden", "data-hidden-extra").as_deref(),
+        harness
+            .attr("#s14-sel-hidden", "data-hidden-extra")
+            .as_deref(),
         Some("yes")
     );
 

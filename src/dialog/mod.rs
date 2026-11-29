@@ -6,4 +6,3 @@ pub use crate::compat::dialog::{attrs, relationships, state};
 pub use crate::compat::dialog::{attrs::*, relationships::*, state::*};
 
 pub use self::{components::*, runtime::*, types::*};
-

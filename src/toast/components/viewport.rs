@@ -86,13 +86,12 @@ pub fn ToastViewport(props: ToastViewportProps) -> Element {
                             None
                         }
                     };
-                    if focus_was_inside
-                        && let Some(doc) = oxidase::dom::Document::current()
-                    {
-                        let focus_opts = crate::foundation::browser::FocusOptions::with_focus_visible(
-                            false,
-                            Some(false),
-                        );
+                    if focus_was_inside && let Some(doc) = oxidase::dom::Document::current() {
+                        let focus_opts =
+                            crate::foundation::browser::FocusOptions::with_focus_visible(
+                                false,
+                                Some(false),
+                            );
                         if let Some(prev) = prev_focus_id.as_deref()
                             && let Some(el) = doc.element_by_id(prev)
                         {
@@ -229,8 +228,18 @@ pub fn ToastViewport(props: ToastViewportProps) -> Element {
     base.push(Attribute::new("tabindex", attrs.tabindex, None, false));
     base.push(Attribute::new("dir", attrs.dir, None, false));
     base.push(Attribute::new("data-sonner-toaster", "true", None, false));
-    base.push(Attribute::new("data-expanded", attrs.data_expanded, None, false));
-    base.push(Attribute::new("data-position", attrs.data_position, None, false));
+    base.push(Attribute::new(
+        "data-expanded",
+        attrs.data_expanded,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-position",
+        attrs.data_position,
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "data-x-position",
         attrs.data_x_position,

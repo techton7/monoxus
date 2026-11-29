@@ -47,7 +47,7 @@ fn select_closed_trigger_typeahead_contract() {
 #[test]
 fn select_time_bounded_active_typeahead_and_buffer_reset() {
     use dioxus::prelude::*;
-    use monoxus::select::{use_select_runtime, Select};
+    use monoxus::select::{Select, use_select_runtime};
 
     let mut dom = VirtualDom::new(|| {
         let scope = ScopeHandle::root("select-test").child("time-bounded");
@@ -86,7 +86,7 @@ fn select_time_bounded_active_typeahead_and_buffer_reset() {
 #[test]
 fn select_trigger_disabled_attribute_and_toggle_guard() {
     use dioxus::prelude::*;
-    use monoxus::select::{use_select_runtime, Select, SelectContext, SelectTrigger};
+    use monoxus::select::{Select, SelectContext, SelectTrigger, use_select_runtime};
 
     let mut dom = VirtualDom::new(|| {
         let scope = ScopeHandle::root("select-test").child("disabled-guard");
@@ -107,7 +107,10 @@ fn select_trigger_disabled_attribute_and_toggle_guard() {
         // toggle_open is guarded when disabled
         assert!(!runtime.is_open());
         runtime.toggle_open();
-        assert!(!runtime.is_open(), "toggle_open must be a no-op when disabled");
+        assert!(
+            !runtime.is_open(),
+            "toggle_open must be a no-op when disabled"
+        );
 
         rsx! {
             SelectTrigger {
@@ -121,7 +124,7 @@ fn select_trigger_disabled_attribute_and_toggle_guard() {
 #[test]
 fn select_multi_word_typeahead_and_standalone_space_commit_contract() {
     use dioxus::prelude::*;
-    use monoxus::select::{use_select_runtime, Select, SelectItemData};
+    use monoxus::select::{Select, SelectItemData, use_select_runtime};
 
     let mut dom = VirtualDom::new(|| {
         let items = vec![
@@ -132,11 +135,7 @@ fn select_multi_word_typeahead_and_standalone_space_commit_contract() {
         let scope = ScopeHandle::root("select-test").child("multi-word");
         let def = Select::new(scope).with_items(items);
 
-        let runtime = use_select_runtime(
-            def,
-            None::<fn(Option<String>)>,
-            None::<fn(bool)>,
-        );
+        let runtime = use_select_runtime(def, None::<fn(Option<String>)>, None::<fn(bool)>);
         runtime.open_dropdown();
 
         // 1. Initial state: no active typeahead

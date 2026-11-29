@@ -82,7 +82,13 @@ pub fn ScrollAreaThumb(props: ScrollAreaThumbProps) -> Element {
     let dir = ctx.dir();
 
     use_effect(use_reactive(
-        (&should_render, &thumb_id, &viewport_id, &mounted_rev(), &dir),
+        (
+            &should_render,
+            &thumb_id,
+            &viewport_id,
+            &mounted_rev(),
+            &dir,
+        ),
         {
             let scroll_sync_guard_cell = Rc::clone(&scroll_sync_guard_cell);
             let rels = ctx.relationships;

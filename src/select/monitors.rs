@@ -71,7 +71,10 @@ impl SelectRuntime {
             };
             let is_ready = next_readiness == FloatingReadiness::Ready;
             let mut readiness_sig = self.state.fallback_readiness;
-            if readiness_sig.try_peek().is_ok_and(|cur| *cur != next_readiness) {
+            if readiness_sig
+                .try_peek()
+                .is_ok_and(|cur| *cur != next_readiness)
+            {
                 let _ = readiness_sig.try_write().map(|mut w| *w = next_readiness);
             }
             self.set_reference_hidden(computed.reference_hidden());

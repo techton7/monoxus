@@ -75,11 +75,7 @@ fn send_char_and_pump<D: blitz_dom::Document>(
     harness: &mut blitz_test_harness::Harness<D>,
     ch: &str,
 ) {
-    send_key_and_pump(
-        harness,
-        Key::Character(ch.to_string()),
-        Code::Unidentified,
-    );
+    send_key_and_pump(harness, Key::Character(ch.to_string()), Code::Unidentified);
 }
 
 fn send_paste_and_pump<D: blitz_dom::Document>(
@@ -144,7 +140,10 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
     // Click root area -> hits overlaid <input> and sets focus + cell 0 active with fake caret.
     click_and_pump(&mut harness, "#pin-root");
     assert_native_focus_id(&harness, "pin-input");
-    assert_eq!(harness.attr("#pin-cell-0", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-0", "data-active").as_deref(),
+        Some("")
+    );
     assert_eq!(harness.attr("#pin-cell-0", "data-inactive"), None);
     assert_eq!(
         harness.attr("#pin-cell-0", "data-fake-caret").as_deref(),
@@ -158,15 +157,24 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
     // Invalid non-digit characters are rejected while Digits pattern is active.
     send_char_and_pump(&mut harness, "a");
     send_char_and_pump(&mut harness, "$");
-    assert_eq!(harness.attr("#pin-probe", "data-value").as_deref(), Some(""));
-    assert_eq!(harness.attr("#pin-cell-0", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-probe", "data-value").as_deref(),
+        Some("")
+    );
+    assert_eq!(
+        harness.attr("#pin-cell-0", "data-active").as_deref(),
+        Some("")
+    );
 
     // Type 6 digits sequentially -> advances active cell and fires on_complete once.
     for (idx, digit) in ["1", "2", "3", "4", "5", "6"].iter().enumerate() {
         send_char_and_pump(&mut harness, digit);
         if idx < 5 {
             let active_sel = format!("#pin-cell-{}", idx + 1);
-            assert_eq!(harness.attr(&active_sel, "data-active").as_deref(), Some(""));
+            assert_eq!(
+                harness.attr(&active_sel, "data-active").as_deref(),
+                Some("")
+            );
             assert_eq!(
                 harness.attr(&active_sel, "data-fake-caret").as_deref(),
                 Some("true")
@@ -186,7 +194,10 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
         harness.attr("#pin-probe", "data-completed-val").as_deref(),
         Some("123456")
     );
-    assert_eq!(harness.attr("#pin-cell-5", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-5", "data-active").as_deref(),
+        Some("")
+    );
     assert_eq!(
         harness.attr("#pin-cell-5", "data-fake-caret").as_deref(),
         Some("false")
@@ -207,7 +218,10 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
         harness.attr("#pin-probe", "data-completed-val").as_deref(),
         Some("123456")
     );
-    assert_eq!(harness.attr("#pin-cell-5", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-5", "data-active").as_deref(),
+        Some("")
+    );
     assert_eq!(
         harness.attr("#pin-cell-5", "data-fake-caret").as_deref(),
         Some("false")
@@ -245,13 +259,19 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
 
     // ArrowLeft from full input steps to cell 4 ('5') and allows replacement.
     send_arrow_left_and_pump(&mut harness);
-    assert_eq!(harness.attr("#pin-cell-4", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-4", "data-active").as_deref(),
+        Some("")
+    );
     send_char_and_pump(&mut harness, "0");
     assert_eq!(
         harness.attr("#pin-probe", "data-value").as_deref(),
         Some("123409")
     );
-    assert_eq!(harness.attr("#pin-cell-5", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-5", "data-active").as_deref(),
+        Some("")
+    );
 
     // Blur -> all cells become inactive.
     harness.base_mut().clear_focus();
@@ -278,7 +298,10 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
             .as_deref(),
         Some("6")
     );
-    assert_eq!(harness.attr("#pin-cell-5", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-5", "data-active").as_deref(),
+        Some("")
+    );
     send_char_and_pump(&mut harness, "8");
     assert_eq!(
         harness.attr("#pin-probe", "data-value").as_deref(),
@@ -301,7 +324,10 @@ fn test_native_pin_input_focus_typing_pattern_and_on_complete() {
             .as_deref(),
         Some("5")
     );
-    assert_eq!(harness.attr("#pin-cell-5", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-5", "data-active").as_deref(),
+        Some("")
+    );
     assert_eq!(
         harness.attr("#pin-cell-5", "data-fake-caret").as_deref(),
         Some("true")
@@ -336,13 +362,22 @@ fn test_native_pin_input_mid_string_navigation_replacement_and_backspace() {
         harness.attr("#pin-probe", "data-value").as_deref(),
         Some("1234")
     );
-    assert_eq!(harness.attr("#pin-cell-4", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-4", "data-active").as_deref(),
+        Some("")
+    );
 
     // Move left twice -> cell 3 ('4'), then cell 2 ('3').
     send_arrow_left_and_pump(&mut harness);
-    assert_eq!(harness.attr("#pin-cell-3", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-3", "data-active").as_deref(),
+        Some("")
+    );
     send_arrow_left_and_pump(&mut harness);
-    assert_eq!(harness.attr("#pin-cell-2", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-2", "data-active").as_deref(),
+        Some("")
+    );
 
     // Replace cell 2 with '9' -> value becomes "1294", active moves to cell 3.
     send_char_and_pump(&mut harness, "9");
@@ -350,7 +385,10 @@ fn test_native_pin_input_mid_string_navigation_replacement_and_backspace() {
         harness.attr("#pin-probe", "data-value").as_deref(),
         Some("1294")
     );
-    assert_eq!(harness.attr("#pin-cell-3", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#pin-cell-3", "data-active").as_deref(),
+        Some("")
+    );
 
     // Backspace from end of "123" deletes last digit cleanly.
     let mut bs_harness = mount_native_scenario(NativePinInputTypingApp);
@@ -547,7 +585,10 @@ fn test_native_pin_input_pointer_cell_targeting() {
             .as_deref(),
         Some("1")
     );
-    assert_eq!(harness.attr("#ptr-cell-0", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#ptr-cell-0", "data-active").as_deref(),
+        Some("")
+    );
     assert_eq!(
         harness.attr("#ptr-cell-3", "data-inactive").as_deref(),
         Some("")
@@ -570,7 +611,10 @@ fn test_native_pin_input_pointer_cell_targeting() {
             .as_deref(),
         Some("2")
     );
-    assert_eq!(harness.attr("#ptr-cell-1", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#ptr-cell-1", "data-active").as_deref(),
+        Some("")
+    );
 
     send_char_and_pump(&mut harness, "9");
     assert_eq!(
@@ -592,7 +636,10 @@ fn test_native_pin_input_pointer_cell_targeting() {
             .as_deref(),
         Some("1")
     );
-    assert_eq!(harness.attr("#ptr-cell-0", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#ptr-cell-0", "data-active").as_deref(),
+        Some("")
+    );
 
     // Clicking empty cell 5 when value is "12" clamps to cell 2 (2, 2) with fake caret.
     click_and_pump(&mut harness, "#ptr2-cell-5");
@@ -609,7 +656,10 @@ fn test_native_pin_input_pointer_cell_targeting() {
             .as_deref(),
         Some("2")
     );
-    assert_eq!(harness.attr("#ptr2-cell-2", "data-active").as_deref(), Some(""));
+    assert_eq!(
+        harness.attr("#ptr2-cell-2", "data-active").as_deref(),
+        Some("")
+    );
     assert_eq!(
         harness.attr("#ptr2-cell-2", "data-fake-caret").as_deref(),
         Some("true")

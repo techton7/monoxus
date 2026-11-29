@@ -3,9 +3,7 @@ use dioxus::html::PlatformEventData;
 use dioxus::prelude::*;
 
 use crate::foundation::{
-    compose::{
-        collect_user_attrs, merge_props, push_attr_opt, push_event_handler,
-    },
+    compose::{collect_user_attrs, merge_props, push_attr_opt, push_event_handler},
     roving_focus::{RovingItemMeta, use_roving_focus_item},
     shared::use_stable_id,
 };
@@ -119,11 +117,7 @@ pub fn ToolbarButton(props: ToolbarButtonProps) -> Element {
                 if !kb_evt.default_action_enabled() || disabled {
                     return;
                 }
-                roving_for_key.handle_keydown(
-                    Some(&roving_key_down),
-                    &kb_evt,
-                    None::<fn(&str)>,
-                );
+                roving_for_key.handle_keydown(Some(&roving_key_down), &kb_evt, None::<fn(&str)>);
             })
             .erase(),
         ),

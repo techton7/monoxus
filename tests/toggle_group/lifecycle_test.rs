@@ -1,10 +1,12 @@
-use monoxus::foundation::compose::project_attrs_as_child;
 use dioxus::prelude::*;
+use monoxus::foundation::compose::project_attrs_as_child;
 use monoxus::{
-    foundation::{compose::Slottable, shared::{CollectionRegistry, ScopeHandle}},
+    foundation::{
+        compose::Slottable,
+        shared::{CollectionRegistry, ScopeHandle},
+    },
     toggle_group::{
-        ToggleGroup, ToggleGroupItem, ToggleGroupItemRegistration, ToggleGroupMode,
-        ToggleGroupRoot,
+        ToggleGroup, ToggleGroupItem, ToggleGroupItemRegistration, ToggleGroupMode, ToggleGroupRoot,
     },
 };
 
@@ -136,8 +138,7 @@ fn test_as_child_slot_projection_helpers() {
 
     let root_attrs = group.root_attributes(None);
     let slottable = Slottable::new("Inner group content");
-    let (target, projected_root, content) =
-        project_attrs_as_child(&root_attrs, 100_u32, slottable);
+    let (target, projected_root, content) = project_attrs_as_child(&root_attrs, 100_u32, slottable);
     assert_eq!(target, 100);
     assert_eq!(content, "Inner group content");
     assert_eq!(projected_root.role, "radiogroup");

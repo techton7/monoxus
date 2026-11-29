@@ -9,8 +9,7 @@ pub use ui_sdk::calendar::attrs::{
 };
 
 // [KEEP-MONOXUS-BRAND] Preserve `data_bits_day` compatibility attribute alongside `data_calendar_day`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CalendarDayAttrs {
     pub id: String,
     pub role: &'static str,
@@ -129,21 +128,12 @@ mod tests {
         assert_eq!(disabled_day.tabindex, None);
         assert_eq!(disabled_day.data_bits_day, "");
 
-        let prev = CalendarNavButtonAttrs::prev(
-            String::from("prev-1"),
-            CalendarKind::Calendar,
-            false,
-        );
-        let next = CalendarNavButtonAttrs::next(
-            String::from("next-1"),
-            CalendarKind::Calendar,
-            true,
-        );
+        let prev =
+            CalendarNavButtonAttrs::prev(String::from("prev-1"), CalendarKind::Calendar, false);
+        let next =
+            CalendarNavButtonAttrs::next(String::from("next-1"), CalendarKind::Calendar, true);
         assert_eq!(prev.aria_label, "Previous");
         assert_eq!(next.aria_label, "Next");
-        assert_eq!(
-            prev.with_aria_label("Earlier").aria_label,
-            "Earlier"
-        );
+        assert_eq!(prev.with_aria_label("Earlier").aria_label, "Earlier");
     }
 }

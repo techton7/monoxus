@@ -85,9 +85,7 @@ pub fn ToolbarToggleGroup(props: ToolbarToggleGroupProps) -> Element {
     });
 
     let root_attrs = group_runtime.root_attributes(&toolbar_state, None);
-    let resolved_role = props
-        .role
-        .unwrap_or_else(|| root_attrs.role().to_string());
+    let resolved_role = props.role.unwrap_or_else(|| root_attrs.role().to_string());
 
     let mut base = Vec::with_capacity(6);
     base.push(Attribute::new("id", group_dom_id, None, false));

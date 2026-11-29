@@ -5,10 +5,10 @@ use monoxus::{
         shared::Direction,
     },
     menubar::{
-        CheckedState, MenubarArrow, MenubarCheckboxItem, MenubarContent, MenubarContentStatic,
-        MenubarGroup, MenubarGroupHeading, MenubarItem, MenubarItemIndicator, MenubarMenu,
-        MenubarPortal, MenubarRadioGroup, MenubarRadioItem, MenubarRoot, MenubarSeparator,
-        MenubarSub, MenubarSubContent, MenubarSubTrigger, MenubarTrigger, MenuPreventableEvent,
+        CheckedState, MenuPreventableEvent, MenubarArrow, MenubarCheckboxItem, MenubarContent,
+        MenubarContentStatic, MenubarGroup, MenubarGroupHeading, MenubarItem, MenubarItemIndicator,
+        MenubarMenu, MenubarPortal, MenubarRadioGroup, MenubarRadioItem, MenubarRoot,
+        MenubarSeparator, MenubarSub, MenubarSubContent, MenubarSubTrigger, MenubarTrigger,
     },
 };
 

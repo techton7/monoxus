@@ -42,8 +42,17 @@ pub fn CalendarHeading(props: CalendarHeadingProps) -> Element {
 
     let mut base = Vec::with_capacity(6);
     base.push(Attribute::new("id", attrs.id, None, false));
-    base.push(Attribute::new("aria-hidden", attrs.aria_hidden, None, false));
-    push_attr_opt(&mut base, "data-calendar-heading", attrs.data_calendar_heading);
+    base.push(Attribute::new(
+        "aria-hidden",
+        attrs.aria_hidden,
+        None,
+        false,
+    ));
+    push_attr_opt(
+        &mut base,
+        "data-calendar-heading",
+        attrs.data_calendar_heading,
+    );
     push_attr_opt(
         &mut base,
         "data-range-calendar-heading",

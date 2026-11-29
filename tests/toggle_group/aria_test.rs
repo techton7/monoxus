@@ -2,8 +2,8 @@ use dioxus::prelude::*;
 use monoxus::{
     foundation::{shared::Direction, state::DataState},
     toggle_group::{
-        ToggleGroupMode, ToggleGroupOrientation, ToggleGroupRoot, ToggleGroupItem,
-        ToggleGroup, TOGGLE_GROUP_PARTS,
+        TOGGLE_GROUP_PARTS, ToggleGroup, ToggleGroupItem, ToggleGroupMode, ToggleGroupOrientation,
+        ToggleGroupRoot,
     },
 };
 
@@ -18,8 +18,8 @@ fn test_toggle_group_part_inventory() {
 fn test_toggle_group_single_aria_pairing() {
     use monoxus::foundation::shared::ScopeHandle;
     let scope = ScopeHandle::root("tg-aria-single");
-    let group = ToggleGroup::new(scope.clone(), ToggleGroupMode::Single)
-        .with_single_value("item-1");
+    let group =
+        ToggleGroup::new(scope.clone(), ToggleGroupMode::Single).with_single_value("item-1");
 
     let root_attrs = group.root_attributes(None);
     assert_eq!(root_attrs.role(), "radiogroup");

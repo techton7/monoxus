@@ -197,10 +197,9 @@ pub(crate) fn render_range_calendar_root(props: RangeCalendarRootProps) -> Eleme
     let dom_root_id = id.unwrap_or_else(|| rels.root_id().to_string());
 
     let default_range = default_value.unwrap_or_default();
-    let initial_start = start_value
-        .unwrap_or_else(|| value.map_or(default_range.start, |v| v.start));
-    let initial_end = end_value
-        .unwrap_or_else(|| value.map_or(default_range.end, |v| v.end));
+    let initial_start =
+        start_value.unwrap_or_else(|| value.map_or(default_range.start, |v| v.start));
+    let initial_end = end_value.unwrap_or_else(|| value.map_or(default_range.end, |v| v.end));
     let initial_range = DateRange {
         start: initial_start,
         end: initial_end,
@@ -436,34 +435,34 @@ pub(crate) fn render_range_calendar_root(props: RangeCalendarRootProps) -> Eleme
                 Rc::new(move |dispatch| {
                     let mut rt = rt_handle.clone();
                     match dispatch.action.as_str() {
-                    "set" => {
-                        match parse_agent_range_arg(
-                            &dispatch.args,
-                            CalendarDate::from_iso_str,
-                            "date",
-                        ) {
-                            Ok((start, end)) => {
-                                let canceled = rt.set_range_from_agent(
-                                    DateRange { start, end },
-                                    dispatch.ctx,
-                                );
-                                DispatchExecResult::ok().with_canceled(canceled)
+                        "set" => {
+                            match parse_agent_range_arg(
+                                &dispatch.args,
+                                CalendarDate::from_iso_str,
+                                "date",
+                            ) {
+                                Ok((start, end)) => {
+                                    let canceled = rt.set_range_from_agent(
+                                        DateRange { start, end },
+                                        dispatch.ctx,
+                                    );
+                                    DispatchExecResult::ok().with_canceled(canceled)
+                                }
+                                Err(err) => DispatchExecResult::ok().with_host_error(err),
                             }
-                            Err(err) => DispatchExecResult::ok().with_host_error(err),
                         }
-                    }
-                    "clear" => {
-                        let canceled = rt.set_range_from_agent(
-                            DateRange {
-                                start: None,
-                                end: None,
-                            },
-                            dispatch.ctx,
-                        );
-                        DispatchExecResult::ok().with_canceled(canceled)
-                    }
-                    other => DispatchExecResult::ok()
-                        .with_host_error(format!("unsupported range-calendar action: {other}")),
+                        "clear" => {
+                            let canceled = rt.set_range_from_agent(
+                                DateRange {
+                                    start: None,
+                                    end: None,
+                                },
+                                dispatch.ctx,
+                            );
+                            DispatchExecResult::ok().with_canceled(canceled)
+                        }
+                        other => DispatchExecResult::ok()
+                            .with_host_error(format!("unsupported range-calendar action: {other}")),
                     }
                 })
             },
@@ -537,7 +536,12 @@ pub(crate) fn render_range_calendar_root(props: RangeCalendarRootProps) -> Eleme
     let mut base_attrs = Vec::with_capacity(9);
     base_attrs.push(Attribute::new("id", root_attrs.id, None, false));
     base_attrs.push(Attribute::new("role", root_attrs.role, None, false));
-    base_attrs.push(Attribute::new("aria-label", root_attrs.aria_label, None, false));
+    base_attrs.push(Attribute::new(
+        "aria-label",
+        root_attrs.aria_label,
+        None,
+        false,
+    ));
     base_attrs.push(Attribute::new("dir", root_attrs.dir, None, false));
     push_attr_opt(
         &mut base_attrs,

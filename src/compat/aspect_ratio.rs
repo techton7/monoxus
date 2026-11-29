@@ -8,8 +8,7 @@ pub use ui_sdk::aspect_ratio::{
     ASPECT_RATIO_ROOT_STYLE, ASPECT_RATIO_WRAPPER_STYLE, normalize_aspect_ratio, root_style,
 };
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AspectRatio(ui_sdk::aspect_ratio::AspectRatio);
 
 impl Default for AspectRatio {
@@ -43,8 +42,7 @@ impl AspectRatio {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct AspectRatioAttributes {
     pub wrapper_style: String,
     pub root_style: String,
@@ -59,6 +57,7 @@ pub fn render_aspect_ratio_child<T, C, R>(
     content: Slottable<C>,
     render_child: impl FnOnce(T, AspectRatioAttributes, C) -> R,
 ) -> R {
-    let (target, attributes, content) = project_attrs_as_child(&state.attributes(), target, content);
+    let (target, attributes, content) =
+        project_attrs_as_child(&state.attributes(), target, content);
     render_child(target, attributes, content)
 }

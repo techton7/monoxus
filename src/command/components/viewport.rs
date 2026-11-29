@@ -39,7 +39,8 @@ pub fn CommandViewport(props: CommandViewportProps) -> Element {
     sync_signal(&mut ctx.viewport_id, resolved_id.clone());
 
     let mut mount_rev = use_signal(|| 0u64);
-    let size_sig = use_element_size_with_mount(&resolved_id, ResizeObserverBox::BorderBox, mount_rev);
+    let size_sig =
+        use_element_size_with_mount(&resolved_id, ResizeObserverBox::BorderBox, mount_rev);
 
     use_effect(move || {
         let next_height = size_sig().map(|s| s.height).filter(|&h| h > 0.0);

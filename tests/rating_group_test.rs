@@ -12,12 +12,11 @@ use monoxus::rating_group::{
     RATING_GROUP_KEY_SEQUENCE_TIMEOUT_MS, RATING_GROUP_PARTS, RatingGroup,
     RatingGroupAriaValuetext, RatingGroupContext, RatingGroupDefinition, RatingGroupItem,
     RatingGroupItemAttributes, RatingGroupItemContext, RatingGroupItemData, RatingGroupItemProps,
-    RatingGroupItemState, RatingGroupKey, RatingGroupKeySequence,
-    RatingGroupPart, RatingGroupRelationships, RatingGroupRoot, RatingGroupRootAttributes,
-    RatingGroupRootProps, RatingGroupRuntime,
-    calculate_rating_from_pointer, clamp_rating_value, derive_item_state, derive_items,
-    format_default_aria_valuetext, format_rating_value, reduce_rating_group_key, resolve_item_click_value,
-    use_rating_group_context, use_rating_group_item_context,
+    RatingGroupItemState, RatingGroupKey, RatingGroupKeySequence, RatingGroupPart,
+    RatingGroupRelationships, RatingGroupRoot, RatingGroupRootAttributes, RatingGroupRootProps,
+    RatingGroupRuntime, calculate_rating_from_pointer, clamp_rating_value, derive_item_state,
+    derive_items, format_default_aria_valuetext, format_rating_value, reduce_rating_group_key,
+    resolve_item_click_value, use_rating_group_context, use_rating_group_item_context,
 };
 
 #[cfg(feature = "native")]
@@ -95,14 +94,20 @@ fn rating_group_public_contracts_and_math() {
         [RatingGroupPart::Root, RatingGroupPart::Item]
     );
     assert_eq!(RATING_GROUP_KEY_SEQUENCE_TIMEOUT_MS, 1000);
-    assert_eq!(RatingGroupItemState::default(), RatingGroupItemState::Inactive);
+    assert_eq!(
+        RatingGroupItemState::default(),
+        RatingGroupItemState::Inactive
+    );
     assert_eq!(format_rating_value(-0.0), "0");
     assert_eq!(format_rating_value(2.5), "2.5");
     assert_eq!(format_default_aria_valuetext(3.0, 5), "3 out of 5");
 
     assert_eq!(clamp_rating_value(-5.0, 0.0, 5), 0.0);
     assert_eq!(clamp_rating_value(8.0, 0.0, 5), 5.0);
-    assert_eq!(derive_item_state(2.5, 2, true), RatingGroupItemState::Partial);
+    assert_eq!(
+        derive_item_state(2.5, 2, true),
+        RatingGroupItemState::Partial
+    );
     assert_eq!(derive_items(1.0, 3, false).len(), 3);
 
     // RTL horizontal pointer flips, RTL vertical does not (D-4)
@@ -178,14 +183,12 @@ fn rating_group_public_contracts_and_math() {
         false,
         RatingGroupItemState::Active,
     );
-    let (rt, ra, rc) =
-        project_attrs_as_child(&root_attrs, "root-slot", Slottable::new("items"));
+    let (rt, ra, rc) = project_attrs_as_child(&root_attrs, "root-slot", Slottable::new("items"));
     assert_eq!(rt, "root-slot");
     assert_eq!(ra.role, "slider");
     assert_eq!(rc, "items");
 
-    let (it, ia, ic) =
-        project_attrs_as_child(&item_attrs, "item-slot", Slottable::new("star"));
+    let (it, ia, ic) = project_attrs_as_child(&item_attrs, "item-slot", Slottable::new("star"));
     assert_eq!(it, "item-slot");
     assert_eq!(ia.role, "presentation");
     assert_eq!(ic, "star");
@@ -567,7 +570,11 @@ mod native_tests {
 
         // RTL keyboard: ArrowLeft increments (+0.5), ArrowRight decrements (-0.5)
         focus_node(&mut harness, "#rg-rtl");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_eq!(
             harness
                 .base()
@@ -618,7 +625,11 @@ mod native_tests {
         }
         click_and_pump(&mut harness, "#ro-item-0");
         focus_node(&mut harness, "#rg-readonly");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_eq!(
             harness
                 .base()

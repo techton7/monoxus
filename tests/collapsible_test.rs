@@ -174,9 +174,7 @@ fn test_collapsible_aria_and_data_state_when_closed() {
 }
 
 #[component]
-fn ToggleActionProbe(
-    toggled_out: Rc<RefCell<bool>>,
-) -> Element {
+fn ToggleActionProbe(toggled_out: Rc<RefCell<bool>>) -> Element {
     let ctx = use_context::<CollapsibleContext>();
     let runtime = ctx.runtime.read();
     let rt = runtime.clone();
@@ -224,8 +222,15 @@ fn test_collapsible_toggle_updates_state_and_fires_on_open_change() {
     );
     dom.rebuild_in_place();
 
-    assert!(*toggled_out.borrow(), "toggling closed collapsible should make it open");
-    assert_eq!(*open_changed.borrow(), vec![true], "on_open_change should be called with true");
+    assert!(
+        *toggled_out.borrow(),
+        "toggling closed collapsible should make it open"
+    );
+    assert_eq!(
+        *open_changed.borrow(),
+        vec![true],
+        "on_open_change should be called with true"
+    );
 }
 
 #[component]
@@ -264,8 +269,14 @@ fn test_collapsible_disabled_prevents_toggle() {
     );
     dom.rebuild_in_place();
 
-    assert!(!*toggled_out.borrow(), "disabled collapsible should remain closed");
-    assert!(open_changed.borrow().is_empty(), "on_open_change should not be called when disabled");
+    assert!(
+        !*toggled_out.borrow(),
+        "disabled collapsible should remain closed"
+    );
+    assert!(
+        open_changed.borrow().is_empty(),
+        "on_open_change should not be called when disabled"
+    );
 }
 
 #[component]
@@ -307,7 +318,10 @@ fn test_collapsible_force_mount_behavior() {
         },
     );
     dom1.rebuild_in_place();
-    assert!(!*child_mounted_closed.borrow(), "child must NOT be mounted when closed and force_mount is false");
+    assert!(
+        !*child_mounted_closed.borrow(),
+        "child must NOT be mounted when closed and force_mount is false"
+    );
 
     // 2. Closed with force_mount: child IS mounted
     let child_mounted_forced = Rc::new(RefCell::new(false));
@@ -320,7 +334,10 @@ fn test_collapsible_force_mount_behavior() {
         },
     );
     dom2.rebuild_in_place();
-    assert!(*child_mounted_forced.borrow(), "child MUST be mounted when force_mount is true even if closed");
+    assert!(
+        *child_mounted_forced.borrow(),
+        "child MUST be mounted when force_mount is true even if closed"
+    );
 
     // 3. Open without force_mount: child IS mounted
     let child_mounted_open = Rc::new(RefCell::new(false));
@@ -333,7 +350,10 @@ fn test_collapsible_force_mount_behavior() {
         },
     );
     dom3.rebuild_in_place();
-    assert!(*child_mounted_open.borrow(), "child MUST be mounted when open");
+    assert!(
+        *child_mounted_open.borrow(),
+        "child MUST be mounted when open"
+    );
 }
 
 #[test]
@@ -397,9 +417,12 @@ fn CollapsibleCallbackSample(call_count: Rc<RefCell<usize>>) -> Element {
 #[test]
 fn test_collapsible_trigger_mouse_event_callback_contract() {
     let call_count = Rc::new(RefCell::new(0));
-    let mut dom = VirtualDom::new_with_props(CollapsibleCallbackSample, CollapsibleCallbackSampleProps {
-        call_count: call_count.clone(),
-    });
+    let mut dom = VirtualDom::new_with_props(
+        CollapsibleCallbackSample,
+        CollapsibleCallbackSampleProps {
+            call_count: call_count.clone(),
+        },
+    );
     dom.rebuild_in_place();
     assert_eq!(*call_count.borrow(), 0);
 }
@@ -551,7 +574,9 @@ fn test_collapsible_content_id_clears_on_none_and_unmount_and_root_skips_unchang
     );
 
     // Setting a new custom id and unmounting CollapsibleContent must clear ctx.content_id on drop.
-    dom.in_scope(ScopeId::APP, || custom_id.set(Some("custom-col-b".to_string())));
+    dom.in_scope(ScopeId::APP, || {
+        custom_id.set(Some("custom-col-b".to_string()))
+    });
     dom.render_immediate(&mut dioxus::core::NoOpMutations);
     dom.render_immediate(&mut dioxus::core::NoOpMutations);
     assert_eq!(sink.0.borrow().as_deref(), Some("custom-col-b"));
@@ -700,4 +725,3 @@ mod native_tests {
         );
     }
 }
-

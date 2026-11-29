@@ -43,10 +43,8 @@ pub fn ComboboxTrigger(props: ComboboxTriggerProps) -> Element {
     let extracted = extract_aria_invalid_and_describedby(props.attributes);
     let field_describedby = field_ctx.and_then(|f| f.aria_describedby(None));
     let root_describedby = ctx.runtime.root_aria_describedby();
-    let combined_context_describedby = merge_aria_describedby([
-        field_describedby.as_deref(),
-        root_describedby.as_deref(),
-    ]);
+    let combined_context_describedby =
+        merge_aria_describedby([field_describedby.as_deref(), root_describedby.as_deref()]);
     let fallback_invalid = ctx
         .runtime
         .root_invalid_override()

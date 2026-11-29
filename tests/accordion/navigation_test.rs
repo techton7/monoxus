@@ -135,7 +135,11 @@ fn accordion_focused_item_unmount_recovers_tab_stop() {
     dom.rebuild_in_place();
     dom.render_immediate(&mut dioxus::core::NoOpMutations);
 
-    let rt = rt_holder.0.borrow().clone().expect("AccordionRuntime captured");
+    let rt = rt_holder
+        .0
+        .borrow()
+        .clone()
+        .expect("AccordionRuntime captured");
     let mut show_item_2 = show_holder.borrow().expect("show signal captured");
 
     dom.in_scope(ScopeId::APP, || {
@@ -164,12 +168,12 @@ fn accordion_focused_item_unmount_recovers_tab_stop() {
 #[cfg(feature = "native")]
 #[test]
 fn native_accordion_focused_item_unmount_recovers_dom_tabindex_zero() {
+    use crate::common::native_fixture::{
+        NATIVE_TEST_LOCK, click_and_pump, focus_node, mount_native_scenario,
+    };
     use dioxus::prelude::*;
     use monoxus::accordion::{
         AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger,
-    };
-    use crate::common::native_fixture::{
-        NATIVE_TEST_LOCK, click_and_pump, focus_node, mount_native_scenario,
     };
 
     #[component]
@@ -211,7 +215,10 @@ fn native_accordion_focused_item_unmount_recovers_dom_tabindex_zero() {
     let mut harness = mount_native_scenario(NativeDynamicAccordionScenario);
 
     focus_node(&mut harness, "#native-acc-t2");
-    assert_eq!(harness.attr("#native-acc-t2", "tabindex").as_deref(), Some("0"));
+    assert_eq!(
+        harness.attr("#native-acc-t2", "tabindex").as_deref(),
+        Some("0")
+    );
 
     click_and_pump(&mut harness, "#unmount-acc-2");
     assert!(harness.query("#native-acc-t2").is_none());
@@ -228,11 +235,11 @@ fn native_accordion_focused_item_unmount_recovers_dom_tabindex_zero() {
 #[cfg(feature = "native")]
 #[test]
 fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount_hidden() {
+    use crate::common::native_fixture::{NATIVE_TEST_LOCK, click_and_pump, mount_native_scenario};
     use dioxus::prelude::*;
     use monoxus::accordion::{
         AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger,
     };
-    use crate::common::native_fixture::{NATIVE_TEST_LOCK, click_and_pump, mount_native_scenario};
 
     #[component]
     fn PostMountAccordionScenario() -> Element {
@@ -324,7 +331,9 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
     // Open uncontrolled item A via trigger click.
     click_and_pump(&mut harness, "#fm-w2-acc-trig-a");
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-a", "aria-expanded").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-a", "aria-expanded")
+            .as_deref(),
         Some("true")
     );
     assert!(
@@ -343,11 +352,15 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
     // H-8a & H-8b: Mutate root orientation post-mount; must propagate without clobbering open item A.
     click_and_pump(&mut harness, "#acc-set-horizontal");
     assert_eq!(
-        harness.attr(".fm-w2-acc-root", "data-orientation").as_deref(),
+        harness
+            .attr(".fm-w2-acc-root", "data-orientation")
+            .as_deref(),
         Some("horizontal")
     );
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-a", "data-orientation").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-a", "data-orientation")
+            .as_deref(),
         Some("horizontal"),
         "FM-W2-ACC: post-mount orientation update must reach AccordionTrigger"
     );
@@ -358,7 +371,9 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
         Some("horizontal")
     );
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-a", "aria-expanded").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-a", "aria-expanded")
+            .as_deref(),
         Some("true"),
         "FM-W2-ACC: mutating root orientation must not clobber uncontrolled open item A"
     );
@@ -366,7 +381,9 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
     // H-8a: Mutate item B disabled post-mount via AccordionItemContext.
     click_and_pump(&mut harness, "#acc-set-item-b-disabled");
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-b", "data-disabled").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-b", "data-disabled")
+            .as_deref(),
         Some(""),
         "FM-W2-ACC: post-mount AccordionItem disabled update must reach AccordionTrigger"
     );
@@ -375,7 +392,9 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
     // H-8a & H-8b: Mutate root disabled post-mount; propagates to triggers/content without clobbering open state.
     click_and_pump(&mut harness, "#acc-set-root-disabled");
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-a", "data-disabled").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-a", "data-disabled")
+            .as_deref(),
         Some(""),
         "FM-W2-ACC: post-mount root disabled=true must reach AccordionTrigger"
     );
@@ -386,7 +405,9 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
         Some("")
     );
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-a", "aria-expanded").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-a", "aria-expanded")
+            .as_deref(),
         Some("true"),
         "FM-W2-ACC: mutating root disabled must not clobber uncontrolled open item A"
     );
@@ -394,7 +415,9 @@ fn native_accordion_post_mount_props_preserve_uncontrolled_state_and_force_mount
     // Clicking disabled trigger must not toggle item A closed.
     click_and_pump(&mut harness, "#fm-w2-acc-trig-a");
     assert_eq!(
-        harness.attr("#fm-w2-acc-trig-a", "aria-expanded").as_deref(),
+        harness
+            .attr("#fm-w2-acc-trig-a", "aria-expanded")
+            .as_deref(),
         Some("true"),
         "FM-W2-ACC: clicking trigger after post-mount disabled=true must not collapse item A"
     );

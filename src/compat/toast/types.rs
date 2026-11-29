@@ -50,7 +50,7 @@ mod tests {
 
     #[test]
     fn toast_class_names_shares_single_type_identity_with_toast_config_and_preserves_monoxus_preset()
-    {
+     {
         // Single type identity: ToastClassNames can be placed directly in ToastConfig literals.
         let headless_cfg = ToastConfig {
             class_names: ToastClassNames::default(),

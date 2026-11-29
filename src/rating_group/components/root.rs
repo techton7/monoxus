@@ -250,8 +250,7 @@ pub fn RatingGroupRoot(props: RatingGroupRootProps) -> Element {
                         let def = rt.def.peek().clone();
                         let clamped = clamp_rating_value(raw, def.min, def.max);
                         let outcome = rt.set_value_with_context(clamped, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("value", SnapshotValue::Float(clamped));
                         }
@@ -260,8 +259,7 @@ pub fn RatingGroupRoot(props: RatingGroupRootProps) -> Element {
                     "clear" => {
                         let min = rt.def.peek().min;
                         let outcome = rt.set_value_with_context(min, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("value", SnapshotValue::Float(min));
                         }

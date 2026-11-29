@@ -102,7 +102,8 @@ pub fn TimeRangeFieldShowcase() -> Element {
 
 #[component]
 fn TwelveHourTimeRangeScenario() -> Element {
-    let mut range = use_signal(|| TimeRange::new(Some(trf_time("09:00:00")), Some(trf_time("17:00:00"))));
+    let mut range =
+        use_signal(|| TimeRange::new(Some(trf_time("09:00:00")), Some(trf_time("17:00:00"))));
     let mut invalid_reason = use_signal(|| String::from("none"));
 
     rsx! {
@@ -236,7 +237,8 @@ fn TwelveHourTimeRangeScenario() -> Element {
 
 #[component]
 fn TwentyFourHourTimeRangeScenario() -> Element {
-    let mut range = use_signal(|| TimeRange::new(Some(trf_time("20:00:00")), Some(trf_time("05:00:00"))));
+    let mut range =
+        use_signal(|| TimeRange::new(Some(trf_time("20:00:00")), Some(trf_time("05:00:00"))));
 
     rsx! {
         div {

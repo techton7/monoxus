@@ -2,9 +2,7 @@ use dioxus::prelude::*;
 
 use crate::foundation::{
     compose::{collect_user_attrs, merge_props},
-    overlay::{
-        FloatingArrowSpec, compute_arrow_inline_style, render_floating_arrow,
-    },
+    overlay::{FloatingArrowSpec, compute_arrow_inline_style, render_floating_arrow},
     shared::use_stable_id,
 };
 use crate::menu::{MenuPart, MenuRootContext, MenuSurfaceContext};

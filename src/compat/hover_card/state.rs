@@ -14,9 +14,7 @@ use super::{
         HoverCardPortalAttributes, HoverCardRootAttributes, HoverCardTriggerAttributes,
     },
     relationships::HoverCardRelationships,
-    types::{
-        HOVER_CARD_RADIX_ANCHOR_LABEL, HOVER_CARD_RADIX_COMPATIBILITY_PREFIX, HoverCardPart,
-    },
+    types::{HOVER_CARD_RADIX_ANCHOR_LABEL, HOVER_CARD_RADIX_COMPATIBILITY_PREFIX, HoverCardPart},
 };
 
 const MONOXUS_CSS_PREFIX: &str = "monoxus";
@@ -138,7 +136,10 @@ impl HoverCard {
     }
 
     pub fn with_ignore_non_keyboard_focus(self, ignore_non_keyboard_focus: bool) -> Self {
-        Self(self.0.with_ignore_non_keyboard_focus(ignore_non_keyboard_focus))
+        Self(
+            self.0
+                .with_ignore_non_keyboard_focus(ignore_non_keyboard_focus),
+        )
     }
 
     pub fn geometry_vars(&self, anchor: Rect, content: Size) -> GeometryVars {
@@ -169,9 +170,7 @@ impl HoverCard {
         rel: Option<String>,
         trigger_disabled: bool,
     ) -> HoverCardTriggerAttributes {
-        self.0
-            .trigger(href, target, rel, trigger_disabled)
-            .into()
+        self.0.trigger(href, target, rel, trigger_disabled).into()
     }
 
     pub fn portal(&self) -> HoverCardPortalAttributes {

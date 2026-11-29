@@ -2,13 +2,12 @@ use dioxus::prelude::*;
 use monoxus::{
     dropdown_menu::{
         CheckedState, DropdownMenuArrow, DropdownMenuCheckboxGroup, DropdownMenuCheckboxItem,
-        DropdownMenuContent, DropdownMenuContentStatic,
-        DropdownMenuGroup, DropdownMenuGroupHeading, DropdownMenuItem,
-        DropdownMenuItemIndicator, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup,
-        DropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuSub,
-        DropdownMenuSubContent, DropdownMenuSubContentStatic, DropdownMenuSubTrigger,
-        DropdownMenuTrigger, MenuPreventableEvent,
-        MenuSelectEvent,
+        DropdownMenuContent, DropdownMenuContentStatic, DropdownMenuGroup,
+        DropdownMenuGroupHeading, DropdownMenuItem, DropdownMenuItemIndicator, DropdownMenuLabel,
+        DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuRoot,
+        DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent,
+        DropdownMenuSubContentStatic, DropdownMenuSubTrigger, DropdownMenuTrigger,
+        MenuPreventableEvent, MenuSelectEvent,
     },
     foundation::{
         overlay::{PlacementAlign, PlacementSide},

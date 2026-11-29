@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use monoxus::button::{Button, ButtonType};
-use monoxus::switch::{
-    Switch, SwitchPart, SwitchThumb, SWITCH_PARTS,
-};
+use monoxus::switch::{SWITCH_PARTS, Switch, SwitchPart, SwitchThumb};
 
 #[cfg(feature = "native")]
 use crate::common;
@@ -153,7 +151,11 @@ mod native_tests {
         // 1. Enter key DOES toggle switch (SW-4: Unlike Checkbox, Enter toggles Switch!)
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert_eq!(
-            harness.base().get_node(sw_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(sw_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Enter key MUST toggle Switch"
         );
@@ -161,7 +163,11 @@ mod native_tests {
         // Enter again toggles back
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert_eq!(
-            harness.base().get_node(sw_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(sw_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false"),
             "Enter key toggles Switch back to unchecked"
         );
@@ -169,7 +175,11 @@ mod native_tests {
         // 2. Space key DOES toggle switch
         send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
         assert_eq!(
-            harness.base().get_node(sw_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(sw_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Space key MUST toggle Switch"
         );
@@ -177,7 +187,11 @@ mod native_tests {
         // 3. Pointer click DOES toggle switch
         click_and_pump(&mut harness, "#sw-airplane");
         assert_eq!(
-            harness.base().get_node(sw_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(sw_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false"),
             "Pointer click MUST toggle Switch"
         );
@@ -193,7 +207,11 @@ mod native_tests {
         let dis_id = harness.node("#sw-disabled");
         click_and_pump(&mut harness, "#sw-disabled");
         assert_eq!(
-            harness.base().get_node(dis_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(dis_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Disabled switch must ignore click"
         );
@@ -202,7 +220,11 @@ mod native_tests {
         let ro_id = harness.node("#sw-readonly");
         click_and_pump(&mut harness, "#sw-readonly");
         assert_eq!(
-            harness.base().get_node(ro_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(ro_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false"),
             "Read-only switch must ignore click"
         );
@@ -245,12 +267,20 @@ mod native_tests {
         let sw_air_id = harness.node("#sw-airplane");
         let sw_wifi_id = harness.node("#sw-wifi");
         assert_eq!(
-            harness.base().get_node(sw_air_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(sw_air_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false"),
             "Airplane switch must reset to false"
         );
         assert_eq!(
-            harness.base().get_node(sw_wifi_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(sw_wifi_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Wifi switch must reset to true"
         );

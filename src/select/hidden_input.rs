@@ -56,7 +56,12 @@ fn build_hidden_input_attrs(
     }
     push_attr_opt(&mut base, "form", attrs.form.clone());
     push_attr_opt(&mut base, "autocomplete", attrs.autocomplete.clone());
-    base.push(Attribute::new("aria-hidden", attrs.aria_hidden, None, false));
+    base.push(Attribute::new(
+        "aria-hidden",
+        attrs.aria_hidden,
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "tabindex",
         attrs.tabindex.to_string(),

@@ -176,12 +176,26 @@ pub fn RangeCalendarDay(props: RangeCalendarDayProps) -> Element {
     let mut base = Vec::with_capacity(28);
     base.push(Attribute::new("id", day_attrs.id, None, false));
     base.push(Attribute::new("role", day_attrs.role, None, false));
-    base.push(Attribute::new("aria-label", day_attrs.aria_label, None, false));
-    base.push(Attribute::new("aria-disabled", day_attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-label",
+        day_attrs.aria_label,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "aria-disabled",
+        day_attrs.aria_disabled,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "tabindex", day_attrs.tabindex);
     push_attr_opt(&mut base, "data-unavailable", day_attrs.data_unavailable);
     push_attr_opt(&mut base, "data-today", day_attrs.data_today);
-    push_attr_opt(&mut base, "data-outside-month", day_attrs.data_outside_month);
+    push_attr_opt(
+        &mut base,
+        "data-outside-month",
+        day_attrs.data_outside_month,
+    );
     push_attr_opt(
         &mut base,
         "data-outside-visible-months",
@@ -203,8 +217,18 @@ pub fn RangeCalendarDay(props: RangeCalendarDayProps) -> Element {
     push_attr_opt(&mut base, "data-range-middle", day_attrs.data_range_middle);
     push_attr_opt(&mut base, "data-highlighted", day_attrs.data_highlighted);
     push_attr_opt(&mut base, "data-selected", day_attrs.data_selected);
-    base.push(Attribute::new("data-value", day_attrs.data_value, None, false));
-    base.push(Attribute::new("data-type", day_attrs.data_type, None, false));
+    base.push(Attribute::new(
+        "data-value",
+        day_attrs.data_value,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-type",
+        day_attrs.data_type,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-disabled", day_attrs.data_disabled);
     base.push(Attribute::new(
         "data-range-calendar-day",

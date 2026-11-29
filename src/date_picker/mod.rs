@@ -32,9 +32,8 @@ pub use crate::calendar::{
     CalendarHeading as DatePickerHeading, CalendarHeadingProps as DatePickerHeadingProps,
     CalendarMonthSelect as DatePickerMonthSelect,
     CalendarMonthSelectProps as DatePickerMonthSelectProps,
-    CalendarNavButtonProps as DatePickerNavButtonProps,
-    CalendarNextButton as DatePickerNextButton, CalendarPrevButton as DatePickerPrevButton,
-    CalendarSubpartProps as DatePickerSubpartProps,
+    CalendarNavButtonProps as DatePickerNavButtonProps, CalendarNextButton as DatePickerNextButton,
+    CalendarPrevButton as DatePickerPrevButton, CalendarSubpartProps as DatePickerSubpartProps,
     CalendarYearSelect as DatePickerYearSelect,
     CalendarYearSelectProps as DatePickerYearSelectProps,
 };

@@ -63,7 +63,12 @@ pub fn MenuRadioGroup(props: MenuRadioGroupProps) -> Element {
         }),
     });
 
-    let attrs = MenuGroupAttributes::new(id, props.aria_labelledby, root.variant, MenuPart::RadioGroup);
+    let attrs = MenuGroupAttributes::new(
+        id,
+        props.aria_labelledby,
+        root.variant,
+        MenuPart::RadioGroup,
+    );
     let part_attr = MenuPart::RadioGroup.static_data_attr_name(root.variant);
 
     let mut base = Vec::with_capacity(4);

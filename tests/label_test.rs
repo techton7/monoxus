@@ -77,8 +77,11 @@ fn test_label_state_and_projection_contract() {
     assert_eq!(attrs.r#for.as_deref(), Some("user-field"));
     assert_eq!(attrs.data_label_root, "");
 
-    let (target, projected_attrs, content) =
-        project_attrs_as_child(&label.attributes(), "custom-label-wrapper", "Child Label Text".into());
+    let (target, projected_attrs, content) = project_attrs_as_child(
+        &label.attributes(),
+        "custom-label-wrapper",
+        "Child Label Text".into(),
+    );
     assert_eq!(target, "custom-label-wrapper");
     assert_eq!(projected_attrs.id.as_deref(), Some("user-label"));
     assert_eq!(projected_attrs.r#for.as_deref(), Some("user-field"));
@@ -88,8 +91,8 @@ fn test_label_state_and_projection_contract() {
 
 #[cfg(feature = "native")]
 mod native_tests {
-    use super::*;
     use super::common::native_fixture::*;
+    use super::*;
 
     #[component]
     fn NativeLabelExplicitForApp() -> Element {
@@ -119,7 +122,9 @@ mod native_tests {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut harness = mount_native_scenario(NativeLabelExplicitForApp);
 
-        let label_id = harness.query("#explicit-label").expect("Label mounted in DOM");
+        let label_id = harness
+            .query("#explicit-label")
+            .expect("Label mounted in DOM");
         {
             let base = harness.base();
             let node = base.get_node(label_id).expect("Node exists");
@@ -131,7 +136,11 @@ mod native_tests {
         click_and_pump(&mut harness, "#explicit-label");
         let probe_id = harness.node("#click-probe");
         assert_eq!(
-            harness.base().get_node(probe_id).unwrap().attr("data-clicks".into()),
+            harness
+                .base()
+                .get_node(probe_id)
+                .unwrap()
+                .attr("data-clicks".into()),
             Some("1"),
             "Clicking label must invoke click handler"
         );
@@ -142,15 +151,23 @@ mod native_tests {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let harness = mount_native_scenario(LabelNestedControlScenario);
 
-        let label_id = harness.query("#nested-label").expect("Nested label mounted");
+        let label_id = harness
+            .query("#nested-label")
+            .expect("Nested label mounted");
         {
             let base = harness.base();
             let node = base.get_node(label_id).expect("Node exists");
             assert_eq!(node.attr("data-label-root".into()), Some(""));
-            assert_eq!(node.attr("for".into()), None, "Implicit nested label omits for attribute");
+            assert_eq!(
+                node.attr("for".into()),
+                None,
+                "Implicit nested label omits for attribute"
+            );
         }
 
-        let input_id = harness.query("#nested-input").expect("Nested input mounted");
+        let input_id = harness
+            .query("#nested-input")
+            .expect("Nested input mounted");
         {
             let base = harness.base();
             let node = base.get_node(input_id).expect("Input node exists");

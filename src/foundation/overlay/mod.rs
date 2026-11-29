@@ -8,7 +8,6 @@ pub mod portal;
 pub mod presence;
 pub(crate) mod watcher;
 
-pub use ui_sdk::foundation::overlay::coordinator::*;
 #[allow(unused_imports)]
 pub(crate) use self::arrow::*;
 pub use self::dismiss::*;
@@ -20,6 +19,7 @@ pub use self::portal::*;
 pub use self::presence::*;
 #[allow(unused_imports)]
 pub(crate) use self::watcher::*;
+pub use ui_sdk::foundation::overlay::coordinator::*;
 
 #[doc(hidden)]
 pub use crate::foundation::browser::{
@@ -184,8 +184,9 @@ fn is_recorded_runtime_stale(recorded: &Option<Weak<dioxus::core::Runtime>>) -> 
         None => dioxus::core::Runtime::try_current().is_some(),
         Some(weak) => match weak.upgrade() {
             None => true,
-            Some(rec) => dioxus::core::Runtime::try_current()
-                .is_some_and(|cur| !Rc::ptr_eq(&rec, &cur)),
+            Some(rec) => {
+                dioxus::core::Runtime::try_current().is_some_and(|cur| !Rc::ptr_eq(&rec, &cur))
+            }
         },
     }
 }
@@ -252,8 +253,8 @@ pub fn is_overlay_escape_consumed() -> bool {
     if !consumed {
         return false;
     }
-    let stale = ESCAPE_CONSUMED_STATE
-        .with(|state| is_recorded_runtime_stale(&state.borrow().runtime));
+    let stale =
+        ESCAPE_CONSUMED_STATE.with(|state| is_recorded_runtime_stale(&state.borrow().runtime));
     if stale {
         OVERLAY_COORDINATOR.with(|coord| coord.borrow_mut().reset_escape_consumed());
         ESCAPE_CONSUMED_STATE.with(|state| {

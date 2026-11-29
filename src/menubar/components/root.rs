@@ -55,7 +55,9 @@ pub fn MenubarRoot(props: MenubarRootProps) -> Element {
     let token = use_stable_id(None);
     let relationships =
         use_hook(|| MenubarRelationships::new(ScopeHandle::root("menubar").child(token)));
-    let root_id = props.id.unwrap_or_else(|| relationships.root_id().to_owned());
+    let root_id = props
+        .id
+        .unwrap_or_else(|| relationships.root_id().to_owned());
 
     let has_explicit_default = props.default_value.is_some();
     let value_state = use_controllable_signal_config(
@@ -82,9 +84,9 @@ pub fn MenubarRoot(props: MenubarRootProps) -> Element {
 
     {
         let mut st = runtime.state;
-        let changed = st.try_peek().is_ok_and(|s| {
-            s.direction() != effective_dir || s.loop_focus() != props.loop_focus
-        });
+        let changed = st
+            .try_peek()
+            .is_ok_and(|s| s.direction() != effective_dir || s.loop_focus() != props.loop_focus);
         if changed {
             let _ = st.try_write().map(|mut w| {
                 let next = w
@@ -115,7 +117,9 @@ pub fn MenubarRoot(props: MenubarRootProps) -> Element {
                 .with_field("open", SnapshotValue::Bool(active.is_some()))
                 .with_field(
                     "value",
-                    active.map(SnapshotValue::Text).unwrap_or(SnapshotValue::Null),
+                    active
+                        .map(SnapshotValue::Text)
+                        .unwrap_or(SnapshotValue::Null),
                 )
                 .with_items(items)
         }
@@ -134,36 +138,38 @@ pub fn MenubarRoot(props: MenubarRootProps) -> Element {
                 ])
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "select" => {
-                    let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
-                        return DispatchExecResult::ok()
-                            .with_host_error("missing or invalid `value` argument");
-                    };
-                    let outcome = agent_rt.open_menu_with_context(
-                        v,
-                        MenuOpenFocusTarget::ContentContainer,
-                        dispatch.ctx,
-                    );
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "select" => {
+                        let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid `value` argument");
+                        };
+                        let outcome = agent_rt.open_menu_with_context(
+                            v,
+                            MenuOpenFocusTarget::ContentContainer,
+                            dispatch.ctx,
+                        );
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
                     }
-                }
-                "close" => {
-                    let outcome = agent_rt.close_all_with_context(dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
+                    "close" => {
+                        let outcome = agent_rt.close_all_with_context(dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
                     }
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported menubar action: {other}")),
-            })
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported menubar action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );

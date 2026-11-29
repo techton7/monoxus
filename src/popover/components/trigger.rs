@@ -7,9 +7,7 @@ use crate::foundation::{
         collect_user_attrs, merge_attributes_with_part, merge_global_attributes, merge_props,
         push_attr_opt, push_bool_data_attr, push_event_handler,
     },
-    overlay::{
-        AnyPopoverHandle, OverlayPayload, PopoverHandleProp, use_overlay_handle_version,
-    },
+    overlay::{AnyPopoverHandle, OverlayPayload, PopoverHandleProp, use_overlay_handle_version},
     shared::{data_disabled_attr, use_stable_id},
 };
 use crate::popover::components::PopoverContext;
@@ -456,9 +454,7 @@ pub fn PopoverTrigger(props: PopoverTriggerProps) -> Element {
         &mut base,
         "onpointerdown",
         Some(EventHandler::new(move |evt: PointerEvent| {
-            if !disabled
-                && let Some(ref mut cb) = inline_pd_cb
-            {
+            if !disabled && let Some(ref mut cb) = inline_pd_cb {
                 cb(evt);
             }
         })),

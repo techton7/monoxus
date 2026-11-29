@@ -1,5 +1,5 @@
-use std::rc::Rc;
 use std::cell::Cell;
+use std::rc::Rc;
 
 use dioxus::prelude::*;
 #[allow(unused_imports)]
@@ -71,7 +71,10 @@ fn DisabledAnchorScenario(clicked: Rc<Cell<u32>>) -> Element {
 #[test]
 fn test_button_vdom_renders_button_tag() {
     let clicked = Rc::new(Cell::new(0));
-    let mut dom = VirtualDom::new_with_props(EnabledButtonScenario, EnabledButtonScenarioProps { clicked });
+    let mut dom = VirtualDom::new_with_props(
+        EnabledButtonScenario,
+        EnabledButtonScenarioProps { clicked },
+    );
     dom.rebuild_in_place();
 }
 
@@ -84,7 +87,10 @@ fn test_button_vdom_renders_anchor_tag() {
 #[test]
 fn test_button_vdom_renders_disabled_anchor() {
     let clicked = Rc::new(Cell::new(0));
-    let mut dom = VirtualDom::new_with_props(DisabledAnchorScenario, DisabledAnchorScenarioProps { clicked });
+    let mut dom = VirtualDom::new_with_props(
+        DisabledAnchorScenario,
+        DisabledAnchorScenarioProps { clicked },
+    );
     dom.rebuild_in_place();
 }
 
@@ -133,8 +139,8 @@ fn test_button_state_4_way_matrix_compliance() {
 
 #[cfg(feature = "native")]
 mod native_tests {
-    use super::*;
     use super::common::native_fixture::*;
+    use super::*;
 
     #[component]
     fn NativeEnabledButtonApp() -> Element {
@@ -206,14 +212,22 @@ mod native_tests {
             let base = harness.base();
             let node = base.get_node(node_id).expect("Node exists");
             assert_eq!(node.attr("data-button-root".into()), Some(""));
-            assert_eq!(node.attr("data-disabled".into()), None, "data-disabled must be omitted when enabled");
+            assert_eq!(
+                node.attr("data-disabled".into()),
+                None,
+                "data-disabled must be omitted when enabled"
+            );
             assert_eq!(node.attr("type".into()), Some("button"));
         }
 
         click_and_pump(&mut harness, "#test-btn");
         let probe_id = harness.node("#click-probe");
         assert_eq!(
-            harness.base().get_node(probe_id).unwrap().attr("data-clicks".into()),
+            harness
+                .base()
+                .get_node(probe_id)
+                .unwrap()
+                .attr("data-clicks".into()),
             Some("1"),
             "Click on enabled button must increment counter"
         );
@@ -224,19 +238,32 @@ mod native_tests {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut harness = mount_native_scenario(NativeDisabledButtonApp);
 
-        let node_id = harness.query("#disabled-btn").expect("Disabled button mounted in DOM");
+        let node_id = harness
+            .query("#disabled-btn")
+            .expect("Disabled button mounted in DOM");
         {
             let base = harness.base();
             let node = base.get_node(node_id).expect("Node exists");
             assert_eq!(node.attr("data-button-root".into()), Some(""));
-            assert_eq!(node.attr("data-disabled".into()), Some(""), "data-disabled must be empty string when disabled");
-            assert!(node.attr("disabled".into()).is_some(), "Native disabled attribute must be set");
+            assert_eq!(
+                node.attr("data-disabled".into()),
+                Some(""),
+                "data-disabled must be empty string when disabled"
+            );
+            assert!(
+                node.attr("disabled".into()).is_some(),
+                "Native disabled attribute must be set"
+            );
         }
 
         click_and_pump(&mut harness, "#disabled-btn");
         let probe_id = harness.node("#click-probe");
         assert_eq!(
-            harness.base().get_node(probe_id).unwrap().attr("data-clicks".into()),
+            harness
+                .base()
+                .get_node(probe_id)
+                .unwrap()
+                .attr("data-clicks".into()),
             Some("0"),
             "Click on disabled button must be suppressed"
         );
@@ -248,7 +275,9 @@ mod native_tests {
         let mut harness = mount_native_scenario(NativeAnchorsApp);
 
         // Enabled anchor
-        let enabled_id = harness.query("#test-anchor").expect("Enabled anchor mounted");
+        let enabled_id = harness
+            .query("#test-anchor")
+            .expect("Enabled anchor mounted");
         {
             let base = harness.base();
             let node = base.get_node(enabled_id).expect("Node exists");
@@ -256,17 +285,35 @@ mod native_tests {
             assert_eq!(node.attr("target".into()), Some("_blank"));
             assert_eq!(node.attr("rel".into()), Some("noopener"));
             assert_eq!(node.attr("download".into()), Some("file.txt"));
-            assert_eq!(node.attr("data-disabled".into()), None, "Enabled anchor omits data-disabled");
-            assert_eq!(node.attr("type".into()), None, "Anchor has no type attribute");
+            assert_eq!(
+                node.attr("data-disabled".into()),
+                None,
+                "Enabled anchor omits data-disabled"
+            );
+            assert_eq!(
+                node.attr("type".into()),
+                None,
+                "Anchor has no type attribute"
+            );
         }
 
         // Disabled anchor
-        let disabled_id = harness.query("#disabled-anchor").expect("Disabled anchor mounted");
+        let disabled_id = harness
+            .query("#disabled-anchor")
+            .expect("Disabled anchor mounted");
         {
             let base = harness.base();
             let node = base.get_node(disabled_id).expect("Node exists");
-            assert_eq!(node.attr("href".into()), None, "Disabled anchor must omit href");
-            assert_eq!(node.attr("target".into()), None, "Disabled anchor must omit target");
+            assert_eq!(
+                node.attr("href".into()),
+                None,
+                "Disabled anchor must omit href"
+            );
+            assert_eq!(
+                node.attr("target".into()),
+                None,
+                "Disabled anchor must omit target"
+            );
             assert_eq!(node.attr("role".into()), Some("link"));
             assert_eq!(node.attr("aria-disabled".into()), Some("true"));
             assert_eq!(node.attr("tabindex".into()), Some("-1"));
@@ -276,7 +323,11 @@ mod native_tests {
         click_and_pump(&mut harness, "#disabled-anchor");
         let probe_id = harness.node("#click-probe");
         assert_eq!(
-            harness.base().get_node(probe_id).unwrap().attr("data-clicks".into()),
+            harness
+                .base()
+                .get_node(probe_id)
+                .unwrap()
+                .attr("data-clicks".into()),
             Some("0"),
             "Click on disabled anchor must be suppressed"
         );

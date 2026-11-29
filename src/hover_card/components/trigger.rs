@@ -228,7 +228,9 @@ pub fn HoverCardTrigger(props: HoverCardTriggerProps) -> Element {
     let handle_for_enter = props.handle.as_any().cloned();
     let tid_for_enter = trigger_id.clone();
     let mut inline_pointer_enter = if props.handle.is_none() {
-        runtime.as_ref().map(|rt| rt.trigger_pointer_enter(props.disabled))
+        runtime
+            .as_ref()
+            .map(|rt| rt.trigger_pointer_enter(props.disabled))
     } else {
         None
     };
@@ -236,7 +238,9 @@ pub fn HoverCardTrigger(props: HoverCardTriggerProps) -> Element {
     let handle_for_leave = props.handle.as_any().cloned();
     let tid_for_leave = trigger_id.clone();
     let mut inline_pointer_leave = if props.handle.is_none() {
-        runtime.as_ref().map(|rt| rt.trigger_pointer_leave(props.disabled))
+        runtime
+            .as_ref()
+            .map(|rt| rt.trigger_pointer_leave(props.disabled))
     } else {
         None
     };
@@ -421,11 +425,9 @@ pub fn HoverCardTrigger(props: HoverCardTriggerProps) -> Element {
         base.push(Attribute::new(
             "onclick",
             AttributeValue::Listener(
-                ListenerCallback::<PlatformEventData>::new(
-                    move |evt: Event<PlatformEventData>| {
-                        evt.prevent_default();
-                    },
-                )
+                ListenerCallback::<PlatformEventData>::new(move |evt: Event<PlatformEventData>| {
+                    evt.prevent_default();
+                })
                 .erase(),
             ),
             None,

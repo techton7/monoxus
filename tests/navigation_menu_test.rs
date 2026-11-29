@@ -384,7 +384,10 @@ mod native_tests {
         );
         assert_eq!(harness.attr("#trig-one", "aria-controls"), None);
         assert_eq!(harness.attr("#trig-one", "data-disabled"), None);
-        assert_eq!(harness.attr("#trig-disabled", "data-disabled").as_deref(), Some(""));
+        assert_eq!(
+            harness.attr("#trig-disabled", "data-disabled").as_deref(),
+            Some("")
+        );
         assert!(harness.query("#native-nm-viewport").is_none());
         assert!(harness.query("#native-nm-indicator").is_none());
 
@@ -404,7 +407,9 @@ mod native_tests {
         assert!(harness.query("#native-nm-viewport").is_some());
 
         // content-one has width: 240px; height: 120px; padding: 8px; (content-box -> 256px x 136px offset_rect)
-        let vp_style = harness.attr("#native-nm-viewport", "style").unwrap_or_default();
+        let vp_style = harness
+            .attr("#native-nm-viewport", "style")
+            .unwrap_or_default();
         assert!(
             vp_style.contains("--monoxus-navigation-menu-viewport-width: 256px;"),
             "vp_style={vp_style}"
@@ -416,7 +421,9 @@ mod native_tests {
 
         assert!(harness.query("#native-nm-indicator").is_some());
         assert_eq!(
-            harness.attr("#native-nm-indicator", "data-state").as_deref(),
+            harness
+                .attr("#native-nm-indicator", "data-state")
+                .as_deref(),
             Some("visible")
         );
         let ind_style = harness
@@ -434,7 +441,10 @@ mod native_tests {
             harness.attr("#link-one-a", "aria-current").as_deref(),
             Some("page")
         );
-        assert_eq!(harness.attr("#link-one-a", "data-active").as_deref(), Some(""));
+        assert_eq!(
+            harness.attr("#link-one-a", "data-active").as_deref(),
+            Some("")
+        );
 
         // Switch to trig-two -> indicator tracks offset 112px (100px + 12px gap) and width 140px
         click_and_pump(&mut harness, "#trig-two");
@@ -525,14 +535,26 @@ mod native_tests {
 
         // List roving arrows skip disabled trigger and stop at boundary (non-looping)
         focus_node(&mut harness, "#trig-one");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "trig-two");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "direct-list-link");
 
         // Clamped at end (no wrap)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "direct-list-link");
 
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Home), Code::Home);
@@ -541,11 +563,19 @@ mod native_tests {
         // Open trig-one via Enter, then press ArrowDown entry key -> focuses first tabbable inside content-one
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert!(harness.query("#content-one").is_some());
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "link-one-a");
 
         // 4-way arrow navigation inside content-one
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "btn-one-b");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowUp), Code::ArrowUp);
         assert_native_focus_id(&harness, "link-one-a");
@@ -557,7 +587,11 @@ mod native_tests {
         assert_native_focus_id(&harness, "trig-one");
 
         // Open trig-two via Enter, press Tab -> FocusProxy routes focus into content-two
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "trig-two");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert!(harness.query("#content-two").is_some());
@@ -568,7 +602,11 @@ mod native_tests {
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Tab), Code::Tab);
         assert_native_focus_id(&harness, "input-two");
         // ArrowRight inside <input> is ignored (enable_ignored_element)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "input-two");
 
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Tab), Code::Tab);
@@ -715,7 +753,11 @@ mod native_tests {
 
         // RTL ArrowLeft on m-trig-1 moves forward to m-trig-2
         focus_node(&mut harness, "#m-trig-1");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "m-trig-2");
 
         // Manual mode click toggles m-trig-2 open and closed
@@ -734,7 +776,11 @@ mod native_tests {
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert!(harness.query("#content-one").is_some());
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "link-one-a");
 
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);

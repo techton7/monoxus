@@ -2,9 +2,7 @@ use dioxus::prelude::*;
 use ui_sdk::kernel::{ChangeContext, ChangeReason, ChangeSource};
 
 use crate::foundation::{
-    roving_focus::{
-        Orientation, RovingFocusConfig, RovingFocusRuntime, use_roving_focus_group,
-    },
+    roving_focus::{Orientation, RovingFocusConfig, RovingFocusRuntime, use_roving_focus_group},
     shared::{Direction, ScopeHandle},
     state::{ChangeOutcome, ControllableSignal, sync_signal},
 };
@@ -98,7 +96,10 @@ pub fn use_radio_group_runtime(
 
     sync_signal(&mut rt.root_id, root_id);
     sync_signal(&mut rt.is_controlled, is_controlled);
-    sync_signal(&mut rt.should_render_hidden_inputs, should_render_hidden_inputs);
+    sync_signal(
+        &mut rt.should_render_hidden_inputs,
+        should_render_hidden_inputs,
+    );
     sync_signal(&mut rt.orientation, orientation);
     sync_signal(&mut rt.dir, dir);
     sync_signal(&mut rt.loop_focus, loop_focus);

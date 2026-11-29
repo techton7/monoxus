@@ -43,10 +43,7 @@ pub fn CollapsibleContent(props: CollapsibleContentProps) -> Element {
     let mut published_custom_id: CopyValue<Option<String>> = use_hook(|| CopyValue::new(None));
     {
         let mut cid_sig = ctx.content_id;
-        let prev_own = published_custom_id
-            .try_read()
-            .ok()
-            .and_then(|g| g.clone());
+        let prev_own = published_custom_id.try_read().ok().and_then(|g| g.clone());
         match props.id.as_ref() {
             Some(id) => {
                 sync_signal(&mut cid_sig, Some(id.clone()));
@@ -89,10 +86,7 @@ pub fn CollapsibleContent(props: CollapsibleContentProps) -> Element {
             {
                 *m = false;
             }
-            if let Some(own_id) = published_custom_id
-                .try_read()
-                .ok()
-                .and_then(|g| g.clone())
+            if let Some(own_id) = published_custom_id.try_read().ok().and_then(|g| g.clone())
                 && cid_sig
                     .try_peek()
                     .is_ok_and(|cur| cur.as_deref() == Some(own_id.as_str()))
@@ -115,8 +109,7 @@ pub fn CollapsibleContent(props: CollapsibleContentProps) -> Element {
     };
 
     let css_vars = disclosure.size().map(format_collapsible_css_vars);
-    let base_style =
-        merge_disclosure_styles(None, disclosure.guard_style(), css_vars.as_deref());
+    let base_style = merge_disclosure_styles(None, disclosure.guard_style(), css_vars.as_deref());
 
     let mut base = Vec::with_capacity(9);
     base.push(Attribute::new("id", content_id, None, false));

@@ -434,12 +434,16 @@ fn fm_esc_1_nested_child_and_parent_escape_dismisses_only_child_regardless_of_re
             }
         },
     );
-    register_overlay_escape_handler("fm-esc-1-parent", OverlayLayerSpec::new("fm-esc-1-parent"), {
-        let parent_hits = Rc::clone(&parent_hits);
-        move || {
-            *parent_hits.borrow_mut() += 1;
-        }
-    });
+    register_overlay_escape_handler(
+        "fm-esc-1-parent",
+        OverlayLayerSpec::new("fm-esc-1-parent"),
+        {
+            let parent_hits = Rc::clone(&parent_hits);
+            move || {
+                *parent_hits.borrow_mut() += 1;
+            }
+        },
+    );
 
     let outcome = dispatch_central_escape_event_for_test();
     assert!(outcome.consumed);
@@ -762,8 +766,7 @@ fn sloppy_pointer_down_defer_otherwise_ignore_and_rename_layer_branch_merge() {
     // 1. `Sloppy` outside `pointerdown` (`prevent_default()`) does not double-fire on trailing `click`.
     let mut sloppy_coord = OverlayCoordinator::new();
     sloppy_coord.open_or_promote(
-        OverlayLayerSpec::new("sloppy-layer")
-            .with_outside_press_policy(OutsidePressPolicy::Sloppy),
+        OverlayLayerSpec::new("sloppy-layer").with_outside_press_policy(OutsidePressPolicy::Sloppy),
     );
     let pd = sloppy_coord.handle_pointer_down(Some("outside-btn"));
     assert!(pd.consumed);

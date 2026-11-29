@@ -1,5 +1,5 @@
-use monoxus::foundation::compose::project_attrs_as_child;
 use dioxus::prelude::*;
+use monoxus::foundation::compose::project_attrs_as_child;
 use monoxus::foundation::{
     compose::Slottable,
     shared::{Direction, Orientation, ScopeHandle},
@@ -500,8 +500,7 @@ fn slider_as_child_projection_contract() {
         false,
         50.0,
     );
-    let (target, attrs, _) =
-        project_attrs_as_child(&tick_attrs, "custom-tick", Slottable::new(()));
+    let (target, attrs, _) = project_attrs_as_child(&tick_attrs, "custom-tick", Slottable::new(()));
     assert_eq!(target, "custom-tick");
     assert_eq!(attrs.id(), "proj-tick");
 
@@ -517,11 +516,8 @@ fn slider_as_child_projection_contract() {
         false,
         50.0,
     );
-    let (target, attrs, _) = project_attrs_as_child(
-        &tick_label_attrs,
-        "custom-tick-label",
-        Slottable::new(()),
-    );
+    let (target, attrs, _) =
+        project_attrs_as_child(&tick_label_attrs, "custom-tick-label", Slottable::new(()));
     assert_eq!(target, "custom-tick-label");
     assert_eq!(attrs.id(), "proj-tick-label");
 
@@ -536,11 +532,8 @@ fn slider_as_child_projection_contract() {
         false,
         50.0,
     );
-    let (target, attrs, _) = project_attrs_as_child(
-        &thumb_label_attrs,
-        "custom-thumb-label",
-        Slottable::new(()),
-    );
+    let (target, attrs, _) =
+        project_attrs_as_child(&thumb_label_attrs, "custom-thumb-label", Slottable::new(()));
     assert_eq!(target, "custom-thumb-label");
     assert_eq!(attrs.id(), "proj-thumb-label");
 }
@@ -965,8 +958,15 @@ fn slider_controlled_rejection_keeps_aria_valuenow_and_nan_safety() {
 
     assert_eq!(*proposed.borrow(), vec![SliderValue::Single(26.0)]);
     let (vals, valuenow) = observed.borrow().clone().expect("probe ran");
-    assert_eq!(vals, vec![25.0], "controlled rejection must keep internal values at 25.0");
-    assert_eq!(valuenow, 25.0, "controlled rejection must keep aria-valuenow at 25 with zero 1-frame flash");
+    assert_eq!(
+        vals,
+        vec![25.0],
+        "controlled rejection must keep internal values at 25.0"
+    );
+    assert_eq!(
+        valuenow, 25.0,
+        "controlled rejection must keep aria-valuenow at 25 with zero 1-frame flash"
+    );
 
     // f64::NAN safety: must sanitize to `min` and re-render cleanly without infinite loop.
     #[component]
@@ -1041,12 +1041,18 @@ fn slider_native_controlled_rejection_preserves_aria_valuenow() {
     let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut harness = mount_native_scenario(NativeControlledRejectionScenario);
     assert_eq!(
-        harness.attr("#ctrl-slider-thumb", "aria-valuenow").as_deref(),
+        harness
+            .attr("#ctrl-slider-thumb", "aria-valuenow")
+            .as_deref(),
         Some("25")
     );
 
     focus_node(&mut harness, "#ctrl-slider-thumb");
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowRight),
+        Code::ArrowRight,
+    );
 
     assert_eq!(
         harness.attr("#ctrl-proposed", "data-val").as_deref(),
@@ -1054,7 +1060,9 @@ fn slider_native_controlled_rejection_preserves_aria_valuenow() {
         "on_value_change must emit proposed value 26"
     );
     assert_eq!(
-        harness.attr("#ctrl-slider-thumb", "aria-valuenow").as_deref(),
+        harness
+            .attr("#ctrl-slider-thumb", "aria-valuenow")
+            .as_deref(),
         Some("25"),
         "rejected controlled slider must retain aria-valuenow=25"
     );
@@ -1120,13 +1128,26 @@ fn slider_native_post_mount_prop_updates_and_disabled_guard() {
     let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut harness = mount_native_scenario(PostMountSliderScenario);
 
-    assert_eq!(harness.attr("#fm-w2-sld-thumb", "aria-valuemin").as_deref(), Some("0"));
-    assert_eq!(harness.attr("#fm-w2-sld-thumb", "aria-valuemax").as_deref(), Some("100"));
-    assert_eq!(harness.attr("#fm-w2-sld-thumb", "aria-valuenow").as_deref(), Some("50"));
+    assert_eq!(
+        harness.attr("#fm-w2-sld-thumb", "aria-valuemin").as_deref(),
+        Some("0")
+    );
+    assert_eq!(
+        harness.attr("#fm-w2-sld-thumb", "aria-valuemax").as_deref(),
+        Some("100")
+    );
+    assert_eq!(
+        harness.attr("#fm-w2-sld-thumb", "aria-valuenow").as_deref(),
+        Some("50")
+    );
     assert_eq!(harness.attr("#fm-w2-sld-thumb", "data-disabled"), None);
 
     focus_node(&mut harness, "#fm-w2-sld-thumb");
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowRight),
+        Code::ArrowRight,
+    );
     assert_eq!(
         harness.attr("#fm-w2-sld-thumb", "aria-valuenow").as_deref(),
         Some("55"),
@@ -1162,7 +1183,11 @@ fn slider_native_post_mount_prop_updates_and_disabled_guard() {
 
     // Keyboard stepping must be blocked once disabled.
     focus_node(&mut harness, "#fm-w2-sld-thumb");
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowRight),
+        Code::ArrowRight,
+    );
     assert_eq!(
         harness.attr("#fm-w2-sld-thumb", "aria-valuenow").as_deref(),
         Some("55"),

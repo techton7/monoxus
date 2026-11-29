@@ -84,11 +84,8 @@ fn range_calendar_public_contracts_and_as_child() {
         &cell,
         true,
     );
-    let (_, proj, _) = monoxus::foundation::compose::project_attrs_as_child(
-        &day,
-        "div",
-        Slottable::new("10"),
-    );
+    let (_, proj, _) =
+        monoxus::foundation::compose::project_attrs_as_child(&day, "div", Slottable::new("10"));
     assert_eq!(proj, day);
 }
 
@@ -400,12 +397,16 @@ mod native_tests {
 
         // Shared parts emit data-range-calendar-* attributes
         assert_eq!(
-            harness.attr("#rc-header", "data-range-calendar-header").as_deref(),
+            harness
+                .attr("#rc-header", "data-range-calendar-header")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#rc-header", "data-calendar-header"), None);
         assert_eq!(
-            harness.attr("#rc-month-sel", "data-range-calendar-month-select").as_deref(),
+            harness
+                .attr("#rc-month-sel", "data-range-calendar-month-select")
+                .as_deref(),
             Some("")
         );
 
@@ -446,17 +447,26 @@ mod native_tests {
             harness.attr("#rc-probe", "data-end").as_deref(),
             Some("2024-01-10")
         );
-        assert_eq!(harness.attr("#rc-probe", "data-commits").as_deref(), Some("1"));
         assert_eq!(
-            harness.attr("#rc-day-2024-01-06", "data-selection-start").as_deref(),
+            harness.attr("#rc-probe", "data-commits").as_deref(),
+            Some("1")
+        );
+        assert_eq!(
+            harness
+                .attr("#rc-day-2024-01-06", "data-selection-start")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#rc-day-2024-01-08", "data-range-middle").as_deref(),
+            harness
+                .attr("#rc-day-2024-01-08", "data-range-middle")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#rc-day-2024-01-10", "data-selection-end").as_deref(),
+            harness
+                .attr("#rc-day-2024-01-10", "data-selection-end")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
@@ -514,7 +524,11 @@ mod native_tests {
             Some("2024-01-08")
         );
         focus_node(&mut harness, "#rc-ro-day-2024-01-05");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "rc-ro-day-2024-01-06");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert_eq!(
@@ -528,10 +542,7 @@ mod native_tests {
     }
 
     #[component]
-    fn NativeRangeCustomSelect(
-        attrs: Vec<Attribute>,
-        trigger_tag: &'static str,
-    ) -> Element {
+    fn NativeRangeCustomSelect(attrs: Vec<Attribute>, trigger_tag: &'static str) -> Element {
         let ctx = use_range_calendar_context();
         let is_month = trigger_tag.contains("month");
         let is_disabled = attrs.iter().any(|a| a.name == "disabled");
@@ -747,30 +758,43 @@ mod native_tests {
         let mut harness = mount_native_scenario(NativeRangeCustomSelectScenario);
 
         let month_trigger = "[data-range-select-slot='rc-custom-month'] [role='combobox']";
-        let month_value = "[data-range-select-slot='rc-custom-month'] [role='combobox'] [data-placeholder]";
+        let month_value =
+            "[data-range-select-slot='rc-custom-month'] [role='combobox'] [data-placeholder]";
         let year_trigger = "[data-range-select-slot='rc-custom-year'] [role='combobox']";
-        let year_value = "[data-range-select-slot='rc-custom-year'] [role='combobox'] [data-placeholder]";
+        let year_value =
+            "[data-range-select-slot='rc-custom-year'] [role='combobox'] [data-placeholder]";
         let dis_month_trigger = "[data-range-select-slot='rc-custom-dis-month'] [role='combobox']";
         let dis_year_trigger = "[data-range-select-slot='rc-custom-dis-year'] [role='combobox']";
 
         assert_eq!(harness.text_content("#rc-custom-heading"), "May 2024");
         assert_eq!(harness.text_content(month_value), "May");
         assert_eq!(harness.text_content(year_value), "2024");
-        assert_eq!(harness.attr("#rc-ctx-probe", "data-month").as_deref(), Some("5"));
-        assert_eq!(harness.attr("#rc-ctx-probe", "data-year").as_deref(), Some("2024"));
+        assert_eq!(
+            harness.attr("#rc-ctx-probe", "data-month").as_deref(),
+            Some("5")
+        );
+        assert_eq!(
+            harness.attr("#rc-ctx-probe", "data-year").as_deref(),
+            Some("2024")
+        );
         assert_eq!(
             harness.attr("#rc-ctx-probe", "data-month-opts").as_deref(),
             Some("12")
         );
         assert_eq!(
             harness.attr("#rc-ctx-probe", "data-year-opts").as_deref(),
-            harness.attr("#rc-ctx-probe", "data-default-years").as_deref()
+            harness
+                .attr("#rc-ctx-probe", "data-default-years")
+                .as_deref()
         );
 
         // Select August (8)
         click_and_pump(&mut harness, month_trigger);
         advance_frame_and_pump(&mut harness, 0.02);
-        click_and_pump(&mut harness, "[role='listbox'] [role='option'][data-value='8']");
+        click_and_pump(
+            &mut harness,
+            "[role='listbox'] [role='option'][data-value='8']",
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.25);
         assert_eq!(harness.text_content("#rc-custom-heading"), "August 2024");
@@ -780,7 +804,10 @@ mod native_tests {
         // Select 2023 (visible above 2024 in scrollable 111-year viewport)
         click_and_pump(&mut harness, year_trigger);
         advance_frame_and_pump(&mut harness, 0.02);
-        click_and_pump(&mut harness, "[role='listbox'] [role='option'][data-value='2023']");
+        click_and_pump(
+            &mut harness,
+            "[role='listbox'] [role='option'][data-value='2023']",
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.25);
         assert_eq!(harness.text_content("#rc-custom-heading"), "August 2023");
@@ -789,7 +816,10 @@ mod native_tests {
         // Select December (12), click Next -> January 2024 & reactive sync
         click_and_pump(&mut harness, month_trigger);
         advance_frame_and_pump(&mut harness, 0.02);
-        click_and_pump(&mut harness, "[role='listbox'] [role='option'][data-value='12']");
+        click_and_pump(
+            &mut harness,
+            "[role='listbox'] [role='option'][data-value='12']",
+        );
         advance_frame_and_pump(&mut harness, 0.02);
         advance_frame_and_pump(&mut harness, 0.25);
         click_and_pump(&mut harness, "#rc-custom-next");
@@ -965,13 +995,20 @@ mod native_tests {
             harness.attr("#rc-pred-probe", "data-end").as_deref(),
             Some("2024-01-15")
         );
-        assert_eq!(harness.attr("#rc-pred-cell-2024-01-12", "data-disabled"), None);
         assert_eq!(
-            harness.attr("#rc-pred-cell-2024-01-25", "data-disabled").as_deref(),
+            harness.attr("#rc-pred-cell-2024-01-12", "data-disabled"),
+            None
+        );
+        assert_eq!(
+            harness
+                .attr("#rc-pred-cell-2024-01-25", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#rc-pred-cell-2024-01-26", "data-unavailable").as_deref(),
+            harness
+                .attr("#rc-pred-cell-2024-01-26", "data-unavailable")
+                .as_deref(),
             Some("")
         );
 
@@ -980,19 +1017,31 @@ mod native_tests {
 
         // Cell attributes update immediately AND exclude_disabled reconciles (clears) the active range
         assert_eq!(
-            harness.attr("#rc-pred-cell-2024-01-12", "data-disabled").as_deref(),
+            harness
+                .attr("#rc-pred-cell-2024-01-12", "data-disabled")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#rc-pred-day-2024-01-12", "aria-disabled").as_deref(),
+            harness
+                .attr("#rc-pred-day-2024-01-12", "aria-disabled")
+                .as_deref(),
             Some("true")
         );
-        assert_eq!(harness.attr("#rc-pred-cell-2024-01-25", "data-disabled"), None);
         assert_eq!(
-            harness.attr("#rc-pred-cell-2024-01-18", "data-unavailable").as_deref(),
+            harness.attr("#rc-pred-cell-2024-01-25", "data-disabled"),
+            None
+        );
+        assert_eq!(
+            harness
+                .attr("#rc-pred-cell-2024-01-18", "data-unavailable")
+                .as_deref(),
             Some("")
         );
-        assert_eq!(harness.attr("#rc-pred-cell-2024-01-26", "data-unavailable"), None);
+        assert_eq!(
+            harness.attr("#rc-pred-cell-2024-01-26", "data-unavailable"),
+            None
+        );
         assert_eq!(
             harness.attr("#rc-pred-probe", "data-start").as_deref(),
             Some("")

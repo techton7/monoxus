@@ -1,6 +1,6 @@
-use monoxus::foundation::compose::project_attrs_as_child;
 use dioxus::prelude::*;
 use monoxus::foundation::compose::Slottable;
+use monoxus::foundation::compose::project_attrs_as_child;
 use monoxus::foundation::shared::{Direction, Orientation};
 use monoxus::scroll_area::*;
 
@@ -133,11 +133,8 @@ fn test_scroll_area_scroll_and_auto_modes_render() {
 #[test]
 fn test_scroll_area_as_child_projections() {
     let root_attrs = ScrollAreaRootAttributes::new("p-root").with_dir(Some(Direction::Ltr));
-    let (target, attrs, content) = project_attrs_as_child(
-        &root_attrs,
-        "div-target",
-        Slottable::new("inner-content"),
-    );
+    let (target, attrs, content) =
+        project_attrs_as_child(&root_attrs, "div-target", Slottable::new("inner-content"));
     assert_eq!(target, "div-target");
     assert_eq!(attrs.id(), "p-root");
     assert_eq!(attrs.dir_str(), Some("ltr"));
@@ -496,13 +493,17 @@ mod native_w2_scroll_tests {
 
         // Post-mount scroll_hide_delay mutation propagates reactively through ScrollAreaContext
         assert_eq!(
-            harness.attr("#scr-react-probe", "data-hide-delay").as_deref(),
+            harness
+                .attr("#scr-react-probe", "data-hide-delay")
+                .as_deref(),
             Some("600"),
             "FM-W2-SCR: initial scroll_hide_delay must be 600ms"
         );
         click_and_pump(&mut harness, "#scr-set-delay-150");
         assert_eq!(
-            harness.attr("#scr-react-probe", "data-hide-delay").as_deref(),
+            harness
+                .attr("#scr-react-probe", "data-hide-delay")
+                .as_deref(),
             Some("150"),
             "FM-W2-SCR: post-mount scroll_hide_delay mutation must propagate reactively"
         );

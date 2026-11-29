@@ -186,26 +186,22 @@ fn hover_card_as_child_projection_and_content_static_attributes() {
     );
 
     let trigger_attrs = card.trigger(None, None, None, false);
-    let (_, proj_trigger, _) =
-        project_attrs_as_child(&trigger_attrs, "a", Slottable::new(()));
+    let (_, proj_trigger, _) = project_attrs_as_child(&trigger_attrs, "a", Slottable::new(()));
     assert_eq!(proj_trigger.data_state(), &DataState::Open);
 
     let content_attrs = card.content();
     assert_eq!(content_attrs.tabindex(), -1);
     assert_eq!(content_attrs.data_side(), "top");
     assert_eq!(content_attrs.data_align(), "start");
-    let (_, proj_content, _) =
-        project_attrs_as_child(&content_attrs, "div", Slottable::new(()));
+    let (_, proj_content, _) = project_attrs_as_child(&content_attrs, "div", Slottable::new(()));
     assert_eq!(proj_content.data_monoxus_hover_card_content(), "");
 
     let static_attrs = card.content_static();
-    let (_, proj_static, _) =
-        project_attrs_as_child(&static_attrs, "div", Slottable::new(()));
+    let (_, proj_static, _) = project_attrs_as_child(&static_attrs, "div", Slottable::new(()));
     assert_eq!(proj_static.tabindex(), -1);
 
     let arrow_attrs = card.arrow();
-    let (_, proj_arrow, _) =
-        project_attrs_as_child(&arrow_attrs, "svg", Slottable::new(()));
+    let (_, proj_arrow, _) = project_attrs_as_child(&arrow_attrs, "svg", Slottable::new(()));
     assert_eq!(proj_arrow.data_side(), "top");
     assert_eq!(proj_arrow.data_monoxus_hover_card_arrow(), "");
 }

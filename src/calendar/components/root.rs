@@ -332,7 +332,11 @@ pub(crate) fn render_calendar_root(props: CalendarRootProps) -> Element {
 
     {
         fn build_cal_snap(rt: &CalendarRuntime) -> ComponentSnapshot {
-            let cur_mode = rt.def.try_peek().map(|d| d.mode).unwrap_or(CalendarMode::Single);
+            let cur_mode = rt
+                .def
+                .try_peek()
+                .map(|d| d.mode)
+                .unwrap_or(CalendarMode::Single);
             let cur_ph = rt
                 .placeholder
                 .try_peek()
@@ -411,119 +415,121 @@ pub(crate) fn render_calendar_root(props: CalendarRootProps) -> Element {
                 Rc::new(move |dispatch| {
                     let mut rt = rt_handle.clone();
                     match dispatch.action.as_str() {
-                    "set" => {
-                        let cur_mode = rt
-                            .def
-                            .try_peek()
-                            .map(|d| d.mode)
-                            .unwrap_or(CalendarMode::Single);
-                        match cur_mode {
-                            CalendarMode::Single => {
-                                let arg = dispatch
-                                    .args
-                                    .get("value")
-                                    .or_else(|| dispatch.args.get("date"));
-                                match arg {
-                                    Some(SnapshotValue::Null) => {
-                                        let outcome =
-                                            rt.value_ctl.set_with_context(None, dispatch.ctx);
-                                        DispatchExecResult::ok()
-                                            .with_canceled(outcome.is_canceled())
-                                    }
-                                    Some(SnapshotValue::Text(raw)) => {
-                                        let Some(date) = CalendarDate::from_iso_str(raw.trim())
-                                        else {
-                                            return DispatchExecResult::ok().with_host_error(
-                                                format!("invalid ISO date: {raw}"),
-                                            );
-                                        };
-                                        let outcome = rt
-                                            .value_ctl
-                                            .set_with_context(Some(date), dispatch.ctx);
-                                        if outcome.is_canceled() {
-                                            return DispatchExecResult::ok().with_canceled(true);
-                                        }
-                                        if outcome.is_committed() {
-                                            rt.set_placeholder(date);
-                                        }
-                                        DispatchExecResult::ok()
-                                    }
-                                    _ => DispatchExecResult::ok()
-                                        .with_host_error("missing ISO date argument `value`"),
-                                }
-                            }
-                            CalendarMode::Multiple => {
-                                let parsed: Result<Vec<CalendarDate>, String> =
-                                    if let Some(SnapshotValue::List(items)) = dispatch
-                                        .args
-                                        .get("values")
-                                        .or_else(|| dispatch.args.get("value"))
-                                    {
-                                        items
-                                            .iter()
-                                            .map(|item| match item {
-                                                SnapshotValue::Text(raw) => {
-                                                    CalendarDate::from_iso_str(raw.trim())
-                                                        .ok_or_else(|| {
-                                                            format!("invalid ISO date: {raw}")
-                                                        })
-                                                }
-                                                _ => Err(String::from(
-                                                    "expected ISO date strings in `values`",
-                                                )),
-                                            })
-                                            .collect()
-                                    } else if let Some(SnapshotValue::Text(raw)) = dispatch
+                        "set" => {
+                            let cur_mode = rt
+                                .def
+                                .try_peek()
+                                .map(|d| d.mode)
+                                .unwrap_or(CalendarMode::Single);
+                            match cur_mode {
+                                CalendarMode::Single => {
+                                    let arg = dispatch
                                         .args
                                         .get("value")
-                                        .or_else(|| dispatch.args.get("date"))
-                                    {
-                                        CalendarDate::from_iso_str(raw.trim())
-                                            .map(|d| vec![d])
-                                            .ok_or_else(|| format!("invalid ISO date: {raw}"))
-                                    } else {
-                                        Err(String::from(
-                                            "missing ISO date argument `value` or `values`",
-                                        ))
-                                    };
-                                match parsed {
-                                    Ok(dates) => {
-                                        let last = dates.last().copied();
-                                        let outcome =
-                                            rt.values_ctl.set_with_context(dates, dispatch.ctx);
-                                        if outcome.is_canceled() {
-                                            return DispatchExecResult::ok().with_canceled(true);
+                                        .or_else(|| dispatch.args.get("date"));
+                                    match arg {
+                                        Some(SnapshotValue::Null) => {
+                                            let outcome =
+                                                rt.value_ctl.set_with_context(None, dispatch.ctx);
+                                            DispatchExecResult::ok()
+                                                .with_canceled(outcome.is_canceled())
                                         }
-                                        if outcome.is_committed()
-                                            && let Some(d) = last
-                                        {
-                                            rt.set_placeholder(d);
+                                        Some(SnapshotValue::Text(raw)) => {
+                                            let Some(date) = CalendarDate::from_iso_str(raw.trim())
+                                            else {
+                                                return DispatchExecResult::ok().with_host_error(
+                                                    format!("invalid ISO date: {raw}"),
+                                                );
+                                            };
+                                            let outcome = rt
+                                                .value_ctl
+                                                .set_with_context(Some(date), dispatch.ctx);
+                                            if outcome.is_canceled() {
+                                                return DispatchExecResult::ok()
+                                                    .with_canceled(true);
+                                            }
+                                            if outcome.is_committed() {
+                                                rt.set_placeholder(date);
+                                            }
+                                            DispatchExecResult::ok()
                                         }
-                                        DispatchExecResult::ok()
+                                        _ => DispatchExecResult::ok()
+                                            .with_host_error("missing ISO date argument `value`"),
                                     }
-                                    Err(err) => DispatchExecResult::ok().with_host_error(err),
+                                }
+                                CalendarMode::Multiple => {
+                                    let parsed: Result<Vec<CalendarDate>, String> =
+                                        if let Some(SnapshotValue::List(items)) = dispatch
+                                            .args
+                                            .get("values")
+                                            .or_else(|| dispatch.args.get("value"))
+                                        {
+                                            items
+                                                .iter()
+                                                .map(|item| match item {
+                                                    SnapshotValue::Text(raw) => {
+                                                        CalendarDate::from_iso_str(raw.trim())
+                                                            .ok_or_else(|| {
+                                                                format!("invalid ISO date: {raw}")
+                                                            })
+                                                    }
+                                                    _ => Err(String::from(
+                                                        "expected ISO date strings in `values`",
+                                                    )),
+                                                })
+                                                .collect()
+                                        } else if let Some(SnapshotValue::Text(raw)) = dispatch
+                                            .args
+                                            .get("value")
+                                            .or_else(|| dispatch.args.get("date"))
+                                        {
+                                            CalendarDate::from_iso_str(raw.trim())
+                                                .map(|d| vec![d])
+                                                .ok_or_else(|| format!("invalid ISO date: {raw}"))
+                                        } else {
+                                            Err(String::from(
+                                                "missing ISO date argument `value` or `values`",
+                                            ))
+                                        };
+                                    match parsed {
+                                        Ok(dates) => {
+                                            let last = dates.last().copied();
+                                            let outcome =
+                                                rt.values_ctl.set_with_context(dates, dispatch.ctx);
+                                            if outcome.is_canceled() {
+                                                return DispatchExecResult::ok()
+                                                    .with_canceled(true);
+                                            }
+                                            if outcome.is_committed()
+                                                && let Some(d) = last
+                                            {
+                                                rt.set_placeholder(d);
+                                            }
+                                            DispatchExecResult::ok()
+                                        }
+                                        Err(err) => DispatchExecResult::ok().with_host_error(err),
+                                    }
                                 }
                             }
                         }
-                    }
-                    "clear" => {
-                        let cur_mode = rt
-                            .def
-                            .try_peek()
-                            .map(|d| d.mode)
-                            .unwrap_or(CalendarMode::Single);
-                        let outcome = match cur_mode {
-                            CalendarMode::Single => {
-                                rt.value_ctl.set_with_context(None, dispatch.ctx)
-                            }
-                            CalendarMode::Multiple => {
-                                rt.values_ctl.set_with_context(Vec::new(), dispatch.ctx)
-                            }
-                        };
-                        DispatchExecResult::ok().with_canceled(outcome.is_canceled())
-                    }
-                    other => DispatchExecResult::ok()
-                        .with_host_error(format!("unsupported calendar action: {other}")),
+                        "clear" => {
+                            let cur_mode = rt
+                                .def
+                                .try_peek()
+                                .map(|d| d.mode)
+                                .unwrap_or(CalendarMode::Single);
+                            let outcome = match cur_mode {
+                                CalendarMode::Single => {
+                                    rt.value_ctl.set_with_context(None, dispatch.ctx)
+                                }
+                                CalendarMode::Multiple => {
+                                    rt.values_ctl.set_with_context(Vec::new(), dispatch.ctx)
+                                }
+                            };
+                            DispatchExecResult::ok().with_canceled(outcome.is_canceled())
+                        }
+                        other => DispatchExecResult::ok()
+                            .with_host_error(format!("unsupported calendar action: {other}")),
                     }
                 })
             },
@@ -553,7 +559,12 @@ pub(crate) fn render_calendar_root(props: CalendarRootProps) -> Element {
     let mut base_attrs = Vec::with_capacity(8);
     base_attrs.push(Attribute::new("id", root_attrs.id, None, false));
     base_attrs.push(Attribute::new("role", root_attrs.role, None, false));
-    base_attrs.push(Attribute::new("aria-label", root_attrs.aria_label, None, false));
+    base_attrs.push(Attribute::new(
+        "aria-label",
+        root_attrs.aria_label,
+        None,
+        false,
+    ));
     base_attrs.push(Attribute::new("dir", root_attrs.dir, None, false));
     push_attr_opt(
         &mut base_attrs,

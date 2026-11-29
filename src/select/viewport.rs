@@ -317,33 +317,37 @@ pub fn SelectViewport(props: SelectViewportProps) -> Element {
         let rt = ctx.runtime.clone();
         let sg = Rc::clone(&scroll_guard);
         let rg = Rc::clone(&resize_guard);
-        use_effect(use_reactive((&vp_id, &is_open, &reg_sig), move |(id, open, _)| {
-            if !open {
-                let prev_s = std::mem::replace(&mut *sg.borrow_mut(), WatcherGuard::noop());
+        use_effect(use_reactive(
+            (&vp_id, &is_open, &reg_sig),
+            move |(id, open, _)| {
+                if !open {
+                    let prev_s = std::mem::replace(&mut *sg.borrow_mut(), WatcherGuard::noop());
+                    prev_s.stop();
+                    let prev_r = std::mem::replace(&mut *rg.borrow_mut(), WatcherGuard::noop());
+                    prev_r.stop();
+                    return;
+                }
+                rt.sync_viewport_scroll_state();
+                let rt_scroll = rt.clone();
+                let next_s =
+                    crate::foundation::browser::start_element_scroll_monitor(&id, move || {
+                        rt_scroll.sync_viewport_scroll_state();
+                    });
+                let prev_s = std::mem::replace(&mut *sg.borrow_mut(), next_s);
                 prev_s.stop();
-                let prev_r = std::mem::replace(&mut *rg.borrow_mut(), WatcherGuard::noop());
-                prev_r.stop();
-                return;
-            }
-            rt.sync_viewport_scroll_state();
-            let rt_scroll = rt.clone();
-            let next_s = crate::foundation::browser::start_element_scroll_monitor(&id, move || {
-                rt_scroll.sync_viewport_scroll_state();
-            });
-            let prev_s = std::mem::replace(&mut *sg.borrow_mut(), next_s);
-            prev_s.stop();
 
-            let rt_resize = rt.clone();
-            let next_r = crate::foundation::browser::start_resize_monitor(
-                &id,
-                ResizeObserverBox::BorderBox,
-                move |_| {
-                    rt_resize.sync_viewport_scroll_state();
-                },
-            );
-            let prev_r = std::mem::replace(&mut *rg.borrow_mut(), next_r);
-            prev_r.stop();
-        }));
+                let rt_resize = rt.clone();
+                let next_r = crate::foundation::browser::start_resize_monitor(
+                    &id,
+                    ResizeObserverBox::BorderBox,
+                    move |_| {
+                        rt_resize.sync_viewport_scroll_state();
+                    },
+                );
+                let prev_r = std::mem::replace(&mut *rg.borrow_mut(), next_r);
+                prev_r.stop();
+            },
+        ));
     }
 
     {
@@ -410,10 +414,7 @@ fn start_auto_scroll_loop(
     step_y: f64,
     is_up: bool,
 ) {
-    let next_gen = gen_slot
-        .try_read()
-        .map(|g| g.wrapping_add(1))
-        .unwrap_or(1);
+    let next_gen = gen_slot.try_read().map(|g| g.wrapping_add(1)).unwrap_or(1);
     let _ = gen_slot.try_write().map(|mut g| *g = next_gen);
 
     crate::foundation::browser::spawn_root_task(async move {
@@ -437,10 +438,7 @@ fn start_auto_scroll_loop(
 }
 
 fn stop_auto_scroll_loop(mut gen_slot: CopyValue<u64>) {
-    let next_gen = gen_slot
-        .try_read()
-        .map(|g| g.wrapping_add(1))
-        .unwrap_or(1);
+    let next_gen = gen_slot.try_read().map(|g| g.wrapping_add(1)).unwrap_or(1);
     let _ = gen_slot.try_write().map(|mut g| *g = next_gen);
 }
 

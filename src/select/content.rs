@@ -93,12 +93,15 @@ pub(crate) fn render_select_surface(spec: SelectSurfaceSpec) -> Element {
     // Static readiness synchronization.
     let is_floating = spec.is_floating;
     let readiness_runtime = ctx.runtime.clone();
-    use_effect(use_reactive((&is_open, &should_render), move |(open, renderable)| {
-        if !is_floating && open && renderable {
-            let mut readiness = readiness_runtime.state.fallback_readiness;
-            sync_signal(&mut readiness, FloatingReadiness::Ready);
-        }
-    }));
+    use_effect(use_reactive(
+        (&is_open, &should_render),
+        move |(open, renderable)| {
+            if !is_floating && open && renderable {
+                let mut readiness = readiness_runtime.state.fallback_readiness;
+                sync_signal(&mut readiness, FloatingReadiness::Ready);
+            }
+        },
+    ));
 
     // Align focus & scroll highlighted item into view once open and ready.
     let readiness_now = ctx.runtime.content_readiness();
@@ -129,13 +132,16 @@ pub(crate) fn render_select_surface(spec: SelectSurfaceSpec) -> Element {
 
     // Prevent overflow text selection while open (floating SelectContent).
     let prev_sel = spec.is_floating && spec.prevent_overflow_text_selection;
-    use_effect(use_reactive((&is_open, &prev_sel), move |(open, enabled)| {
-        if open && enabled {
-            crate::foundation::browser::set_body_user_select_none();
-        } else {
-            crate::foundation::browser::restore_body_user_select();
-        }
-    }));
+    use_effect(use_reactive(
+        (&is_open, &prev_sel),
+        move |(open, enabled)| {
+            if open && enabled {
+                crate::foundation::browser::set_body_user_select_none();
+            } else {
+                crate::foundation::browser::restore_body_user_select();
+            }
+        },
+    ));
 
     // Synchronize mounted DOM order when open or registry changes.
     let order_cid = content_id.clone();

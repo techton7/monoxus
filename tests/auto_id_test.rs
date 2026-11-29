@@ -17,19 +17,14 @@ use monoxus::{
         AccordionTrigger,
     },
     alert_dialog::AlertDialogRoot,
-    collapsible::{
-        CollapsibleContent, CollapsibleContext, CollapsibleRoot, CollapsibleTrigger,
-    },
+    collapsible::{CollapsibleContent, CollapsibleContext, CollapsibleRoot, CollapsibleTrigger},
     dialog::{
         DialogClose, DialogContent, DialogContext, DialogDescription, DialogOverlay, DialogPortal,
         DialogRoot, DialogTitle, DialogTrigger,
     },
-    popover::{
-        PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger,
-    },
+    popover::{PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger},
     scroll_area::{
-        ScrollAreaContext, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb,
-        ScrollAreaViewport,
+        ScrollAreaContext, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport,
     },
     select::{
         SelectContent, SelectContext, SelectItem, SelectItemData, SelectPortal, SelectRoot,
@@ -103,10 +98,7 @@ fn TabsIdProbe(label: String, sink: CollectedIds) -> Element {
 #[component]
 fn ToggleGroupIdProbe(label: String, sink: CollectedIds) -> Element {
     let ctx = use_context::<ToggleGroupContext>();
-    sink.record(
-        &label,
-        ctx.runtime.root_attributes(None).id().to_string(),
-    );
+    sink.record(&label, ctx.runtime.root_attributes(None).id().to_string());
     rsx! {}
 }
 
@@ -168,7 +160,11 @@ fn fm_aid_1_vdom_dual_instance_unique_ids() {
     dom.rebuild_in_place();
 
     let entries = sink.entries();
-    assert_eq!(entries.len(), 20, "expected 20 probed IDs across 10 dual sites");
+    assert_eq!(
+        entries.len(),
+        20,
+        "expected 20 probed IDs across 10 dual sites"
+    );
 
     let mut seen = HashSet::new();
     for (label, id) in &entries {
@@ -256,10 +252,7 @@ mod native_auto_id_tests {
         for id in ids {
             *counts.entry(id).or_insert(0) += 1;
         }
-        let duplicates: Vec<_> = counts
-            .into_iter()
-            .filter(|(_, count)| *count > 1)
-            .collect();
+        let duplicates: Vec<_> = counts.into_iter().filter(|(_, count)| *count > 1).collect();
         assert!(
             duplicates.is_empty(),
             "{context}: found duplicate DOM id attributes: {duplicates:?}"
@@ -518,10 +511,10 @@ mod native_auto_id_tests {
             (".tg-1-item", ".tg-2-item", "ToggleGroupItem"),
             (".tt-1-trigger", ".tt-2-trigger", "TooltipTrigger"),
         ] {
-            let id_a = attr_of(&harness, a, "id")
-                .unwrap_or_else(|| panic!("missing id on {a} ({label})"));
-            let id_b = attr_of(&harness, b, "id")
-                .unwrap_or_else(|| panic!("missing id on {b} ({label})"));
+            let id_a =
+                attr_of(&harness, a, "id").unwrap_or_else(|| panic!("missing id on {a} ({label})"));
+            let id_b =
+                attr_of(&harness, b, "id").unwrap_or_else(|| panic!("missing id on {b} ({label})"));
             assert_ne!(id_a, id_b, "sibling {label} DOM ids must differ");
         }
 

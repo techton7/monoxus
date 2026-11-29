@@ -299,12 +299,7 @@ pub struct MenuItemAttributes {
 }
 
 impl MenuItemAttributes {
-    pub fn from_parts(
-        id: String,
-        disabled: bool,
-        highlighted: bool,
-        variant: MenuVariant,
-    ) -> Self {
+    pub fn from_parts(id: String, disabled: bool, highlighted: bool, variant: MenuVariant) -> Self {
         Self::from(ui_sdk::menu::attrs::MenuItemAttributes::from_parts(
             id,
             disabled,

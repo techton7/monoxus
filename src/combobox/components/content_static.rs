@@ -1,15 +1,8 @@
 use dioxus::prelude::*;
 
-use crate::foundation::{
-    overlay::DismissBehavior,
-    shared::EscapeKeyDownEvent,
-    state::sync_signal,
-};
+use crate::foundation::{overlay::DismissBehavior, shared::EscapeKeyDownEvent, state::sync_signal};
 
-use crate::combobox::{
-    monitors::ComboboxInteractOutsideEvent,
-    runtime::use_combobox_context,
-};
+use crate::combobox::{monitors::ComboboxInteractOutsideEvent, runtime::use_combobox_context};
 
 use super::content::{ComboboxChildRenderer, ComboboxSurfaceSpec, render_combobox_surface};
 

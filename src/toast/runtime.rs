@@ -680,10 +680,7 @@ pub mod toast {
 
     fn finalize_expired_toast(id: ToastId, generation: u64, emptied: bool) {
         if emptied {
-            crate::toast::hotkey::handle_post_dismiss_focus(
-                Some(id),
-                "monoxus-toast-viewport",
-            );
+            crate::toast::hotkey::handle_post_dismiss_focus(Some(id), "monoxus-toast-viewport");
         }
         spawn_root_task(async move {
             wait_for_unmount_delay().await;
@@ -796,8 +793,7 @@ pub mod toast {
                                     item.last_started_at = now;
                                     item.remaining_duration =
                                         item.remaining_duration.saturating_sub(frame.delta);
-                                    if item.remaining_duration.is_zero()
-                                        || item.duration.is_zero()
+                                    if item.remaining_duration.is_zero() || item.duration.is_zero()
                                     {
                                         let auto_close_cb = item.meta.on_auto_close;
                                         let emptied =
@@ -876,10 +872,7 @@ pub mod toast {
                 }
                 drop(store);
                 if emptied {
-                    crate::toast::hotkey::handle_post_dismiss_focus(
-                        id,
-                        "monoxus-toast-viewport",
-                    );
+                    crate::toast::hotkey::handle_post_dismiss_focus(id, "monoxus-toast-viewport");
                 }
                 spawn_root_task(async move {
                     wait_for_unmount_delay().await;
@@ -902,10 +895,7 @@ pub mod toast {
             }
             drop(store);
             if emptied {
-                crate::toast::hotkey::handle_post_dismiss_focus(
-                    None,
-                    "monoxus-toast-viewport",
-                );
+                crate::toast::hotkey::handle_post_dismiss_focus(None, "monoxus-toast-viewport");
             }
             for (active_id, generation) in active_targets {
                 spawn_root_task(async move {

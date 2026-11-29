@@ -1,6 +1,6 @@
-use monoxus::foundation::compose::project_attrs_as_child;
 use dioxus::prelude::*;
 use monoxus::command::*;
+use monoxus::foundation::compose::project_attrs_as_child;
 use monoxus::foundation::{compose::Slottable, shared::ScopeHandle};
 
 #[test]
@@ -33,7 +33,10 @@ fn test_command_parts_and_relationships_contract() {
     assert_eq!(rels.label_id(), scope.qualify("label"));
     assert_eq!(rels.list_id(), scope.qualify("list"));
     assert_eq!(rels.viewport_id(), scope.qualify("viewport"));
-    assert_eq!(rels.group_id("suggestions"), scope.qualify("group-suggestions"));
+    assert_eq!(
+        rels.group_id("suggestions"),
+        scope.qualify("group-suggestions")
+    );
     assert_eq!(
         rels.group_heading_id("suggestions"),
         scope.qualify("group-heading-suggestions")
@@ -116,10 +119,38 @@ fn test_command_keyboard_navigation_1d_vim_group_jump_and_2d_grid() {
     let mut reg = CommandRegistry::new();
     reg.register_group("g1".into(), "g1".into(), None, false);
     reg.register_group("g2".into(), "g2".into(), None, false);
-    reg.register_item("one".into(), "i1".into(), Some("g1".into()), false, false, vec![]);
-    reg.register_item("two".into(), "i2".into(), Some("g1".into()), true, false, vec![]);
-    reg.register_item("three".into(), "i3".into(), Some("g1".into()), false, false, vec![]);
-    reg.register_item("four".into(), "i4".into(), Some("g2".into()), false, false, vec![]);
+    reg.register_item(
+        "one".into(),
+        "i1".into(),
+        Some("g1".into()),
+        false,
+        false,
+        vec![],
+    );
+    reg.register_item(
+        "two".into(),
+        "i2".into(),
+        Some("g1".into()),
+        true,
+        false,
+        vec![],
+    );
+    reg.register_item(
+        "three".into(),
+        "i3".into(),
+        Some("g1".into()),
+        false,
+        false,
+        vec![],
+    );
+    reg.register_item(
+        "four".into(),
+        "i4".into(),
+        Some("g2".into()),
+        false,
+        false,
+        vec![],
+    );
     reg.recompute_filtered_default("", true);
 
     let plain = CommandNavModifiers::default();
@@ -128,49 +159,155 @@ fn test_command_keyboard_navigation_1d_vim_group_jump_and_2d_grid() {
 
     // ArrowDown skips disabled "two"
     assert_eq!(
-        resolve_command_navigation(&reg, "", true, "one", CommandNavKey::ArrowDown, plain, None, false, true).as_deref(),
+        resolve_command_navigation(
+            &reg,
+            "",
+            true,
+            "one",
+            CommandNavKey::ArrowDown,
+            plain,
+            None,
+            false,
+            true
+        )
+        .as_deref(),
         Some("three")
     );
     // Vim Ctrl+n / Ctrl+p
     assert_eq!(
-        resolve_command_navigation(&reg, "", true, "one", CommandNavKey::VimNext, ctrl, None, false, true).as_deref(),
+        resolve_command_navigation(
+            &reg,
+            "",
+            true,
+            "one",
+            CommandNavKey::VimNext,
+            ctrl,
+            None,
+            false,
+            true
+        )
+        .as_deref(),
         Some("three")
     );
     assert_eq!(
-        resolve_command_navigation(&reg, "", true, "three", CommandNavKey::VimPrev, ctrl, None, false, true).as_deref(),
+        resolve_command_navigation(
+            &reg,
+            "",
+            true,
+            "three",
+            CommandNavKey::VimPrev,
+            ctrl,
+            None,
+            false,
+            true
+        )
+        .as_deref(),
         Some("one")
     );
     // Alt + ArrowDown jumps to next group
     assert_eq!(
-        resolve_command_navigation(&reg, "", true, "one", CommandNavKey::ArrowDown, alt, None, false, true).as_deref(),
+        resolve_command_navigation(
+            &reg,
+            "",
+            true,
+            "one",
+            CommandNavKey::ArrowDown,
+            alt,
+            None,
+            false,
+            true
+        )
+        .as_deref(),
         Some("four")
     );
     // Home / End
     assert_eq!(
-        resolve_command_navigation(&reg, "", true, "four", CommandNavKey::Home, plain, None, false, true).as_deref(),
+        resolve_command_navigation(
+            &reg,
+            "",
+            true,
+            "four",
+            CommandNavKey::Home,
+            plain,
+            None,
+            false,
+            true
+        )
+        .as_deref(),
         Some("one")
     );
     assert_eq!(
-        resolve_command_navigation(&reg, "", true, "one", CommandNavKey::End, plain, None, false, true).as_deref(),
+        resolve_command_navigation(
+            &reg,
+            "",
+            true,
+            "one",
+            CommandNavKey::End,
+            plain,
+            None,
+            false,
+            true
+        )
+        .as_deref(),
         Some("four")
     );
 
     // 2D grid navigation (columns = 2)
     let mut grid_reg = CommandRegistry::new();
     for i in 1..=4 {
-        grid_reg.register_item(format!("c{i}"), format!("id-{i}"), None, false, false, vec![]);
+        grid_reg.register_item(
+            format!("c{i}"),
+            format!("id-{i}"),
+            None,
+            false,
+            false,
+            vec![],
+        );
     }
     grid_reg.recompute_filtered_default("", true);
     assert_eq!(
-        resolve_command_navigation(&grid_reg, "", true, "c1", CommandNavKey::ArrowRight, plain, Some(2), false, true).as_deref(),
+        resolve_command_navigation(
+            &grid_reg,
+            "",
+            true,
+            "c1",
+            CommandNavKey::ArrowRight,
+            plain,
+            Some(2),
+            false,
+            true
+        )
+        .as_deref(),
         Some("c2")
     );
     assert_eq!(
-        resolve_command_navigation(&grid_reg, "", true, "c1", CommandNavKey::ArrowDown, plain, Some(2), false, true).as_deref(),
+        resolve_command_navigation(
+            &grid_reg,
+            "",
+            true,
+            "c1",
+            CommandNavKey::ArrowDown,
+            plain,
+            Some(2),
+            false,
+            true
+        )
+        .as_deref(),
         Some("c3")
     );
     assert_eq!(
-        resolve_command_navigation(&grid_reg, "", true, "c3", CommandNavKey::ArrowUp, plain, Some(2), false, true).as_deref(),
+        resolve_command_navigation(
+            &grid_reg,
+            "",
+            true,
+            "c3",
+            CommandNavKey::ArrowUp,
+            plain,
+            Some(2),
+            false,
+            true
+        )
+        .as_deref(),
         Some("c1")
     );
 }
@@ -368,15 +505,21 @@ mod native_tests {
             Some("combobox")
         );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-expanded").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-expanded")
+                .as_deref(),
             Some("true")
         );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-controls").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-controls")
+                .as_deref(),
             Some("native-cmd-viewport")
         );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-cal")
         );
         assert_eq!(
@@ -388,9 +531,15 @@ mod native_tests {
         focus_node(&mut harness, "#native-cmd-input");
         assert_native_focus_id(&harness, "native-cmd-input");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-dyn")
         );
         assert_eq!(
@@ -408,14 +557,18 @@ mod native_tests {
             Modifiers::CONTROL,
         );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-prof")
         );
 
         // Enter selects active item ("Profile")
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert_eq!(
-            harness.attr("#selected-log", "data-selected-log").as_deref(),
+            harness
+                .attr("#selected-log", "data-selected-log")
+                .as_deref(),
             Some("Profile")
         );
 
@@ -427,20 +580,30 @@ mod native_tests {
             Modifiers::ALT,
         );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-cal")
         );
 
         // Dynamic unmount (use_drop cleanup): move to item-dyn then unmount it
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-dyn")
         );
         click_and_pump(&mut harness, "#toggle-dynamic");
         assert!(harness.query("#item-dyn").is_none());
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-cal")
         );
 
@@ -450,7 +613,9 @@ mod native_tests {
         assert!(harness.attr("#native-g1", "hidden").is_some());
         assert!(harness.attr("#native-g2", "hidden").is_none());
         assert_eq!(
-            harness.attr("#native-cmd-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#native-cmd-input", "aria-activedescendant")
+                .as_deref(),
             Some("item-prof")
         );
 
@@ -567,18 +732,28 @@ mod native_tests {
         click_and_pump(&mut harness, "#focus-item-2");
         assert_native_focus_id(&harness, "fm-cmd-focus");
         assert_eq!(
-            harness.attr("#fm-cmd-focus-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-focus-input", "aria-activedescendant")
+                .as_deref(),
             Some("focus-item-2")
         );
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#fm-cmd-focus-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-focus-input", "aria-activedescendant")
+                .as_deref(),
             Some("focus-item-3")
         );
         send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowUp), Code::ArrowUp);
         assert_eq!(
-            harness.attr("#fm-cmd-focus-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-focus-input", "aria-activedescendant")
+                .as_deref(),
             Some("focus-item-2")
         );
 
@@ -589,7 +764,9 @@ mod native_tests {
         click_and_pump(&mut harness, "#focus-item-3");
         assert_native_focus_id(&harness, "fm-cmd-focus-input");
         assert_eq!(
-            harness.attr("#fm-cmd-focus-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-focus-input", "aria-activedescendant")
+                .as_deref(),
             Some("focus-item-3")
         );
     }
@@ -665,7 +842,9 @@ mod native_tests {
 
         // Initial: Introduction precedes Delegation
         assert_eq!(
-            harness.attr("#fm-cmd-order-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-order-input", "aria-activedescendant")
+                .as_deref(),
             Some("fm-i-intro")
         );
         assert!(harness.layout_rect("#fm-i-intro").y < harness.layout_rect("#fm-i-del").y);
@@ -673,7 +852,9 @@ mod native_tests {
         // FM-CMD-3 & FM-CMD-6: Search "d" -> Delegation outranks Introduction visually & by keyboard; Other group hidden with height 0
         click_and_pump(&mut harness, "#q-d");
         assert_eq!(
-            harness.attr("#fm-cmd-order-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-order-input", "aria-activedescendant")
+                .as_deref(),
             Some("fm-i-del")
         );
         assert!(
@@ -688,31 +869,51 @@ mod native_tests {
         assert_eq!(harness.layout_rect("#fm-g-other").height, 0.0);
 
         focus_node(&mut harness, "#fm-cmd-order-input");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#fm-cmd-order-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-order-input", "aria-activedescendant")
+                .as_deref(),
             Some("fm-i-intro")
         );
 
         // Clear search -> resets selection to Introduction and restores visual order
         click_and_pump(&mut harness, "#q-clear");
         assert_eq!(
-            harness.attr("#fm-cmd-order-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-order-input", "aria-activedescendant")
+                .as_deref(),
             Some("fm-i-intro")
         );
         assert!(harness.layout_rect("#fm-i-intro").y < harness.layout_rect("#fm-i-del").y);
 
         // FM-CMD-4: should_filter: false resets to first item on search change while keeping items mounted
         focus_node(&mut harness, "#fm-cmd-manual-input");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#fm-cmd-manual-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-manual-input", "aria-activedescendant")
+                .as_deref(),
             Some("fm-m3")
         );
         click_and_pump(&mut harness, "#m-a");
         assert_eq!(
-            harness.attr("#fm-cmd-manual-input", "aria-activedescendant").as_deref(),
+            harness
+                .attr("#fm-cmd-manual-input", "aria-activedescendant")
+                .as_deref(),
             Some("fm-m1")
         );
         assert!(harness.query("#fm-m3").is_some());
@@ -921,8 +1122,14 @@ mod native_tests {
         click_and_pump(&mut harness, "#fm-cmd-advance");
         click_and_pump(&mut harness, "#fm-cmd-toggle-item");
 
-        assert_eq!(harness.attr("#fm-cmd-log", "data-cb1").as_deref(), Some("0"));
-        assert_eq!(harness.attr("#fm-cmd-log", "data-cb2").as_deref(), Some("1"));
+        assert_eq!(
+            harness.attr("#fm-cmd-log", "data-cb1").as_deref(),
+            Some("0")
+        );
+        assert_eq!(
+            harness.attr("#fm-cmd-log", "data-cb2").as_deref(),
+            Some("1")
+        );
     }
 
     #[derive(Clone, Default, PartialEq)]

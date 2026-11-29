@@ -8,9 +8,7 @@ use crate::foundation::browser::{
 };
 
 use super::{
-    runtime::ComboboxRuntime,
-    state::compute_viewport_scroll_target,
-    types::ComboboxScrollAlignment,
+    runtime::ComboboxRuntime, state::compute_viewport_scroll_target, types::ComboboxScrollAlignment,
 };
 
 impl ComboboxRuntime {
@@ -51,12 +49,8 @@ pub(crate) fn scroll_item_in_viewport(
 
     spawn_root_task(async move {
         for attempt in 0..3 {
-            if try_scroll_item_in_viewport(
-                &viewport_id,
-                &fallback_content_id,
-                &item_id,
-                alignment,
-            ) {
+            if try_scroll_item_in_viewport(&viewport_id, &fallback_content_id, &item_id, alignment)
+            {
                 break;
             }
             if attempt < 2 {

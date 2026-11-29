@@ -216,7 +216,8 @@ impl OverlayHandleCore {
         self.version = self.version.wrapping_add(1);
         let next_version = self.version;
 
-        let mut live_signals = Vec::with_capacity(self.subscribers.len() + self.runtime_signals.len());
+        let mut live_signals =
+            Vec::with_capacity(self.subscribers.len() + self.runtime_signals.len());
 
         self.subscribers.retain(|(_, sig)| {
             if sig.try_peek().is_ok() {
@@ -244,11 +245,11 @@ impl OverlayHandleCore {
         self.runtime_signals
             .retain(|(weak_rt, sig)| weak_rt.upgrade().is_some() && sig.try_peek().is_ok());
 
-        if let Some((_, existing)) = self.runtime_signals.iter().find(|(weak_rt, _)| {
-            weak_rt
-                .upgrade()
-                .is_some_and(|rt| Rc::ptr_eq(&rt, &cur_rt))
-        }) {
+        if let Some((_, existing)) = self
+            .runtime_signals
+            .iter()
+            .find(|(weak_rt, _)| weak_rt.upgrade().is_some_and(|rt| Rc::ptr_eq(&rt, &cur_rt)))
+        {
             return Some(*existing);
         }
 
@@ -463,14 +464,14 @@ impl<K> AnyOverlayHandle<K> {
             let mut core = self.core.borrow_mut();
             let is_active = core.active_trigger_id.as_deref() == Some(id.as_str());
             let existed = core.triggers.contains_key(&id);
-            let entry = core
-                .triggers
-                .entry(id.clone())
-                .or_insert_with(|| RegisteredOverlayTrigger {
-                    id: id.clone(),
-                    mounted: None,
-                    payload: None,
-                });
+            let entry =
+                core.triggers
+                    .entry(id.clone())
+                    .or_insert_with(|| RegisteredOverlayTrigger {
+                        id: id.clone(),
+                        mounted: None,
+                        payload: None,
+                    });
             if mounted.is_some() {
                 entry.mounted = mounted;
             }
@@ -1127,11 +1128,9 @@ mod tests {
         assert!(!handle.open_with_payload("hello".to_owned()));
         let first_batch = guard.take();
         assert_eq!(first_batch.len(), 3);
-        assert!(
-            first_batch
-                .iter()
-                .all(|d| d.kind == crate::foundation::diagnostics::DiagnosticKind::DetachedHandleAction)
-        );
+        assert!(first_batch.iter().all(
+            |d| d.kind == crate::foundation::diagnostics::DiagnosticKind::DetachedHandleAction
+        ));
 
         // Attach and detach (simulating unmount) -> has_ever_attached == true -> no more warnings.
         let open_flag = Rc::new(Cell::new(false));

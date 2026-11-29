@@ -24,9 +24,7 @@ use crate::foundation::{
         use_cancellable_delay, use_dismissable_layer_with_details, use_floating_layer,
         use_grace_corridor, use_presence_with_keep_mounted, use_watcher_slot,
     },
-    shared::{
-        EscapeKeyDownEvent, InteractOutsideEvent, PointerDownOutsideEvent, PreventableEvent,
-    },
+    shared::{EscapeKeyDownEvent, InteractOutsideEvent, PointerDownOutsideEvent, PreventableEvent},
     state::{ControllableSignal, DataState, sync_signal},
 };
 
@@ -169,7 +167,9 @@ impl TooltipProviderRuntime {
         }
 
         let mut pending = self.state.pending_open_tooltip_id;
-        let _ = pending.try_write().map(|mut p| *p = Some(tooltip_id.clone()));
+        let _ = pending
+            .try_write()
+            .map(|mut p| *p = Some(tooltip_id.clone()));
 
         let provider_runtime = self.clone();
         self.state
@@ -209,7 +209,9 @@ impl TooltipProviderRuntime {
         }
 
         if was_active {
-            let _ = active_tooltip_id.try_write().map(|mut active| *active = None);
+            let _ = active_tooltip_id
+                .try_write()
+                .map(|mut active| *active = None);
             self.start_skip_delay_window();
         }
     }
@@ -606,7 +608,10 @@ fn use_tooltip_runtime_inner(
 
     let on_escape_bridge = use_hook(move || {
         EventHandler::new(move |evt: EscapeKeyDownEvent| {
-            let cfg = dismiss_config_slot.try_read().map(|g| *g).unwrap_or_default();
+            let cfg = dismiss_config_slot
+                .try_read()
+                .map(|g| *g)
+                .unwrap_or_default();
             if let Some(handler) = cfg.on_escape_key_down {
                 handler.call(evt.clone());
             }
@@ -617,7 +622,10 @@ fn use_tooltip_runtime_inner(
     });
     let on_ptr_down_bridge = use_hook(move || {
         EventHandler::new(move |evt: PointerDownOutsideEvent| {
-            let cfg = dismiss_config_slot.try_read().map(|g| *g).unwrap_or_default();
+            let cfg = dismiss_config_slot
+                .try_read()
+                .map(|g| *g)
+                .unwrap_or_default();
             if let Some(handler) = cfg.on_pointer_down_outside {
                 handler.call(evt.clone());
             }
@@ -628,7 +636,10 @@ fn use_tooltip_runtime_inner(
     });
     let on_interact_bridge = use_hook(move || {
         EventHandler::new(move |evt: InteractOutsideEvent| {
-            let cfg = dismiss_config_slot.try_read().map(|g| *g).unwrap_or_default();
+            let cfg = dismiss_config_slot
+                .try_read()
+                .map(|g| *g)
+                .unwrap_or_default();
             if let Some(handler) = cfg.on_interact_outside {
                 handler.call(evt.clone());
             }
@@ -639,28 +650,30 @@ fn use_tooltip_runtime_inner(
     });
 
     let on_dismiss_details_bridge = use_hook(move || {
-        EventHandler::new(move |(_event, change_event): (DismissEvent, ChangeEvent<bool>)| {
-            if !alive.try_read().is_ok_and(|a| *a) {
-                return;
-            }
-            if !propose_tooltip_open(open_ctl, on_open_change_slot, false, &change_event) {
-                return;
-            }
-            let mut ovf = opened_via_focus;
-            let _ = ovf.try_write().map(|mut w| *w = false);
-            hover_transfer_delay.cancel();
-            grace.clear();
-            let mut pending = pending_standalone_open;
-            let _ = pending.try_write().map(|mut w| *w = false);
-            standalone_open_delay.cancel();
-            if let Ok(Some(prov)) = provider_slot.try_read().map(|g| g.clone()) {
-                let rid = root_id_slot
-                    .try_read()
-                    .map(|g| g.clone())
-                    .unwrap_or_default();
-                prov.request_close(&rid);
-            }
-        })
+        EventHandler::new(
+            move |(_event, change_event): (DismissEvent, ChangeEvent<bool>)| {
+                if !alive.try_read().is_ok_and(|a| *a) {
+                    return;
+                }
+                if !propose_tooltip_open(open_ctl, on_open_change_slot, false, &change_event) {
+                    return;
+                }
+                let mut ovf = opened_via_focus;
+                let _ = ovf.try_write().map(|mut w| *w = false);
+                hover_transfer_delay.cancel();
+                grace.clear();
+                let mut pending = pending_standalone_open;
+                let _ = pending.try_write().map(|mut w| *w = false);
+                standalone_open_delay.cancel();
+                if let Ok(Some(prov)) = provider_slot.try_read().map(|g| g.clone()) {
+                    let rid = root_id_slot
+                        .try_read()
+                        .map(|g| g.clone())
+                        .unwrap_or_default();
+                    prov.request_close(&rid);
+                }
+            },
+        )
     });
 
     let mut dismiss_boundaries = vec![effective_trigger_id];
@@ -690,7 +703,10 @@ fn use_tooltip_runtime_inner(
     );
 
     if tooltip.is_open() && !effective_content_id.is_empty() {
-        let cfg = dismiss_config_slot.try_read().map(|g| *g).unwrap_or_default();
+        let cfg = dismiss_config_slot
+            .try_read()
+            .map(|g| *g)
+            .unwrap_or_default();
         sync_overlay_layer_spec(
             OverlayLayerSpec::new(effective_content_id)
                 .with_modal(false)
@@ -1169,7 +1185,9 @@ impl TooltipRuntime {
         let runtime = self.clone();
         move |event| {
             let mut trigger_handle = runtime.state.trigger_handle;
-            let _ = trigger_handle.try_write().map(|mut w| *w = Some(event.data()));
+            let _ = trigger_handle
+                .try_write()
+                .map(|mut w| *w = Some(event.data()));
             runtime.state.floating.capture_anchor(event.data());
         }
     }
@@ -1178,7 +1196,9 @@ impl TooltipRuntime {
         let runtime = self.clone();
         move |event| {
             let mut content_handle = runtime.state.content_handle;
-            let _ = content_handle.try_write().map(|mut w| *w = Some(event.data()));
+            let _ = content_handle
+                .try_write()
+                .map(|mut w| *w = Some(event.data()));
             runtime.state.floating.capture_content(event.data());
         }
     }
@@ -1373,7 +1393,12 @@ impl TooltipRuntime {
     pub fn trigger_focus(&self) -> impl FnMut(Event<FocusData>) + 'static {
         let runtime = self.clone();
         move |_| {
-            if runtime.state.pointer_down_inside.try_read().is_ok_and(|d| *d) {
+            if runtime
+                .state
+                .pointer_down_inside
+                .try_read()
+                .is_ok_and(|d| *d)
+            {
                 return;
             }
 
@@ -1525,17 +1550,19 @@ impl TooltipRuntime {
         }
 
         let runtime = self.clone();
-        self.state.standalone_open_delay.schedule(delay_ms, move || {
-            if runtime.is_alive() {
-                let change_event = ChangeEvent::new(true, ctx);
-                propose_tooltip_open(
-                    runtime.state.open_ctl,
-                    runtime.on_open_change,
-                    true,
-                    &change_event,
-                );
-            }
-        });
+        self.state
+            .standalone_open_delay
+            .schedule(delay_ms, move || {
+                if runtime.is_alive() {
+                    let change_event = ChangeEvent::new(true, ctx);
+                    propose_tooltip_open(
+                        runtime.state.open_ctl,
+                        runtime.on_open_change,
+                        true,
+                        &change_event,
+                    );
+                }
+            });
     }
 
     fn request_close(&self) {
@@ -1605,8 +1632,7 @@ impl TooltipRuntime {
                 }
                 let trigger_hovered = runtime.state.trigger_hovered.try_read().is_ok_and(|h| *h);
                 let content_hovered = runtime.state.content_hovered.try_read().is_ok_and(|h| *h);
-                let opened_via_focus =
-                    runtime.state.opened_via_focus.try_read().is_ok_and(|o| *o);
+                let opened_via_focus = runtime.state.opened_via_focus.try_read().is_ok_and(|o| *o);
                 if !trigger_hovered && !content_hovered && !opened_via_focus {
                     runtime.request_close();
                 }
@@ -1630,13 +1656,15 @@ impl TooltipRuntime {
         self.state.pointer_up_watcher.arm_with(move |expected_gen| {
             let rt_cb = runtime.clone();
             start_document_pointer_up_observer(move || {
-                if !rt_cb.is_alive()
-                    || rt_cb.state.pointer_up_watcher.generation() != expected_gen
+                if !rt_cb.is_alive() || rt_cb.state.pointer_up_watcher.generation() != expected_gen
                 {
                     return;
                 }
                 rt_cb.clear_pointer_down_inside();
-                rt_cb.state.pointer_up_watcher.clear_if_generation(expected_gen);
+                rt_cb
+                    .state
+                    .pointer_up_watcher
+                    .clear_if_generation(expected_gen);
             })
         });
     }

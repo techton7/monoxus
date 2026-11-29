@@ -491,9 +491,8 @@ pub fn use_presence_with_keep_mounted(
     keep_mounted: bool,
     on_open_change_complete: Option<EventHandler<bool>>,
 ) -> PresenceHandle {
-    let controller = use_signal(|| {
-        PresenceController::new(desired_present).with_retained_mount(retain_mount)
-    });
+    let controller =
+        use_signal(|| PresenceController::new(desired_present).with_retained_mount(retain_mount));
     let transition_status = use_signal(|| {
         if desired_present {
             TransitionStatus::Idle

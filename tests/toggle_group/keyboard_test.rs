@@ -247,7 +247,9 @@ mod native_tests {
             }
         });
 
-        let root_id = harness.query("#native-tg-root").expect("ToggleGroupRoot mounted");
+        let root_id = harness
+            .query("#native-tg-root")
+            .expect("ToggleGroupRoot mounted");
         let item_a_id = harness.query("#item-a").expect("Item A mounted");
         {
             let base = harness.base();

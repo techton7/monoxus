@@ -7,9 +7,7 @@ use std::{
 };
 
 use dioxus::{core::AttributeValue, prelude::*};
-use ui_sdk::agent::{
-    ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, SnapshotValue,
-};
+use ui_sdk::agent::{ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, SnapshotValue};
 
 use crate::{
     agent::{

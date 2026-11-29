@@ -365,17 +365,27 @@ mod native_tests {
 
         // ArrowRight from last field segment (year = index 4) focuses DatePickerTrigger
         focus_node(&mut harness, "#dp-seg-4");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, &trigger_id);
 
         // ArrowLeft from DatePickerTrigger focuses last field segment (year = index 4)
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "dp-seg-4");
 
         // Open DatePicker popover by clicking trigger
         click_and_pump(&mut harness, "[data-segment='trigger']");
         assert_eq!(
-            harness.attr("[data-date-picker-content]", "data-state").as_deref(),
+            harness
+                .attr("[data-date-picker-content]", "data-state")
+                .as_deref(),
             Some("open")
         );
 
@@ -389,7 +399,9 @@ mod native_tests {
 
         // OVL-1: Option click updates month to May and does NOT close DatePicker popover!
         assert_eq!(
-            harness.attr("[data-date-picker-content]", "data-state").as_deref(),
+            harness
+                .attr("[data-date-picker-content]", "data-state")
+                .as_deref(),
             Some("open")
         );
         assert!(harness.text_content("#dp-heading").contains("May"));
@@ -402,11 +414,15 @@ mod native_tests {
         );
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);
         assert_eq!(
-            harness.attr("[role='combobox']", "aria-expanded").as_deref(),
+            harness
+                .attr("[role='combobox']", "aria-expanded")
+                .as_deref(),
             Some("false")
         );
         assert_eq!(
-            harness.attr("[data-date-picker-content]", "data-state").as_deref(),
+            harness
+                .attr("[data-date-picker-content]", "data-state")
+                .as_deref(),
             Some("open")
         );
 
@@ -420,7 +436,9 @@ mod native_tests {
         assert_eq!(harness.text_content("#dp-seg-2"), "20");
         assert_eq!(harness.text_content("#dp-seg-4"), "2026");
         assert_eq!(
-            harness.attr("[data-segment='trigger']", "aria-expanded").as_deref(),
+            harness
+                .attr("[data-segment='trigger']", "aria-expanded")
+                .as_deref(),
             Some("false")
         );
         assert_native_focus_id(&harness, &trigger_id);
@@ -550,7 +568,9 @@ mod native_tests {
             Some("open")
         );
         assert_eq!(
-            harness.attr("#dp-rem-content", "data-as-child-picker").as_deref(),
+            harness
+                .attr("#dp-rem-content", "data-as-child-picker")
+                .as_deref(),
             Some("true")
         );
         let content_rect = harness.layout_rect("#dp-rem-content");
@@ -610,7 +630,13 @@ mod native_tests {
             Some("2026-04-15")
         );
         assert_eq!(harness.attr("#dp-rem-input", "data-invalid"), None);
-        assert!(harness.text_content("#dp-rem-complete-count").parse::<usize>().unwrap_or(0) >= 1);
+        assert!(
+            harness
+                .text_content("#dp-rem-complete-count")
+                .parse::<usize>()
+                .unwrap_or(0)
+                >= 1
+        );
 
         clear_active_overlay_stack();
     }
@@ -742,11 +768,15 @@ mod native_tests {
 
         let child = match *cb_stage.read() {
             0 => None,
-            1 => Some(Callback::new(|props: Vec<Attribute>| rsx! {
-                DatePickerStage3Child { attrs: props, stage: "cb1" }
+            1 => Some(Callback::new(|props: Vec<Attribute>| {
+                rsx! {
+                    DatePickerStage3Child { attrs: props, stage: "cb1" }
+                }
             })),
-            _ => Some(Callback::new(|props: Vec<Attribute>| rsx! {
-                DatePickerStage3Child { attrs: props, stage: "cb2" }
+            _ => Some(Callback::new(|props: Vec<Attribute>| {
+                rsx! {
+                    DatePickerStage3Child { attrs: props, stage: "cb2" }
+                }
             })),
         };
         let on_key_down = match *cb_stage.read() {
@@ -882,7 +912,11 @@ mod native_tests {
         // FM-DT-5: keyed trigger swap does not clobber trailing_trigger_id
         click_and_pump(&mut harness, "#dp-fm-swap-trigger");
         focus_node(&mut harness, "#dp-fm-seg-8");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "dp-fm-trig-b");
 
         // Open floating picker -> verify FM-API-4 (`DatePickerCalendar` callback toggling None -> Some(cb1) -> Some(cb2))
@@ -1074,12 +1108,18 @@ mod native_tests {
         click_and_pump(&mut harness, "#dp-pred-trigger");
         assert_eq!(
             harness
-                .attr("[data-calendar-day][data-value='2026-04-20']", "data-unavailable")
+                .attr(
+                    "[data-calendar-day][data-value='2026-04-20']",
+                    "data-unavailable"
+                )
                 .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("[data-calendar-day][data-value='2026-04-10']", "data-unavailable"),
+            harness.attr(
+                "[data-calendar-day][data-value='2026-04-10']",
+                "data-unavailable"
+            ),
             None
         );
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Escape), Code::Escape);

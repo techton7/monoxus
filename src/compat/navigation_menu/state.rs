@@ -41,7 +41,9 @@ impl From<ui_sdk::navigation_menu::state::NavigationMenuDef> for NavigationMenuD
 
 impl NavigationMenuDef {
     pub fn new(scope: ScopeHandle) -> Self {
-        Self(ui_sdk::navigation_menu::state::NavigationMenuDef::new(scope))
+        Self(ui_sdk::navigation_menu::state::NavigationMenuDef::new(
+            scope,
+        ))
     }
 
     pub fn as_inner(&self) -> &ui_sdk::navigation_menu::state::NavigationMenuDef {
@@ -366,8 +368,7 @@ pub fn build_indicator_style(
     position: NavigationMenuIndicatorPosition,
     user_style: Option<&str>,
 ) -> String {
-    let vars =
-        NavigationMenuGeometryVars::new(orientation).with_indicator_position(Some(position));
+    let vars = NavigationMenuGeometryVars::new(orientation).with_indicator_position(Some(position));
     let mut base = match normalize_navigation_menu_orientation(orientation) {
         Orientation::Vertical => format!(
             "position: absolute; top: 0; height: {}px; transform: translateY({}px);",

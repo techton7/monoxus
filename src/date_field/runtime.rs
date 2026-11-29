@@ -295,7 +295,10 @@ impl<P: SegmentFieldUiPolicy> SegmentFieldRuntime<P> {
     /// Registers a custom `id` from `*FieldLabel` so `aria-labelledby` stays synced (`DEF-5C-07`).
     pub fn register_custom_label_id(&mut self, id: Option<String>) {
         let normalized = id.filter(|s| !s.is_empty());
-        if self.custom_label_id.try_peek().is_ok_and(|cur| *cur != normalized)
+        if self
+            .custom_label_id
+            .try_peek()
+            .is_ok_and(|cur| *cur != normalized)
             && let Ok(mut guard) = self.custom_label_id.try_write()
         {
             *guard = normalized;
@@ -360,15 +363,13 @@ impl<P: SegmentFieldUiPolicy> SegmentFieldRuntime<P> {
     pub fn first_interactive_segment_id(&self) -> Option<String> {
         let state = self.state.try_peek().ok()?;
         let segs = state.rendered_segments(&self.rels);
-        first_interactive_field_segment(&segs)
-            .map(|s| self.resolve_segment_dom_id(s.index, &s.id))
+        first_interactive_field_segment(&segs).map(|s| self.resolve_segment_dom_id(s.index, &s.id))
     }
 
     pub fn last_interactive_segment_id(&self) -> Option<String> {
         let state = self.state.try_peek().ok()?;
         let segs = state.rendered_segments(&self.rels);
-        last_interactive_field_segment(&segs)
-            .map(|s| self.resolve_segment_dom_id(s.index, &s.id))
+        last_interactive_field_segment(&segs).map(|s| self.resolve_segment_dom_id(s.index, &s.id))
     }
 
     pub fn focus_first_segment(&self) {
@@ -599,12 +600,7 @@ impl<P: SegmentFieldUiPolicy> SegmentFieldRuntime<P> {
         }
     }
 
-    pub fn handle_segment_keydown(
-        &mut self,
-        index: usize,
-        kind: SegmentKind,
-        evt: &KeyboardEvent,
-    ) {
+    pub fn handle_segment_keydown(&mut self, index: usize, kind: SegmentKind, evt: &KeyboardEvent) {
         if is_ime_composing_key(evt) {
             return;
         }
@@ -615,7 +611,8 @@ impl<P: SegmentFieldUiPolicy> SegmentFieldRuntime<P> {
         let mods = evt.data().modifiers();
         let has_modifier = mods.ctrl() || mods.meta() || mods.alt();
         let dir = self.state.peek().def().dir;
-        let (intent, should_prevent) = translate_segment_keydown(&evt.key(), dir, kind, has_modifier);
+        let (intent, should_prevent) =
+            translate_segment_keydown(&evt.key(), dir, kind, has_modifier);
         if should_prevent {
             evt.prevent_default();
         }

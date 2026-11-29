@@ -139,8 +139,9 @@ fn popover_root_generates_unique_stable_ids_when_id_is_omitted() {
     assert_ne!(first_ids.content_id, second_ids.content_id);
     assert!(!first_ids.root_id.contains("popover-popover"));
     assert!(!second_ids.root_id.contains("popover-popover"));
-    let expected_explicit =
-        monoxus::popover::PopoverRelationships::new(ScopeHandle::root("popover").child("custom-picker"));
+    let expected_explicit = monoxus::popover::PopoverRelationships::new(
+        ScopeHandle::root("popover").child("custom-picker"),
+    );
     assert_eq!(explicit_ids.root_id, expected_explicit.root_id());
     assert_eq!(explicit_ids.content_id, expected_explicit.content_id());
 
@@ -364,7 +365,9 @@ fn range_calendar_partial_selection_intercepts_first_escape_before_popover_dismi
     dom.rebuild_in_place();
 
     let popover_rt = popover_rt_slot.get().expect("popover runtime captured");
-    let range_rt = range_rt_slot.get().expect("range calendar runtime captured");
+    let range_rt = range_rt_slot
+        .get()
+        .expect("range calendar runtime captured");
 
     dom.in_scope(dioxus::core::ScopeId::ROOT, || {
         assert!(range_rt.start_value.read().is_some());
@@ -443,10 +446,8 @@ fn native_floating_overlay_clamps_tall_flipped_content_inside_800x600_viewport()
         let root_id = base.root_node().id;
         let mut mutator = base.mutate();
         let html = mutator.create_element(qname("html"), vec![]);
-        let body = mutator.create_element(
-            qname("body"),
-            vec![attr("style", "margin: 0; padding: 0;")],
-        );
+        let body =
+            mutator.create_element(qname("body"), vec![attr("style", "margin: 0; padding: 0;")]);
         let content = mutator.create_element(
             qname("div"),
             vec![

@@ -200,7 +200,8 @@ impl RatingGroupRuntime {
             return ChangeOutcome::Unchanged;
         }
         let clamped = clamp_rating_value(next, def.min, def.max);
-        self.value_ctl.set_by_with_context(clamped, ctx, f64_bits_eq)
+        self.value_ctl
+            .set_by_with_context(clamped, ctx, f64_bits_eq)
     }
 
     /// Updates hover preview value without modifying committed value or emitting `on_value_change`.

@@ -119,7 +119,10 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
 
     // Freeze mount-time reset baselines (`use_hook`) from controlled-or-default.
     let (baseline_value, baseline_values, baseline_input_value) = use_hook(|| {
-        let init_val = props.value.clone().unwrap_or_else(|| props.default_value.clone());
+        let init_val = props
+            .value
+            .clone()
+            .unwrap_or_else(|| props.default_value.clone());
         let init_vals = props
             .values
             .clone()
@@ -213,7 +216,10 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
     let mut root_invalid_override_sig = use_signal(|| props.invalid);
     sync_signal(&mut root_invalid_override_sig, props.invalid);
     let mut root_aria_describedby_sig = use_signal(|| props.aria_describedby.clone());
-    sync_signal(&mut root_aria_describedby_sig, props.aria_describedby.clone());
+    sync_signal(
+        &mut root_aria_describedby_sig,
+        props.aria_describedby.clone(),
+    );
     let mut loop_focus_sig = use_signal(|| props.loop_focus);
     sync_signal(&mut loop_focus_sig, props.loop_focus);
     let mut scroll_alignment_sig = use_signal(|| props.scroll_alignment);
@@ -231,7 +237,9 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
         use_hook(|| CopyValue::new(props.on_open_change_complete));
     on_open_change_complete_slot.set(props.on_open_change_complete);
     let on_interact_outside_slot = use_hook(|| {
-        CopyValue::new(None::<EventHandler<crate::combobox::monitors::ComboboxInteractOutsideEvent>>)
+        CopyValue::new(
+            None::<EventHandler<crate::combobox::monitors::ComboboxInteractOutsideEvent>>,
+        )
     });
     let on_escape_key_down_slot = use_hook(|| {
         CopyValue::new(None::<EventHandler<crate::foundation::shared::EscapeKeyDownEvent>>)
@@ -302,7 +310,10 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
     let mut on_composite_focus_out_slot = use_hook(|| CopyValue::new(Some(handle_focus_out)));
     on_composite_focus_out_slot.set(Some(handle_focus_out));
     let mut prev_open_for_focus = use_hook(|| CopyValue::new(is_open));
-    if prev_open_for_focus.try_read().is_ok_and(|was| *was != is_open) {
+    if prev_open_for_focus
+        .try_read()
+        .is_ok_and(|was| *was != is_open)
+    {
         let was_open = prev_open_for_focus.try_read().map(|w| *w).unwrap_or(false);
         prev_open_for_focus.set(is_open);
         if was_open && !is_open {
@@ -323,9 +334,7 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
         true,
         *keep_mounted.read(),
         Some(EventHandler::new(move |open_now: bool| {
-            if !open_now
-                && let Some(f) = floating_slot.try_read().ok().and_then(|g| *g)
-            {
+            if !open_now && let Some(f) = floating_slot.try_read().ok().and_then(|g| *g) {
                 f.clear();
             }
             if let Some(cb) = on_open_change_complete_slot
@@ -609,75 +618,78 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
                 ])
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "open" => {
-                    let outcome = agent_rt.set_open_with_context(true, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "close" => {
-                    let outcome = agent_rt.set_open_with_context(false, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "select" => {
-                    let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
-                        return DispatchExecResult::ok()
-                            .with_host_error("missing or invalid `value` argument");
-                    };
-                    let outcome = agent_rt.select_item_with_context(v, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "input" => {
-                    let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
-                        return DispatchExecResult::ok()
-                            .with_host_error("missing or invalid `value` argument");
-                    };
-                    let outcome = agent_rt.set_input_value_with_context(v.clone(), true, dispatch.ctx);
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        DispatchExecResult::ok()
-                    }
-                }
-                "clear" => {
-                    let outcome = match agent_rt.mode_untracked() {
-                        ComboboxMode::Single => {
-                            agent_rt.set_value_with_context(None, dispatch.ctx)
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "open" => {
+                        let outcome = agent_rt.set_open_with_context(true, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
                         }
-                        ComboboxMode::Multiple => {
-                            agent_rt.set_values_with_context(Vec::new(), dispatch.ctx)
-                        }
-                    };
-                    if outcome.is_canceled() {
-                        cancel_current_agent_action();
-                        DispatchExecResult::ok().with_canceled(true)
-                    } else {
-                        let _ = agent_rt.set_input_value_with_context(
-                            String::new(),
-                            true,
-                            dispatch.ctx,
-                        );
-                        DispatchExecResult::ok()
                     }
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported combobox action: {other}")),
-            })
+                    "close" => {
+                        let outcome = agent_rt.set_open_with_context(false, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    "select" => {
+                        let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid `value` argument");
+                        };
+                        let outcome = agent_rt.select_item_with_context(v, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    "input" => {
+                        let Some(SnapshotValue::Text(v)) = dispatch.args.get("value") else {
+                            return DispatchExecResult::ok()
+                                .with_host_error("missing or invalid `value` argument");
+                        };
+                        let outcome =
+                            agent_rt.set_input_value_with_context(v.clone(), true, dispatch.ctx);
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    "clear" => {
+                        let outcome = match agent_rt.mode_untracked() {
+                            ComboboxMode::Single => {
+                                agent_rt.set_value_with_context(None, dispatch.ctx)
+                            }
+                            ComboboxMode::Multiple => {
+                                agent_rt.set_values_with_context(Vec::new(), dispatch.ctx)
+                            }
+                        };
+                        if outcome.is_canceled() {
+                            cancel_current_agent_action();
+                            DispatchExecResult::ok().with_canceled(true)
+                        } else {
+                            let _ = agent_rt.set_input_value_with_context(
+                                String::new(),
+                                true,
+                                dispatch.ctx,
+                            );
+                            DispatchExecResult::ok()
+                        }
+                    }
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported combobox action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );

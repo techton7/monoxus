@@ -67,9 +67,11 @@ impl HoverCardTriggerAttributes {
         disabled: bool,
         data_state: DataState,
     ) -> Self {
-        Self::from(ui_sdk::hover_card::attrs::HoverCardTriggerAttributes::from_parts(
-            id, href, target, rel, disabled, data_state,
-        ))
+        Self::from(
+            ui_sdk::hover_card::attrs::HoverCardTriggerAttributes::from_parts(
+                id, href, target, rel, disabled, data_state,
+            ),
+        )
     }
 }
 

@@ -176,8 +176,18 @@ pub(crate) fn NavigationMenuIndicatorSlot() -> Element {
     let mut base = Vec::with_capacity(9);
     base.push(Attribute::new("id", attrs.id().to_owned(), None, false));
     push_attr_opt(&mut base, "style", base_style);
-    base.push(Attribute::new("aria-hidden", attrs.aria_hidden(), None, false));
-    base.push(Attribute::new("data-state", attrs.data_state(), None, false));
+    base.push(Attribute::new(
+        "aria-hidden",
+        attrs.aria_hidden(),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "data-state",
+        attrs.data_state(),
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "data-orientation",
         attrs.data_orientation(),

@@ -51,9 +51,7 @@ impl CancellableDelay {
         let handle = *self;
         let task = spawn_root_task(async move {
             Delay::new(Duration::from_millis(delay_ms)).await;
-            if !handle.alive.try_read().is_ok_and(|a| *a)
-                || handle.generation() != expected_gen
-            {
+            if !handle.alive.try_read().is_ok_and(|a| *a) || handle.generation() != expected_gen {
                 return;
             }
             let mut task_slot = handle.task;
@@ -77,9 +75,7 @@ impl CancellableDelay {
         let handle = *self;
         let task = spawn_root_task(async move {
             let _ = oxidase::frame::next_frame().await;
-            if !handle.alive.try_read().is_ok_and(|a| *a)
-                || handle.generation() != expected_gen
-            {
+            if !handle.alive.try_read().is_ok_and(|a| *a) || handle.generation() != expected_gen {
                 return;
             }
             let mut task_slot = handle.task;
@@ -358,7 +354,10 @@ mod tests {
     #[test]
     fn point_to_rect_distance_measures_progress_toward_submenu_target() {
         let target = Rect2D::new(200.0, 100.0, 120.0, 80.0);
-        assert_eq!(point_to_rect_distance(Point2D::new(250.0, 140.0), &target), 0.0);
+        assert_eq!(
+            point_to_rect_distance(Point2D::new(250.0, 140.0), &target),
+            0.0
+        );
 
         let d0 = point_to_rect_distance(Point2D::new(150.0, 140.0), &target);
         let d_stall = point_to_rect_distance(Point2D::new(150.5, 140.0), &target);

@@ -55,13 +55,7 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
         )))
     });
 
-    let mut tracked_props = use_signal(|| {
-        (
-            props.config.clone(),
-            props.close_button,
-            props.expand,
-        )
-    });
+    let mut tracked_props = use_signal(|| (props.config.clone(), props.close_button, props.expand));
 
     {
         let current = (props.config.clone(), props.close_button, props.expand);
@@ -105,18 +99,20 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
                 ])
         },
         move || {
-            Rc::new(move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
-                "dismiss" => {
-                    toast::dismiss(None);
-                    DispatchExecResult::ok()
-                }
-                "pause" => {
-                    TOAST_STORE.write().pause_all();
-                    DispatchExecResult::ok()
-                }
-                other => DispatchExecResult::ok()
-                    .with_host_error(format!("unsupported toast action: {other}")),
-            })
+            Rc::new(
+                move |dispatch: &ActionDispatch| match dispatch.action.as_str() {
+                    "dismiss" => {
+                        toast::dismiss(None);
+                        DispatchExecResult::ok()
+                    }
+                    "pause" => {
+                        TOAST_STORE.write().pause_all();
+                        DispatchExecResult::ok()
+                    }
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported toast action: {other}")),
+                },
+            )
         },
         move || Rc::new(reader_snap),
     );

@@ -2,8 +2,7 @@
 use ui_sdk::foundation::shared::data_invalid_attr;
 
 /// Attribute publisher for `PinInputRoot`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PinInputRootAttributes {
     pub id: String,
     pub style: String,
@@ -66,8 +65,7 @@ impl PinInputRootAttributes {
 }
 
 /// Attribute publisher for the overlaid `<input>` owned by `PinInputRoot`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PinInputInputAttributes {
     pub id: String,
     pub r#type: &'static str,
@@ -249,8 +247,7 @@ impl PinInputInputAttributes {
 }
 
 /// Attribute publisher for `PinInputCell`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PinInputCellAttributes {
     pub id: String,
     pub index: usize,

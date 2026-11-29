@@ -69,8 +69,7 @@ fn apply_pointer_scroll(
             Orientation::Vertical | Orientation::Both => coords.y - rect.y,
         };
         let cur_sizes = *sizes.peek();
-        let target_scroll =
-            get_scroll_position_from_pointer(pointer_pos, offset, cur_sizes, dir);
+        let target_scroll = get_scroll_position_from_pointer(pointer_pos, offset, cur_sizes, dir);
         match orientation {
             Orientation::Horizontal => {
                 let cur_top = runtime
@@ -100,7 +99,11 @@ fn finish_pointer_drag(
     mut is_dragging: Signal<bool>,
     mut thumb_pointer_active: Signal<bool>,
 ) {
-    try_release_pointer_capture(Some(evt), mounted_el.borrow().as_ref(), *captured_pid.borrow());
+    try_release_pointer_capture(
+        Some(evt),
+        mounted_el.borrow().as_ref(),
+        *captured_pid.borrow(),
+    );
     restore_body_user_select();
     is_dragging.set(false);
     thumb_pointer_active.set(false);

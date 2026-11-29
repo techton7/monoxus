@@ -23,6 +23,8 @@ mod tests {
 
     #[test]
     fn dialog_focusable_selector_prioritizes_monoxus_and_ui_autofocus() {
-        assert!(DIALOG_FOCUSABLE_SELECTOR.starts_with("[data-monoxus-autofocus],[data-ui-autofocus],"));
+        assert!(
+            DIALOG_FOCUSABLE_SELECTOR.starts_with("[data-monoxus-autofocus],[data-ui-autofocus],")
+        );
     }
 }

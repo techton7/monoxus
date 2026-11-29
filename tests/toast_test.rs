@@ -995,7 +995,10 @@ fn measured_variable_heights_publish_front_height_and_cumulative_offsets_test() 
         );
 
         let mut store = TOAST_STORE.write();
-        assert!(!store.set_toast_height(id3, 0.0), "Zero height must be rejected");
+        assert!(
+            !store.set_toast_height(id3, 0.0),
+            "Zero height must be rejected"
+        );
         assert!(store.set_toast_height(id3, 52.0));
         assert!(
             !store.set_toast_height(id3, 52.3),
@@ -1208,14 +1211,12 @@ fn cancel_button_rendering_and_click_dismissal_test() {
             "Guarded cancel",
             Some(ToastOptions {
                 duration: Some(Duration::from_secs(30)),
-                cancel: Some(
-                    ToastActionData::new("Hold", "Hold open").with_handler(
-                        move |ev: ToastActionEvent| {
-                            prevented_clicked_cb.store(true, Ordering::SeqCst);
-                            ev.prevent_default();
-                        },
-                    ),
-                ),
+                cancel: Some(ToastActionData::new("Hold", "Hold open").with_handler(
+                    move |ev: ToastActionEvent| {
+                        prevented_clicked_cb.store(true, Ordering::SeqCst);
+                        ev.prevent_default();
+                    },
+                )),
                 ..Default::default()
             }),
         )
@@ -1687,11 +1688,11 @@ fn pointer_close_and_action_keep_viewport_unfocused_collapse_on_mouseleave_and_e
             "Middle actionable toast",
             Some(ToastOptions {
                 duration: Some(Duration::from_millis(350)),
-                action: Some(
-                    ToastActionData::new("Apply", "Apply update").with_handler(move || {
+                action: Some(ToastActionData::new("Apply", "Apply update").with_handler(
+                    move || {
                         action_fired_cb.store(true, Ordering::SeqCst);
-                    }),
-                ),
+                    },
+                )),
                 ..Default::default()
             }),
         );
@@ -1748,8 +1749,14 @@ fn pointer_close_and_action_keep_viewport_unfocused_collapse_on_mouseleave_and_e
         Some("closed"),
         "Pointer click on [data-close-button] must dismiss front toast"
     );
-    assert_eq!(harness.attr(&mid_sel, "data-state").as_deref(), Some("open"));
-    assert_eq!(harness.attr(&back_sel, "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr(&mid_sel, "data-state").as_deref(),
+        Some("open")
+    );
+    assert_eq!(
+        harness.attr(&back_sel, "data-state").as_deref(),
+        Some("open")
+    );
     assert_ne!(
         harness.base().active_focus_node_id(),
         Some(vp_nid),
@@ -1801,13 +1808,19 @@ fn pointer_close_and_action_keep_viewport_unfocused_collapse_on_mouseleave_and_e
     harness.mouse_up_at(ax, ay);
     advance_frame(&mut harness, 0.02);
 
-    assert!(action_fired.load(Ordering::SeqCst), "Action handler must fire");
+    assert!(
+        action_fired.load(Ordering::SeqCst),
+        "Action handler must fire"
+    );
     assert_eq!(
         harness.attr(&mid_sel, "data-state").as_deref(),
         Some("closed"),
         "Pointer click on [data-button] must dismiss actionable toast"
     );
-    assert_eq!(harness.attr(&back_sel, "data-state").as_deref(), Some("open"));
+    assert_eq!(
+        harness.attr(&back_sel, "data-state").as_deref(),
+        Some("open")
+    );
     assert_ne!(
         harness.base().active_focus_node_id(),
         Some(vp_nid),

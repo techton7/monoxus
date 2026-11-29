@@ -45,7 +45,12 @@ pub fn NavigationMenuList(props: NavigationMenuListProps) -> Element {
 
     let base = vec![
         Attribute::new("id", list_attrs.id().to_owned(), None, false),
-        Attribute::new("data-orientation", list_attrs.data_orientation(), None, false),
+        Attribute::new(
+            "data-orientation",
+            list_attrs.data_orientation(),
+            None,
+            false,
+        ),
         Attribute::new(
             "data-monoxus-navigation-menu-list",
             list_attrs.data_monoxus_navigation_menu_list(),

@@ -6,9 +6,7 @@ use crate::foundation::{
 };
 
 use super::super::{
-    attrs::CommandSeparatorAttrs,
-    runtime::CommandContext,
-    state::should_render_separator,
+    attrs::CommandSeparatorAttrs, runtime::CommandContext, state::should_render_separator,
 };
 
 #[derive(Clone, PartialEq, Props)]

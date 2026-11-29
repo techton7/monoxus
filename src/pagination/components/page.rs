@@ -9,9 +9,7 @@ use crate::foundation::{
 };
 
 use super::super::{
-    relationships::page_roving_key,
-    runtime::use_pagination_context,
-    types::PageData,
+    relationships::page_roving_key, runtime::use_pagination_context, types::PageData,
 };
 
 #[derive(Clone, PartialEq, Props)]
@@ -71,13 +69,23 @@ pub fn PaginationPage(props: PaginationPageProps) -> Element {
     let mut base = Vec::with_capacity(14);
     base.push(Attribute::new("id", page_attrs.id, None, false));
     base.push(Attribute::new("type", page_attrs.r#type, None, false));
-    base.push(Attribute::new("aria-label", page_attrs.aria_label, None, false));
+    base.push(Attribute::new(
+        "aria-label",
+        page_attrs.aria_label,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "aria-current", page_attrs.aria_current);
     push_attr_opt(&mut base, "aria-disabled", page_attrs.aria_disabled);
     if page_attrs.disabled {
         base.push(Attribute::new("disabled", true, None, false));
     }
-    base.push(Attribute::new("data-value", page_attrs.data_value, None, false));
+    base.push(Attribute::new(
+        "data-value",
+        page_attrs.data_value,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-selected", page_attrs.data_selected);
     push_attr_opt(&mut base, "data-disabled", page_attrs.data_disabled);
     base.push(Attribute::new(

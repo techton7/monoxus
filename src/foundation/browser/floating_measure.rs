@@ -1,6 +1,6 @@
-use ui_sdk::foundation::shared::ElementSize;
 use oxidase::WatcherGuard;
 use oxidase::watcher::{DismissOptions, FloatingAutoUpdateEvent, PresenceMonitorFallback};
+use ui_sdk::foundation::shared::ElementSize;
 
 use crate::foundation::overlay::{PresenceCloseCycleId, Rect, Rect2D};
 

@@ -62,10 +62,7 @@ fn use_field_provider(
 
     let rels_now = build_rels(explicit_id);
     let mut relationships = use_hook(|| CopyValue::new(rels_now.clone()));
-    if relationships
-        .try_read()
-        .is_ok_and(|cur| *cur != rels_now)
-    {
+    if relationships.try_read().is_ok_and(|cur| *cur != rels_now) {
         relationships.set(rels_now);
     }
 
@@ -221,13 +218,7 @@ pub fn FieldRoot(props: FieldRootProps) -> Element {
             .with_field("invalid", SnapshotValue::Bool(invalid))
             .with_field(
                 "errors",
-                SnapshotValue::List(
-                    errors
-                        .iter()
-                        .cloned()
-                        .map(SnapshotValue::Text)
-                        .collect(),
-                ),
+                SnapshotValue::List(errors.iter().cloned().map(SnapshotValue::Text).collect()),
             );
         if !errors.is_empty() {
             snap = snap.with_error(errors.join("; "));
@@ -254,17 +245,15 @@ pub fn FieldRoot(props: FieldRootProps) -> Element {
         || {
             let ctx_reader = ctx;
             Rc::new(move || {
-                let inv = ctx_reader
-                    .invalid
-                    .try_peek()
-                    .map(|g| *g)
-                    .unwrap_or(false);
+                let inv = ctx_reader.invalid.try_peek().map(|g| *g).unwrap_or(false);
                 let errs = ctx_reader.peek_active_error_messages();
                 let mut snap = ComponentSnapshot::new()
                     .with_field("invalid", SnapshotValue::Bool(inv))
                     .with_field(
                         "errors",
-                        SnapshotValue::List(errs.iter().cloned().map(SnapshotValue::Text).collect()),
+                        SnapshotValue::List(
+                            errs.iter().cloned().map(SnapshotValue::Text).collect(),
+                        ),
                     );
                 if !errs.is_empty() {
                     snap = snap.with_error(errs.join("; "));
@@ -561,9 +550,7 @@ pub fn FieldLabel(props: FieldLabelProps) -> Element {
         .clone()
         .filter(|v| !v.trim().is_empty())
         .or_else(|| control_ctx.map(|c| c.control_id()))
-        .or_else(|| {
-            field_ctx.and_then(|c| (!c.is_fieldset()).then(|| c.resolved_control_id()))
-        });
+        .or_else(|| field_ctx.and_then(|c| (!c.is_fieldset()).then(|| c.resolved_control_id())));
 
     if let Some(ctrl_ctx) = control_ctx {
         ctrl_ctx.register_label(token, label_id.clone());
@@ -648,9 +635,7 @@ pub fn FieldControl(props: FieldControlProps) -> Element {
     let field_ctx = try_use_field_context();
     let fallback_id = use_stable_id(props.id.clone().map(Cow::Owned));
 
-    let slot_index = use_hook(|| {
-        field_ctx.map_or(0_usize, |ctx| ctx.allocate_control_index())
-    });
+    let slot_index = use_hook(|| field_ctx.map_or(0_usize, |ctx| ctx.allocate_control_index()));
 
     let explicit_clean = props.id.clone().filter(|id| !id.trim().is_empty());
     let default_control_id = field_ctx
@@ -708,8 +693,16 @@ pub fn FieldControl(props: FieldControlProps) -> Element {
         let mut merged = Vec::with_capacity(16);
         merged.push(Attribute::new("id", attrs.id.clone(), None, false));
         push_attr_opt(&mut merged, "name", attrs.name.clone());
-        push_attr_opt(&mut merged, "aria-labelledby", attrs.aria_labelledby.clone());
-        push_attr_opt(&mut merged, "aria-describedby", attrs.aria_describedby.clone());
+        push_attr_opt(
+            &mut merged,
+            "aria-labelledby",
+            attrs.aria_labelledby.clone(),
+        );
+        push_attr_opt(
+            &mut merged,
+            "aria-describedby",
+            attrs.aria_describedby.clone(),
+        );
         push_attr_opt(&mut merged, "aria-invalid", attrs.aria_invalid);
         push_attr_opt(&mut merged, "aria-required", attrs.aria_required);
         push_attr_opt(&mut merged, "aria-disabled", attrs.aria_disabled);

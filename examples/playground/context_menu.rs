@@ -2,12 +2,11 @@ use dioxus::prelude::*;
 use monoxus::{
     context_menu::{
         CheckedState, ContextMenuArrow, ContextMenuCheckboxGroup, ContextMenuCheckboxItem,
-        ContextMenuContent, ContextMenuContentStatic, ContextMenuGroup,
-        ContextMenuGroupHeading, ContextMenuItem, ContextMenuItemIndicator, ContextMenuLabel,
-        ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuRoot,
-        ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubContentStatic,
-        ContextMenuSubTrigger, ContextMenuTrigger,
-        MenuPreventableEvent, MenuSelectEvent,
+        ContextMenuContent, ContextMenuContentStatic, ContextMenuGroup, ContextMenuGroupHeading,
+        ContextMenuItem, ContextMenuItemIndicator, ContextMenuLabel, ContextMenuPortal,
+        ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuRoot, ContextMenuSeparator,
+        ContextMenuSub, ContextMenuSubContent, ContextMenuSubContentStatic, ContextMenuSubTrigger,
+        ContextMenuTrigger, MenuPreventableEvent, MenuSelectEvent,
     },
     foundation::shared::Direction,
 };

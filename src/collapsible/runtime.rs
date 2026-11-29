@@ -6,7 +6,9 @@ use ui_sdk::kernel::{ChangeContext, ChangeReason, ChangeSource};
 use crate::foundation::state::{ChangeOutcome, ControllableSignal};
 
 use super::{
-    attrs::{CollapsibleContentAttributes, CollapsibleRootAttributes, CollapsibleTriggerAttributes},
+    attrs::{
+        CollapsibleContentAttributes, CollapsibleRootAttributes, CollapsibleTriggerAttributes,
+    },
     relationships::CollapsibleRelationships,
     state::Collapsible,
     types::{CollapsibleOpenChangeHandler, CollapsibleStateRequest},

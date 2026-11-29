@@ -1,5 +1,5 @@
-use monoxus::foundation::compose::project_attrs_as_child;
 use dioxus::prelude::*;
+use monoxus::foundation::compose::project_attrs_as_child;
 use monoxus::{
     foundation::{
         compose::Slottable,
@@ -10,8 +10,8 @@ use monoxus::{
         NEXT_ROVING_KEY, PAGINATION_PARTS, PREV_ROVING_KEY, PageData, PageItem, PageRange,
         PaginationDefinition, PaginationItemRegistration, PaginationNextButton, PaginationPage,
         PaginationPart, PaginationPrevButton, PaginationRelationships, PaginationRoot,
-        PaginationSnapshot, clamp_page, compute_page_items,
-        compute_range, compute_total_pages, page_roving_key, use_pagination_context,
+        PaginationSnapshot, clamp_page, compute_page_items, compute_range, compute_total_pages,
+        page_roving_key, use_pagination_context,
     },
 };
 
@@ -59,7 +59,14 @@ fn test_pagination_page_items_and_deterministic_keys() {
     let p1 = compute_page_items(1, 10, 1);
     assert_eq!(
         p1.iter().map(PageItem::key).collect::<Vec<_>>(),
-        ["page-1", "page-2", "page-3", "page-4", "ellipsis-0", "page-10"]
+        [
+            "page-1",
+            "page-2",
+            "page-3",
+            "page-4",
+            "ellipsis-0",
+            "page-10"
+        ]
     );
 
     let p5 = compute_page_items(5, 10, 1);
@@ -140,17 +147,13 @@ fn test_pagination_attributes_and_roving_contract() {
     assert_eq!(next.aria_disabled(), None);
     assert_eq!(next.data_disabled(), None);
 
-    let (_, proj_root, _) =
-        project_attrs_as_child(&root, "nav-slot", Slottable::new("body"));
+    let (_, proj_root, _) = project_attrs_as_child(&root, "nav-slot", Slottable::new("body"));
     assert_eq!(proj_root, root);
-    let (_, proj_page, _) =
-        project_attrs_as_child(&active_page, "btn-slot", Slottable::new("1"));
+    let (_, proj_page, _) = project_attrs_as_child(&active_page, "btn-slot", Slottable::new("1"));
     assert_eq!(proj_page, active_page);
-    let (_, proj_prev, _) =
-        project_attrs_as_child(&prev, "prev-slot", Slottable::new("Prev"));
+    let (_, proj_prev, _) = project_attrs_as_child(&prev, "prev-slot", Slottable::new("Prev"));
     assert_eq!(proj_prev, prev);
-    let (_, proj_next, _) =
-        project_attrs_as_child(&next, "next-slot", Slottable::new("Next"));
+    let (_, proj_next, _) = project_attrs_as_child(&next, "next-slot", Slottable::new("Next"));
     assert_eq!(proj_next, next);
 
     let mut reg = CollectionRegistry::new();
@@ -333,7 +336,10 @@ mod native_tests {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut harness = mount_native_scenario(NativeBasicPaginationApp);
 
-        assert_eq!(harness.attr("#pg-root", "role").as_deref(), Some("navigation"));
+        assert_eq!(
+            harness.attr("#pg-root", "role").as_deref(),
+            Some("navigation")
+        );
         assert_eq!(
             harness.attr("#pg-root", "aria-label").as_deref(),
             Some("pagination")
@@ -342,7 +348,10 @@ mod native_tests {
             harness.attr("#pg-root", "data-orientation").as_deref(),
             Some("horizontal")
         );
-        assert_eq!(harness.attr("#pg-status", "data-page").as_deref(), Some("1"));
+        assert_eq!(
+            harness.attr("#pg-status", "data-page").as_deref(),
+            Some("1")
+        );
         assert_eq!(
             harness.attr("#pg-status", "data-range").as_deref(),
             Some("1-10")
@@ -357,7 +366,10 @@ mod native_tests {
             harness.attr("#pg-page-1", "data-selected").as_deref(),
             Some("")
         );
-        assert_eq!(harness.attr("#pg-page-1", "aria-label").as_deref(), Some("Page 1"));
+        assert_eq!(
+            harness.attr("#pg-page-1", "aria-label").as_deref(),
+            Some("Page 1")
+        );
         assert_eq!(harness.attr("#pg-page-2", "aria-current"), None);
         assert_eq!(harness.attr("#pg-page-2", "data-selected"), None);
 
@@ -379,11 +391,17 @@ mod native_tests {
 
         // Forced click on disabled PrevButton keeps page at 1.
         click_and_pump(&mut harness, "#pg-prev");
-        assert_eq!(harness.attr("#pg-status", "data-page").as_deref(), Some("1"));
+        assert_eq!(
+            harness.attr("#pg-status", "data-page").as_deref(),
+            Some("1")
+        );
 
         // Click NextButton -> page 2, PrevButton becomes enabled.
         click_and_pump(&mut harness, "#pg-next");
-        assert_eq!(harness.attr("#pg-status", "data-page").as_deref(), Some("2"));
+        assert_eq!(
+            harness.attr("#pg-status", "data-page").as_deref(),
+            Some("2")
+        );
         assert_eq!(
             harness.attr("#pg-status", "data-range").as_deref(),
             Some("11-20")
@@ -393,7 +411,10 @@ mod native_tests {
 
         // Click Page 10 -> boundary end, NextButton disables and both ellipses collapse to leading ellipsis.
         click_and_pump(&mut harness, "#pg-page-10");
-        assert_eq!(harness.attr("#pg-status", "data-page").as_deref(), Some("10"));
+        assert_eq!(
+            harness.attr("#pg-status", "data-page").as_deref(),
+            Some("10")
+        );
         assert_eq!(
             harness.attr("#pg-status", "data-range").as_deref(),
             Some("91-100")
@@ -414,11 +435,17 @@ mod native_tests {
 
         // Forced click on disabled NextButton keeps page at 10.
         click_and_pump(&mut harness, "#pg-next");
-        assert_eq!(harness.attr("#pg-status", "data-page").as_deref(), Some("10"));
+        assert_eq!(
+            harness.attr("#pg-status", "data-page").as_deref(),
+            Some("10")
+        );
 
         // Jump to Page 7 -> shows middle window and both ellipses.
         click_and_pump(&mut harness, "#pg-page-7");
-        assert_eq!(harness.attr("#pg-status", "data-page").as_deref(), Some("7"));
+        assert_eq!(
+            harness.attr("#pg-status", "data-page").as_deref(),
+            Some("7")
+        );
         assert!(harness.query("#pg-ellipsis-0").is_some());
         assert!(harness.query("#pg-ellipsis-1").is_some());
     }
@@ -540,7 +567,11 @@ mod native_tests {
 
         // Focus Page 1, ArrowLeft in RTL advances to Page 2.
         focus_node(&mut harness, "#pg-rtl-page-1");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "pg-rtl-page-2");
 
         // Enter activates Page 2.
@@ -554,11 +585,19 @@ mod native_tests {
         send_key_and_pump(&mut harness, Key::Named(NamedKey::End), Code::End);
         assert_native_focus_id(&harness, "pg-rtl-next");
 
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "pg-rtl-prev");
 
         // Home moves to first focusable item (PrevButton on page 2).
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowLeft),
+            Code::ArrowLeft,
+        );
         assert_native_focus_id(&harness, "pg-rtl-page-1");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Home), Code::Home);
         assert_native_focus_id(&harness, "pg-rtl-prev");
@@ -620,7 +659,11 @@ mod native_tests {
 
         // ArrowDown from Page 1 skips disabled Page 2 and focuses Page 3.
         focus_node(&mut harness, "#pg-vert-page-1");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_native_focus_id(&harness, "pg-vert-page-3");
 
         // Orthogonal ArrowRight is ignored in Vertical orientation.
@@ -724,7 +767,12 @@ fn test_pagination_prev_button_optional_handler_toggle_vdom() {
         rsx! { ToggleApp { step } }
     }
 
-    let mut dom = VirtualDom::new_with_props(Host, HostProps { holder: holder_prop });
+    let mut dom = VirtualDom::new_with_props(
+        Host,
+        HostProps {
+            holder: holder_prop,
+        },
+    );
     dom.rebuild_in_place();
     let mut step = step_holder.borrow().expect("step signal captured");
     dom.in_scope(ScopeId::APP, || step.set(1));

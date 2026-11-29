@@ -119,14 +119,8 @@ fn tooltip_reuses_the_shared_state_composition_and_overlay_backbone() {
     assert_eq!(geometry.namespace(), "tooltip");
     assert_eq!(geometry.get("--ui-tooltip-floating-x"), Some(60.0));
     assert_eq!(geometry.get("--ui-tooltip-floating-y"), Some(18.0));
-    assert_eq!(
-        geometry.get("--ui-tooltip-transform-origin-x"),
-        Some(0.0),
-    );
-    assert_eq!(
-        geometry.get("--ui-tooltip-transform-origin-y"),
-        Some(24.0),
-    );
+    assert_eq!(geometry.get("--ui-tooltip-transform-origin-x"), Some(0.0),);
+    assert_eq!(geometry.get("--ui-tooltip-transform-origin-y"), Some(24.0),);
     let monoxus_geometry = geometry.with_css_prefix("monoxus");
     assert_eq!(
         monoxus_geometry.get("--monoxus-tooltip-floating-x"),
@@ -185,7 +179,6 @@ fn tooltip_reuses_the_shared_state_composition_and_overlay_backbone() {
         ],
     );
 }
-
 
 #[cfg(feature = "native")]
 mod native_stage2a_tests {
@@ -375,7 +368,9 @@ mod native_stage2a_tests {
         advance_frame_and_pump(&mut harness, 0.02);
 
         assert_eq!(
-            harness.attr("#tip-aria-trigger", "aria-describedby").as_deref(),
+            harness
+                .attr("#tip-aria-trigger", "aria-describedby")
+                .as_deref(),
             Some("tip-aria-content"),
             "Trigger aria-describedby must point to the accessible span id"
         );

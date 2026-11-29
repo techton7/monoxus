@@ -1,9 +1,7 @@
 use dioxus::prelude::*;
 use monoxus::{
     foundation::shared::Direction,
-    radio_group::{
-        RadioGroupIndicator, RadioGroupItem, RadioGroupOrientation, RadioGroupRoot,
-    },
+    radio_group::{RadioGroupIndicator, RadioGroupItem, RadioGroupOrientation, RadioGroupRoot},
 };
 
 #[cfg(feature = "native")]
@@ -143,7 +141,11 @@ mod native_tests {
         let ind1 = base.get_node(ind1_id).unwrap();
         assert_eq!(ind1.attr("data-state".into()), Some("unchecked"));
         assert_eq!(ind1.attr("data-radio-group-indicator".into()), Some(""));
-        assert!(ind1.attr("style".into()).unwrap().contains("pointer-events: none"));
+        assert!(
+            ind1.attr("style".into())
+                .unwrap()
+                .contains("pointer-events: none")
+        );
 
         // item-c2 is checked (matches controlled value: "opt2")
         let item2 = base.get_node(item2_id).unwrap();
@@ -154,7 +156,11 @@ mod native_tests {
         let ind2 = base.get_node(ind2_id).unwrap();
         assert_eq!(ind2.attr("data-state".into()), Some("checked"));
         assert_eq!(ind2.attr("data-radio-group-indicator".into()), Some(""));
-        assert!(ind2.attr("style".into()).unwrap().contains("pointer-events: none"));
+        assert!(
+            ind2.attr("style".into())
+                .unwrap()
+                .contains("pointer-events: none")
+        );
 
         // item-c3 is disabled
         let item3 = base.get_node(item3_id).unwrap();

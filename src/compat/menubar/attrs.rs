@@ -1,18 +1,17 @@
 // [KEEP-MONOXUS-BRAND] Compat `Menubar` attribute aliases and root/trigger attrs emitting `data-monoxus-*`.
+use crate::compat::menu::attrs::{menu_orientation_str, rewrite_part_attr_to_monoxus};
 use ui_sdk::foundation::{
     compose::{Slottable, project_as_child},
     shared::{Direction, Orientation, data_disabled_attr, data_presence_attr},
     state::DataState,
 };
-use crate::compat::menu::attrs::{menu_orientation_str, rewrite_part_attr_to_monoxus};
 
 pub use crate::compat::menu::{
     MenuArrowAttributes as MenubarArrowAttributes,
     MenuCheckboxItemAttributes as MenubarCheckboxItemAttributes,
     MenuContentAttributes as MenubarContentAttributes,
     MenuGroupAttributes as MenubarGroupAttributes,
-    MenuHeadingAttributes as MenubarHeadingAttributes,
-    MenuItemAttributes as MenubarItemAttributes,
+    MenuHeadingAttributes as MenubarHeadingAttributes, MenuItemAttributes as MenubarItemAttributes,
     MenuItemIndicatorAttributes as MenubarItemIndicatorAttributes,
     MenuRadioItemAttributes as MenubarRadioItemAttributes,
     MenuSeparatorAttributes as MenubarSeparatorAttributes,
@@ -123,14 +122,16 @@ impl MenubarTriggerAttributes {
         highlighted: bool,
         is_tabstop: bool,
     ) -> Self {
-        Self::from(ui_sdk::menubar::attrs::MenubarTriggerAttributes::from_parts(
-            id,
-            content_id,
-            open,
-            disabled,
-            highlighted,
-            is_tabstop,
-        ))
+        Self::from(
+            ui_sdk::menubar::attrs::MenubarTriggerAttributes::from_parts(
+                id,
+                content_id,
+                open,
+                disabled,
+                highlighted,
+                is_tabstop,
+            ),
+        )
     }
 
     pub fn project_as_child<T, C>(&self, target: T, content: Slottable<C>) -> (T, Self, C) {

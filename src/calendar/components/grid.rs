@@ -58,8 +58,18 @@ pub fn CalendarGrid(props: CalendarGridProps) -> Element {
     base.push(Attribute::new("id", attrs.id, None, false));
     base.push(Attribute::new("tabindex", attrs.tabindex, None, false));
     base.push(Attribute::new("role", attrs.role, None, false));
-    base.push(Attribute::new("aria-readonly", attrs.aria_readonly, None, false));
-    base.push(Attribute::new("aria-disabled", attrs.aria_disabled, None, false));
+    base.push(Attribute::new(
+        "aria-readonly",
+        attrs.aria_readonly,
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "aria-disabled",
+        attrs.aria_disabled,
+        None,
+        false,
+    ));
     push_attr_opt(&mut base, "data-readonly", attrs.data_readonly);
     push_attr_opt(&mut base, "data-disabled", attrs.data_disabled);
     push_attr_opt(&mut base, "data-calendar-grid", attrs.data_calendar_grid);

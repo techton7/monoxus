@@ -56,10 +56,7 @@ impl ToastActionData {
         }
     }
 
-    pub fn with_handler<Marker>(
-        mut self,
-        handler: impl IntoToastActionHandler<Marker>,
-    ) -> Self {
+    pub fn with_handler<Marker>(mut self, handler: impl IntoToastActionHandler<Marker>) -> Self {
         self.on_click = Some(handler.into_handler());
         self
     }

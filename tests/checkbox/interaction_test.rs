@@ -174,44 +174,71 @@ mod native_tests {
         // 1. Uncontrolled: Unchecked -> click -> Checked -> click -> Unchecked
         let cb_id = harness.node("#cb-uncontrolled");
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
         assert!(harness.query("#ind-uncontrolled").is_none());
 
         click_and_pump(&mut harness, "#cb-uncontrolled");
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
         assert!(harness.query("#ind-uncontrolled").is_some());
 
         click_and_pump(&mut harness, "#cb-uncontrolled");
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
         // With no exit animation, the next resolved frame completes the close cycle immediately.
         advance_frame_and_pump(&mut harness, 0.016);
-        assert!(harness.query("#ind-uncontrolled").is_none(), "Indicator unmounted after exit animation");
+        assert!(
+            harness.query("#ind-uncontrolled").is_none(),
+            "Indicator unmounted after exit animation"
+        );
 
         // 2. From Indeterminate -> click -> Checked -> click -> Unchecked
         let ind_cb_id = harness.node("#cb-from-indeterminate");
         assert_eq!(
-            harness.base().get_node(ind_cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(ind_cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("mixed")
         );
         assert!(harness.query("#ind-from-ind").is_some());
 
         click_and_pump(&mut harness, "#cb-from-indeterminate");
         assert_eq!(
-            harness.base().get_node(ind_cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(ind_cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true")
         );
 
         click_and_pump(&mut harness, "#cb-from-indeterminate");
         assert_eq!(
-            harness.base().get_node(ind_cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(ind_cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
         advance_frame_and_pump(&mut harness, 0.016);
@@ -230,7 +257,11 @@ mod native_tests {
         // 1. Enter key must NOT toggle checkbox (CB-6: Enter key suppression)
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false"),
             "Enter key must be suppressed on Checkbox"
         );
@@ -238,7 +269,11 @@ mod native_tests {
         // 2. Space key DOES toggle checkbox (CB-7: Space KeyUp synthesizes click)
         send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Space key must toggle Checkbox"
         );
@@ -246,7 +281,11 @@ mod native_tests {
         // Enter again: still suppressed
         send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("true"),
             "Enter key remains suppressed when checked"
         );
@@ -254,7 +293,11 @@ mod native_tests {
         // Space again: toggles back to false
         send_key_and_pump(&mut harness, Key::Character(" ".into()), Code::Space);
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
     }
@@ -268,24 +311,40 @@ mod native_tests {
         // Disabled
         let dis_id = harness.node("#cb-dis-test");
         assert_eq!(
-            harness.base().get_node(dis_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(dis_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
         click_and_pump(&mut harness, "#cb-dis-test");
         assert_eq!(
-            harness.base().get_node(dis_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(dis_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
 
         // Read-only
         let ro_id = harness.node("#cb-ro-test");
         assert_eq!(
-            harness.base().get_node(ro_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(ro_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
         click_and_pump(&mut harness, "#cb-ro-test");
         assert_eq!(
-            harness.base().get_node(ro_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(ro_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false")
         );
     }
@@ -345,7 +404,11 @@ mod native_tests {
         let cb_id = harness.node("#cb-prevented");
         click_and_pump(&mut harness, "#cb-prevented");
         assert_eq!(
-            harness.base().get_node(cb_id).unwrap().attr("aria-checked".into()),
+            harness
+                .base()
+                .get_node(cb_id)
+                .unwrap()
+                .attr("aria-checked".into()),
             Some("false"),
             "Consumer on_click evt.prevent_default() must suppress state change"
         );

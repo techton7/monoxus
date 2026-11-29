@@ -58,7 +58,10 @@ fn collapsible_attributes_publish_wai_aria_and_data_attributes() {
     assert!(collapsible.is_open());
 
     let trigger_open = collapsible.trigger();
-    assert_eq!(trigger_open.aria_controls(), Some(scope.qualify("content").as_str()));
+    assert_eq!(
+        trigger_open.aria_controls(),
+        Some(scope.qualify("content").as_str())
+    );
     assert_eq!(trigger_open.aria_expanded(), "true");
     assert_eq!(trigger_open.data_state(), DataState::Open);
     assert_eq!(trigger_open.data_state_str(), "open");

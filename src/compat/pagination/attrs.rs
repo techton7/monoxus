@@ -1,7 +1,6 @@
 // [KEEP-MONOXUS-BRAND]
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PaginationRootAttributes {
     pub id: String,
     pub role: &'static str,
@@ -50,8 +49,7 @@ impl PaginationRootAttributes {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PaginationPageAttributes {
     pub id: String,
     pub r#type: &'static str,
@@ -139,8 +137,7 @@ impl PaginationPageAttributes {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PaginationPrevButtonAttributes {
     pub id: String,
     pub r#type: &'static str,
@@ -195,8 +192,7 @@ impl PaginationPrevButtonAttributes {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[derive(serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct PaginationNextButtonAttributes {
     pub id: String,
     pub r#type: &'static str,

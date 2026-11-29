@@ -1,10 +1,12 @@
 // [KEEP-MONOXUS-BRAND] Thin `DropdownMenuState` wrapper over `ui_sdk` preserving Monoxus/Radix CSS vars and `data-monoxus-*` attrs.
+use crate::compat::menu::{
+    MenuContentState, MenuKey, MenuOpenFocusTarget, MenuVariant, menu_css_vars,
+};
 use ui_sdk::foundation::{
     overlay::{FloatingLayer, GeometryVars, PortalHost},
     shared::Direction,
     state::DataState,
 };
-use crate::compat::menu::{MenuContentState, MenuKey, MenuOpenFocusTarget, MenuVariant, menu_css_vars};
 
 use super::{
     attrs::{
@@ -136,7 +138,10 @@ impl DropdownMenuState {
         self.0.set_open_focus_target(target);
     }
 
-    pub fn resolve_trigger_pointer_down(&self, trigger_disabled: bool) -> DropdownMenuTriggerAction {
+    pub fn resolve_trigger_pointer_down(
+        &self,
+        trigger_disabled: bool,
+    ) -> DropdownMenuTriggerAction {
         self.0.resolve_trigger_pointer_down(trigger_disabled)
     }
 
@@ -191,7 +196,10 @@ mod tests {
         let rel = DropdownMenuRelationships::new(ScopeHandle::root("dropdown-menu").child("dm-1"));
         let state = DropdownMenuState::new(rel, true);
 
-        assert_eq!(state.root_attrs().part_attr, "data-monoxus-dropdown-menu-root");
+        assert_eq!(
+            state.root_attrs().part_attr,
+            "data-monoxus-dropdown-menu-root"
+        );
         assert_eq!(
             state.trigger_attrs(false).part_attr,
             "data-monoxus-dropdown-menu-trigger"
@@ -211,7 +219,13 @@ mod tests {
         let geometry =
             layer.geometry_vars(Rect::new(0.0, 0.0, 120.0, 32.0), Size::new(180.0, 120.0));
         let vars = state.css_vars(&geometry);
-        assert!(vars.iter().any(|(k, _)| k == "--monoxus-dropdown-menu-anchor-width"));
-        assert!(vars.iter().any(|(k, _)| k == "--radix-dropdown-menu-trigger-width"));
+        assert!(
+            vars.iter()
+                .any(|(k, _)| k == "--monoxus-dropdown-menu-anchor-width")
+        );
+        assert!(
+            vars.iter()
+                .any(|(k, _)| k == "--radix-dropdown-menu-trigger-width")
+        );
     }
 }

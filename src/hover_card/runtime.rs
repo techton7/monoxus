@@ -178,7 +178,8 @@ fn use_hover_card_runtime_inner(
     let mut on_open_change_slot = use_hook(|| CopyValue::new(Rc::clone(&synced_open_change)));
     on_open_change_slot.set(synced_open_change);
 
-    let mut on_open_change_complete_slot = use_hook(|| CopyValue::new(on_open_change_complete.clone()));
+    let mut on_open_change_complete_slot =
+        use_hook(|| CopyValue::new(on_open_change_complete.clone()));
     on_open_change_complete_slot.set(on_open_change_complete);
 
     let mut live_hover_card = use_signal(|| hover_card.clone());
@@ -325,28 +326,31 @@ fn use_hover_card_runtime_inner(
     });
 
     let force_close_from_dismiss_details = use_hook(move || {
-        EventHandler::new(move |(_event, change_event): (DismissEvent, ChangeEvent<bool>)| {
-            if !alive.try_read().is_ok_and(|a| *a) {
-                return;
-            }
-            let mut desired = desired_open;
-            if desired.try_peek().is_ok_and(|d| *d) {
-                if !propose_hover_card_open(open_ctl, on_open_change_slot, false, &change_event) {
+        EventHandler::new(
+            move |(_event, change_event): (DismissEvent, ChangeEvent<bool>)| {
+                if !alive.try_read().is_ok_and(|a| *a) {
                     return;
                 }
-                let _ = desired.try_write().map(|mut w| *w = false);
-            }
-            reset_hover_and_selection_slots(
-                content_hovered,
-                opened_via_focus,
-                is_pointer_down_on_content,
-                has_selection,
-                contain_selection,
-            );
-            open_delay.cancel();
-            close_delay.cancel();
-            grace.clear();
-        })
+                let mut desired = desired_open;
+                if desired.try_peek().is_ok_and(|d| *d) {
+                    if !propose_hover_card_open(open_ctl, on_open_change_slot, false, &change_event)
+                    {
+                        return;
+                    }
+                    let _ = desired.try_write().map(|mut w| *w = false);
+                }
+                reset_hover_and_selection_slots(
+                    content_hovered,
+                    opened_via_focus,
+                    is_pointer_down_on_content,
+                    has_selection,
+                    contain_selection,
+                );
+                open_delay.cancel();
+                close_delay.cancel();
+                grace.clear();
+            },
+        )
     });
 
     let dismiss = use_dismissable_layer_with_details(
@@ -579,7 +583,8 @@ impl HoverCardRuntime {
     }
 
     pub fn geometry_vars(&self, anchor: Rect, content: Size) -> GeometryVars {
-        self.effective_floating_layer().geometry_vars(anchor, content)
+        self.effective_floating_layer()
+            .geometry_vars(anchor, content)
     }
 
     pub fn content_readiness(&self) -> FloatingReadiness {
@@ -620,7 +625,11 @@ impl HoverCardRuntime {
     }
 
     pub fn has_selection(&self) -> bool {
-        self.state.has_selection.try_read().map(|s| *s).unwrap_or(false)
+        self.state
+            .has_selection
+            .try_read()
+            .map(|s| *s)
+            .unwrap_or(false)
     }
 
     pub fn is_pointer_down_on_content(&self) -> bool {
@@ -800,7 +809,9 @@ impl HoverCardRuntime {
         let runtime = self.clone();
         move |event| {
             let mut trigger_handle = runtime.state.trigger_handle;
-            let _ = trigger_handle.try_write().map(|mut w| *w = Some(event.data()));
+            let _ = trigger_handle
+                .try_write()
+                .map(|mut w| *w = Some(event.data()));
             runtime.state.floating.capture_anchor(event.data());
         }
     }
@@ -809,7 +820,9 @@ impl HoverCardRuntime {
         let runtime = self.clone();
         move |event| {
             let mut content_handle = runtime.state.content_handle;
-            let _ = content_handle.try_write().map(|mut w| *w = Some(event.data()));
+            let _ = content_handle
+                .try_write()
+                .map(|mut w| *w = Some(event.data()));
             let content_id = runtime.effective_content_id();
             remove_from_tab_order(&content_id);
             runtime.state.floating.capture_content(event.data());
@@ -828,7 +841,9 @@ impl HoverCardRuntime {
         let runtime = self.clone();
         move |event| {
             let mut content_handle = runtime.state.content_handle;
-            let _ = content_handle.try_write().map(|mut w| *w = Some(event.data()));
+            let _ = content_handle
+                .try_write()
+                .map(|mut w| *w = Some(event.data()));
             let content_id = runtime.effective_content_id();
             remove_from_tab_order(&content_id);
             let rt_next = runtime.clone();
@@ -1350,56 +1365,58 @@ impl HoverCardRuntime {
 
 fn arm_hover_card_pointer_up_observer(runtime: &HoverCardRuntime) {
     let rt = runtime.clone();
-    runtime.state.pointer_up_watcher.arm_with(move |expected_gen| {
-        let rt_cb = rt.clone();
-        start_document_pointer_up_observer(move || {
-            if !rt_cb.is_alive()
-                || rt_cb.state.pointer_up_watcher.generation() != expected_gen
-            {
-                return;
-            }
-            let was_containing = rt_cb.state.contain_selection.try_peek().is_ok_and(|c| *c);
-            let was_pointer_down = rt_cb
-                .state
-                .is_pointer_down_on_content
-                .try_read()
-                .is_ok_and(|p| *p);
+    runtime
+        .state
+        .pointer_up_watcher
+        .arm_with(move |expected_gen| {
+            let rt_cb = rt.clone();
+            start_document_pointer_up_observer(move || {
+                if !rt_cb.is_alive() || rt_cb.state.pointer_up_watcher.generation() != expected_gen
+                {
+                    return;
+                }
+                let was_containing = rt_cb.state.contain_selection.try_peek().is_ok_and(|c| *c);
+                let was_pointer_down = rt_cb
+                    .state
+                    .is_pointer_down_on_content
+                    .try_read()
+                    .is_ok_and(|p| *p);
 
-            if was_containing {
-                restore_body_user_select();
-                let mut contain = rt_cb.state.contain_selection;
-                sync_signal(&mut contain, false);
-            }
-            if was_pointer_down {
-                let mut down = rt_cb.state.is_pointer_down_on_content;
-                let _ = down.try_write().map(|mut w| *w = false);
-            }
+                if was_containing {
+                    restore_body_user_select();
+                    let mut contain = rt_cb.state.contain_selection;
+                    sync_signal(&mut contain, false);
+                }
+                if was_pointer_down {
+                    let mut down = rt_cb.state.is_pointer_down_on_content;
+                    let _ = down.try_write().map(|mut w| *w = false);
+                }
 
-            if was_containing || was_pointer_down {
-                let rt_frame = rt_cb.clone();
-                spawn_root_task(async move {
-                    let _ = oxidase::frame::next_frame().await;
-                    if !rt_frame.is_alive() {
-                        return;
-                    }
-                    let has_sel = document_has_text_selection();
-                    let mut hs = rt_frame.state.has_selection;
-                    let _ = hs.try_write().map(|mut w| *w = has_sel);
-                    if !has_sel {
-                        let trigger_hovered =
-                            rt_frame.state.trigger_hovered.try_read().is_ok_and(|h| *h);
-                        let content_hovered =
-                            rt_frame.state.content_hovered.try_read().is_ok_and(|h| *h);
-                        let opened_via_focus =
-                            rt_frame.state.opened_via_focus.try_read().is_ok_and(|f| *f);
-                        if !trigger_hovered && !content_hovered && !opened_via_focus {
-                            rt_frame.schedule_close();
+                if was_containing || was_pointer_down {
+                    let rt_frame = rt_cb.clone();
+                    spawn_root_task(async move {
+                        let _ = oxidase::frame::next_frame().await;
+                        if !rt_frame.is_alive() {
+                            return;
                         }
-                    }
-                });
-            }
-        })
-    });
+                        let has_sel = document_has_text_selection();
+                        let mut hs = rt_frame.state.has_selection;
+                        let _ = hs.try_write().map(|mut w| *w = has_sel);
+                        if !has_sel {
+                            let trigger_hovered =
+                                rt_frame.state.trigger_hovered.try_read().is_ok_and(|h| *h);
+                            let content_hovered =
+                                rt_frame.state.content_hovered.try_read().is_ok_and(|h| *h);
+                            let opened_via_focus =
+                                rt_frame.state.opened_via_focus.try_read().is_ok_and(|f| *f);
+                            if !trigger_hovered && !content_hovered && !opened_via_focus {
+                                rt_frame.schedule_close();
+                            }
+                        }
+                    });
+                }
+            })
+        });
 }
 
 fn compute_effective_floating_layer(
@@ -1462,7 +1479,9 @@ fn reset_hover_and_selection_slots(
 ) {
     let _ = content_hovered.try_write().map(|mut w| *w = false);
     let _ = opened_via_focus.try_write().map(|mut w| *w = false);
-    let _ = is_pointer_down_on_content.try_write().map(|mut w| *w = false);
+    let _ = is_pointer_down_on_content
+        .try_write()
+        .map(|mut w| *w = false);
     let _ = has_selection.try_write().map(|mut w| *w = false);
     if contain_selection.try_peek().is_ok_and(|c| *c) {
         restore_body_user_select();

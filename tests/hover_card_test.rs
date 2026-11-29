@@ -141,10 +141,7 @@ fn test_hover_card_static_and_force_mount_renders() {
 }
 
 #[component]
-fn HoverCardDismissProbe(
-    escape_res: Rc<RefCell<bool>>,
-    outside_res: Rc<RefCell<bool>>,
-) -> Element {
+fn HoverCardDismissProbe(escape_res: Rc<RefCell<bool>>, outside_res: Rc<RefCell<bool>>) -> Element {
     let ctx = use_context::<HoverCardRootContext>();
     let runtime = ctx.runtime.read();
     let rt = runtime.clone();
@@ -281,7 +278,11 @@ fn test_hover_card_registers_in_overlay_branch_context() {
         },
     );
     dom.rebuild_in_place();
-    assert!(registered.borrow().contains(&"nested-hc-content".to_string()));
+    assert!(
+        registered
+            .borrow()
+            .contains(&"nested-hc-content".to_string())
+    );
 }
 
 #[test]
@@ -612,7 +613,8 @@ mod native_tests {
     }
 
     #[test]
-    fn fm_w1_hc1_hover_card_immediate_dismiss_on_trigger_and_outside_click_and_pointerleave_unblocked() {
+    fn fm_w1_hc1_hover_card_immediate_dismiss_on_trigger_and_outside_click_and_pointerleave_unblocked()
+     {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut harness = mount_native_scenario(NativeHoverCardFmW1Hc1Scenario);
 
@@ -914,7 +916,8 @@ mod native_tests {
     }
 
     #[test]
-    fn fm_w1_pe_and_guard_hover_card_modal_pointer_events_rtl_dir_arrow_padding_and_force_mount_branch() {
+    fn fm_w1_pe_and_guard_hover_card_modal_pointer_events_rtl_dir_arrow_padding_and_force_mount_branch()
+     {
         let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let arrow_padding_out = Rc::new(RefCell::new(0.0_f32));
         let branches_out = Rc::new(RefCell::new(Vec::<String>::new()));
@@ -939,9 +942,7 @@ mod native_tests {
         );
 
         // H-5: Open HoverCardContent under active modal pointer lock must emit `pointer-events: auto;`.
-        let style = harness
-            .attr("#hc-rtl-content", "style")
-            .unwrap_or_default();
+        let style = harness.attr("#hc-rtl-content", "style").unwrap_or_default();
         assert!(
             style.contains("pointer-events: auto;"),
             "H-5: HoverCardContent must emit `pointer-events: auto;` under modal pointer lock, got: {style}"

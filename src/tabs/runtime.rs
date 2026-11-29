@@ -48,8 +48,8 @@ where
     on_value_change_slot.set(synced_value_change);
 
     let incoming_active = tabs.active_value().to_owned();
-    let incoming_tab_stop = (!tabs.current_tab_stop().is_empty())
-        .then(|| tabs.current_tab_stop().to_owned());
+    let incoming_tab_stop =
+        (!tabs.current_tab_stop().is_empty()).then(|| tabs.current_tab_stop().to_owned());
 
     let roving_cfg = tabs.roving_config().with_enabled(!tabs.is_disabled());
     let roving = RovingFocusRuntime::new(
@@ -102,8 +102,8 @@ pub(crate) fn use_tabs_runtime_controllable(
     let on_value_change_slot: CopyValue<Option<TabsValueChangeHandler>> =
         use_hook(|| CopyValue::new(None));
 
-    let incoming_tab_stop = (!tabs.current_tab_stop().is_empty())
-        .then(|| tabs.current_tab_stop().to_owned());
+    let incoming_tab_stop =
+        (!tabs.current_tab_stop().is_empty()).then(|| tabs.current_tab_stop().to_owned());
 
     let roving_cfg = tabs.roving_config().with_enabled(!tabs.is_disabled());
     let roving = RovingFocusRuntime::new(
@@ -200,11 +200,10 @@ impl TabsRuntime {
         let mut attrs = self.tabs().trigger(value, disabled);
         if !self.state.roving.registry.read().is_empty() {
             let active = self.state.active_value.read().clone();
-            attrs.tabindex = self.state.roving.tab_index_for_with(
-                value,
-                !attrs.disabled,
-                |key, _meta| key == active,
-            );
+            attrs.tabindex =
+                self.state
+                    .roving
+                    .tab_index_for_with(value, !attrs.disabled, |key, _meta| key == active);
         }
         let is_active = self.active_value() == value;
         let is_mounted = self
@@ -349,12 +348,10 @@ impl TabsRuntime {
     }
 
     pub fn register_content_id(&self, value: &str, id: &str) {
-        if self
-            .state
-            .content_ids
-            .try_peek()
-            .is_ok_and(|ids| ids.iter().any(|(v, existing_id)| v == value && existing_id == id))
-        {
+        if self.state.content_ids.try_peek().is_ok_and(|ids| {
+            ids.iter()
+                .any(|(v, existing_id)| v == value && existing_id == id)
+        }) {
             return;
         }
         let mut list = self.state.content_ids;

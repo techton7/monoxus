@@ -2,7 +2,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
-use monoxus::tabs::{TabsActivationMode, TabsContent, TabsContext, TabsList, TabsRoot, TabsTrigger};
+use monoxus::tabs::{
+    TabsActivationMode, TabsContent, TabsContext, TabsList, TabsRoot, TabsTrigger,
+};
 
 #[component]
 fn TabsCompoundSample() -> Element {
@@ -59,9 +61,12 @@ fn TabsActiveProbe(active_tab: Rc<RefCell<String>>) -> Element {
 fn test_tabs_trigger_cascaded_disabled_and_keyboard_activation() {
     let active = Rc::new(RefCell::new(String::new()));
     let active_capture = active.clone();
-    let mut dom = VirtualDom::new_with_props(TabsManualModeSample, TabsManualModeSampleProps {
-        active_tab: active_capture,
-    });
+    let mut dom = VirtualDom::new_with_props(
+        TabsManualModeSample,
+        TabsManualModeSampleProps {
+            active_tab: active_capture,
+        },
+    );
     dom.rebuild_in_place();
 
     assert_eq!(*active.borrow(), "tab1");
@@ -142,18 +147,24 @@ fn native_tabs_post_mount_props_and_custom_content_id_aria_controls() {
         "FM-W2-TAB: TabsTrigger aria-controls must match custom TabsContent id"
     );
     assert_eq!(
-        harness.attr("#fm-w2-tabs-list", "aria-orientation").as_deref(),
+        harness
+            .attr("#fm-w2-tabs-list", "aria-orientation")
+            .as_deref(),
         Some("horizontal")
     );
 
     // H-9a: Post-mount orientation mutation propagates to TabsList, TabsTrigger, TabsContent, and roving focus.
     click_and_pump(&mut harness, "#tabs-set-vertical");
     assert_eq!(
-        harness.attr(".fm-w2-tabs-root", "data-orientation").as_deref(),
+        harness
+            .attr(".fm-w2-tabs-root", "data-orientation")
+            .as_deref(),
         Some("vertical")
     );
     assert_eq!(
-        harness.attr("#fm-w2-tabs-list", "aria-orientation").as_deref(),
+        harness
+            .attr("#fm-w2-tabs-list", "aria-orientation")
+            .as_deref(),
         Some("vertical"),
         "FM-W2-TAB: post-mount orientation update must reach TabsList"
     );
@@ -171,7 +182,11 @@ fn native_tabs_post_mount_props_and_custom_content_id_aria_controls() {
     // H-9a: Post-mount activation_mode mutation switches to Manual without clobbering active tab.
     click_and_pump(&mut harness, "#tabs-set-manual");
     focus_node(&mut harness, "#fm-w2-tab-1");
-    send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+    send_key_and_pump(
+        &mut harness,
+        Key::Named(NamedKey::ArrowDown),
+        Code::ArrowDown,
+    );
 
     assert_native_focus_id(&harness, "#fm-w2-tab-2");
     assert_eq!(

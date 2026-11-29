@@ -106,10 +106,7 @@ impl<T: 'static> ControlledBinding<T> {
     ///
     /// Asserts in debug builds that both are not provided simultaneously; in release builds,
     /// `read_only` (`controlled_value`) takes precedence.
-    pub(crate) fn from_props(
-        two_way: Option<Signal<T>>,
-        read_only: Option<ReadSignal<T>>,
-    ) -> Self {
+    pub(crate) fn from_props(two_way: Option<Signal<T>>, read_only: Option<ReadSignal<T>>) -> Self {
         #[cfg(debug_assertions)]
         if two_way.is_some() && read_only.is_some() {
             emit_diagnostic(DevDiagnostic {
@@ -718,11 +715,8 @@ where
     let is_controlled_now = config.controlled.is_some();
     let sanitized_controlled = config.controlled.map(&config.sanitize);
     #[cfg(debug_assertions)]
-    let (component, prop, has_explicit_default) = (
-        config.component,
-        config.prop,
-        config.has_explicit_default,
-    );
+    let (component, prop, has_explicit_default) =
+        (config.component, config.prop, config.has_explicit_default);
 
     let mut value = use_signal(|| {
         sanitized_controlled
@@ -880,7 +874,13 @@ pub fn use_controllable_signal_with<T>(
 where
     T: Clone + PartialEq + 'static,
 {
-    use_controllable_signal_by(controlled, default_value, on_change, sanitize, PartialEq::eq)
+    use_controllable_signal_by(
+        controlled,
+        default_value,
+        on_change,
+        sanitize,
+        PartialEq::eq,
+    )
 }
 
 /// Like [`use_controllable_signal_with`], using a custom equality comparator `eq` during
@@ -1393,8 +1393,7 @@ mod tests {
 
     #[test]
     fn transition_gate_cancel_reentrant_clamp_back_and_shared_event() {
-        let handle_slot: Rc<RefCell<Option<ControllableSignal<i32>>>> =
-            Rc::new(RefCell::new(None));
+        let handle_slot: Rc<RefCell<Option<ControllableSignal<i32>>>> = Rc::new(RefCell::new(None));
         let legacy_calls: Rc<RefCell<Vec<i32>>> = Rc::new(RefCell::new(Vec::new()));
         let cancel_next = Rc::new(Cell::new(false));
         let clamp_back = Rc::new(Cell::new(false));
@@ -1421,24 +1420,26 @@ mod tests {
                     .with_on_change(Some(EventHandler::new(move |v| {
                         legacy.borrow_mut().push(v);
                     })))
-                    .with_on_change_details(Some(EventHandler::new(move |ev: ChangeEvent<i32>| {
-                        if prop_flag.get() {
-                            ev.allow_propagation();
-                        }
-                        if cancel_flag.get() {
-                            ev.cancel();
-                        } else if clamp_flag.get() && *ev.value() == 50 {
-                            if let Some(h) = *handle_for_cb.borrow() {
-                                let _ = h.set_with_context(
-                                    10,
-                                    ChangeContext::new(
-                                        ChangeReason::Programmatic,
-                                        ChangeSource::Programmatic,
-                                    ),
-                                );
+                    .with_on_change_details(Some(EventHandler::new(
+                        move |ev: ChangeEvent<i32>| {
+                            if prop_flag.get() {
+                                ev.allow_propagation();
                             }
-                        }
-                    }))),
+                            if cancel_flag.get() {
+                                ev.cancel();
+                            } else if clamp_flag.get() && *ev.value() == 50 {
+                                if let Some(h) = *handle_for_cb.borrow() {
+                                    let _ = h.set_with_context(
+                                        10,
+                                        ChangeContext::new(
+                                            ChangeReason::Programmatic,
+                                            ChangeSource::Programmatic,
+                                        ),
+                                    );
+                                }
+                            }
+                        },
+                    ))),
             );
             *handle_slot.borrow_mut() = Some(sig);
             rsx! { div {} }
@@ -1518,8 +1519,7 @@ mod tests {
         let ctl_prop_holder: Rc<RefCell<Option<Signal<Option<bool>>>>> =
             Rc::new(RefCell::new(None));
         let mount_holder: Rc<RefCell<Option<Signal<bool>>>> = Rc::new(RefCell::new(None));
-        let sig_holder: Rc<RefCell<Option<ControllableSignal<bool>>>> =
-            Rc::new(RefCell::new(None));
+        let sig_holder: Rc<RefCell<Option<ControllableSignal<bool>>>> = Rc::new(RefCell::new(None));
         let cancel_flag = Rc::new(Cell::new(false));
 
         #[component]
@@ -1535,11 +1535,13 @@ mod tests {
                     .with_explicit_default(has_explicit_default)
                     .with_component("Dialog")
                     .with_prop("open")
-                    .with_on_change_details(Some(EventHandler::new(move |ev: ChangeEvent<bool>| {
-                        if cancel.get() {
-                            ev.cancel();
-                        }
-                    }))),
+                    .with_on_change_details(Some(EventHandler::new(
+                        move |ev: ChangeEvent<bool>| {
+                            if cancel.get() {
+                                ev.cancel();
+                            }
+                        },
+                    ))),
             );
             *sig_holder.borrow_mut() = Some(s);
             rsx! { div {} }

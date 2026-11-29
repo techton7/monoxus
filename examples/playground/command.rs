@@ -13,9 +13,11 @@ const CMD_ROOT_STYLE: &str = "width: 100%; max-width: 460px; border-radius: 0.75
 const CMD_INPUT_STYLE: &str = "width: 100%; padding: 0.65rem 0.875rem; border: none; border-bottom: 1px solid #e2e8f0; font-size: 0.875rem; color: #0f172a; background-color: #ffffff; outline: none; box-sizing: border-box;";
 const CMD_GROUP_HEADING_STYLE: &str = "padding: 0.35rem 0.75rem 0.2rem; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b;";
 const CMD_SEP_STYLE: &str = "height: 1px; margin: 0.25rem 0.5rem; background-color: #e2e8f0;";
-const CMD_EMPTY_STYLE: &str = "padding: 1.25rem 0.75rem; text-align: center; font-size: 0.8125rem; color: #64748b;";
+const CMD_EMPTY_STYLE: &str =
+    "padding: 1.25rem 0.75rem; text-align: center; font-size: 0.8125rem; color: #64748b;";
 const CMD_LOADING_STYLE: &str = "padding: 0.5rem 0.75rem; font-size: 0.75rem; color: #6d28d9; background-color: #f5f3ff; border-bottom: 1px solid #ede9fe;";
-const DIALOG_OVERLAY_STYLE: &str = "position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.45); z-index: 50;";
+const DIALOG_OVERLAY_STYLE: &str =
+    "position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.45); z-index: 50;";
 const DIALOG_CONTENT_STYLE: &str = "pointer-events: auto; width: 92vw; max-width: 460px; border-radius: 0.75rem; background-color: #ffffff; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28); overflow: hidden;";
 
 const COMMAND_PLAYGROUND_CSS: &str = r#"

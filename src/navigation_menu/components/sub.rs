@@ -102,7 +102,12 @@ pub fn NavigationMenuSub(props: NavigationMenuSubProps) -> Element {
 
     let base = vec![
         Attribute::new("id", sub_attrs.id().to_owned(), None, false),
-        Attribute::new("data-orientation", sub_attrs.data_orientation(), None, false),
+        Attribute::new(
+            "data-orientation",
+            sub_attrs.data_orientation(),
+            None,
+            false,
+        ),
         Attribute::new(
             "data-monoxus-navigation-menu-sub",
             sub_attrs.data_monoxus_navigation_menu_sub(),

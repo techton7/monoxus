@@ -128,8 +128,7 @@ impl MenuRootContext {
             loop_focus,
         );
 
-        let mut on_open_change_complete_slot =
-            use_hook(|| CopyValue::new(on_open_change_complete));
+        let mut on_open_change_complete_slot = use_hook(|| CopyValue::new(on_open_change_complete));
         on_open_change_complete_slot.set(on_open_change_complete);
 
         Self {
@@ -464,9 +463,12 @@ impl MenuSurfaceRuntime {
     }
 
     pub fn resolved_side(&self) -> PlacementSide {
-        self.placement()
-            .map(|p| p.side())
-            .unwrap_or_else(|| self.side.try_peek().map(|g| *g).unwrap_or(PlacementSide::Right))
+        self.placement().map(|p| p.side()).unwrap_or_else(|| {
+            self.side
+                .try_peek()
+                .map(|g| *g)
+                .unwrap_or(PlacementSide::Right)
+        })
     }
 
     pub fn readiness(&self) -> FloatingReadiness {
@@ -597,8 +599,7 @@ impl MenuSurfaceRuntime {
                         .iter()
                         .position(|id| id == &item.id)
                         .unwrap_or(item.dom_order);
-                    next_pos != item.dom_order
-                        || (idx > 0 && items[idx - 1].dom_order > next_pos)
+                    next_pos != item.dom_order || (idx > 0 && items[idx - 1].dom_order > next_pos)
                 })
             });
             if !order_changed {
@@ -652,9 +653,7 @@ impl MenuSurfaceRuntime {
         let present = sig
             .try_peek()
             .is_ok_and(|list| list.iter().any(|entry| entry == id));
-        if present
-            && let Ok(mut list) = sig.try_write()
-        {
+        if present && let Ok(mut list) = sig.try_write() {
             list.retain(|entry| entry != id);
         }
         if let Some(d) = self.dismiss.try_read().ok().and_then(|h| *h) {
@@ -708,7 +707,10 @@ impl MenuSurfaceRuntime {
         }
         if let (Some(target), Some(sub)) = (
             target_item_id,
-            self.active_corridor_sub.try_read().ok().and_then(|g| g.clone()),
+            self.active_corridor_sub
+                .try_read()
+                .ok()
+                .and_then(|g| g.clone()),
         ) && target == sub.trigger_id
         {
             return false;
@@ -719,9 +721,7 @@ impl MenuSurfaceRuntime {
     pub fn highlight_item(&self, id: Option<String>, focus_dom: bool, using_keyboard: bool) {
         let mut hl = self.highlighted_id;
         let changed = hl.try_peek().map(|g| *g != id).unwrap_or(true);
-        if changed
-            && let Ok(mut w) = hl.try_write()
-        {
+        if changed && let Ok(mut w) = hl.try_write() {
             *w = id.clone();
         }
         if focus_dom {
@@ -834,11 +834,7 @@ impl MenuSurfaceRuntime {
     pub fn push_typeahead_char(&self, ch: char, using_keyboard: bool) -> bool {
         self.sync_items_dom_order();
         let now_ms = monotonic_ms();
-        let items = self
-            .items
-            .try_read()
-            .map(|g| g.clone())
-            .unwrap_or_default();
+        let items = self.items.try_read().map(|g| g.clone()).unwrap_or_default();
         let candidates: Vec<TypeaheadCandidate<'_>> = items
             .iter()
             .map(|item| TypeaheadCandidate::label_only(&item.id, &item.text_value, item.disabled))
@@ -860,9 +856,10 @@ impl MenuSurfaceRuntime {
         let is_active = self.is_typeahead_active();
         if is_active {
             let surface = self.clone();
-            self.typeahead_delay.schedule(MENU_TYPEAHEAD_TIMEOUT_MS, move || {
-                surface.reset_typeahead();
-            });
+            self.typeahead_delay
+                .schedule(MENU_TYPEAHEAD_TIMEOUT_MS, move || {
+                    surface.reset_typeahead();
+                });
             true
         } else {
             false
@@ -933,7 +930,8 @@ impl MenuSurfaceRuntime {
         if let Some(delta_x) = self.grace_corridor.horizontal_leave_delta(exit_point.x)
             && Self::is_pointer_leaving_away_from_submenu(side, delta_x, from_content_to_trigger)
         {
-            self.grace_corridor.record_pointer(exit_point.x, exit_point.y);
+            self.grace_corridor
+                .record_pointer(exit_point.x, exit_point.y);
             if !from_content_to_trigger {
                 let mut active_sig = self.active_corridor_sub;
                 if let Ok(mut w) = active_sig.try_write() {
@@ -943,7 +941,8 @@ impl MenuSurfaceRuntime {
             }
             return;
         }
-        self.grace_corridor.record_pointer(exit_point.x, exit_point.y);
+        self.grace_corridor
+            .record_pointer(exit_point.x, exit_point.y);
 
         let (from_rect, to_rect, timeout_ms) = if from_content_to_trigger {
             (
@@ -973,18 +972,19 @@ impl MenuSurfaceRuntime {
         }
 
         let surface_cb = self.clone();
-        self.grace_corridor.start(transit, Some(timeout_ms), move |outcome| match outcome {
-            GraceCorridorOutcome::InTransit(_) => {}
-            GraceCorridorOutcome::ReachedTarget(_) => {
-                surface_cb.clear_corridor();
-            }
-            GraceCorridorOutcome::ExitedCorridor(pt) => {
-                surface_cb.disengage_corridor_and_close(Some(pt));
-            }
-            GraceCorridorOutcome::Stalled => {
-                surface_cb.disengage_corridor_and_close(None);
-            }
-        });
+        self.grace_corridor
+            .start(transit, Some(timeout_ms), move |outcome| match outcome {
+                GraceCorridorOutcome::InTransit(_) => {}
+                GraceCorridorOutcome::ReachedTarget(_) => {
+                    surface_cb.clear_corridor();
+                }
+                GraceCorridorOutcome::ExitedCorridor(pt) => {
+                    surface_cb.disengage_corridor_and_close(Some(pt));
+                }
+                GraceCorridorOutcome::Stalled => {
+                    surface_cb.disengage_corridor_and_close(None);
+                }
+            });
     }
 
     pub fn clear_corridor(&self) {
@@ -1007,11 +1007,7 @@ impl MenuSurfaceRuntime {
         }
         let mut matched_item = false;
         if let Some(pt) = pointer {
-            let items = self
-                .items
-                .try_read()
-                .map(|g| g.clone())
-                .unwrap_or_default();
+            let items = self.items.try_read().map(|g| g.clone()).unwrap_or_default();
             for item in items {
                 if !item.disabled
                     && get_element_client_rect(&item.id).is_some_and(|r| r.contains_point(pt))
@@ -1028,9 +1024,7 @@ impl MenuSurfaceRuntime {
                 }
             }
         }
-        if !matched_item
-            && let Some(sub) = sub
-        {
+        if !matched_item && let Some(sub) = sub {
             let pointer_in_trigger = pointer.is_some_and(|pt| {
                 get_element_client_rect(&sub.trigger_id).is_some_and(|r| r.contains_point(pt))
             });
@@ -1058,11 +1052,7 @@ impl MenuSurfaceRuntime {
         let is_tab_shift = evt.modifiers().shift();
         self.sync_items_dom_order();
 
-        let items = self
-            .items
-            .try_read()
-            .map(|g| g.clone())
-            .unwrap_or_default();
+        let items = self.items.try_read().map(|g| g.clone()).unwrap_or_default();
         let highlighted_id = self.current_highlighted_id();
         let highlighted_entry = highlighted_id
             .as_deref()
@@ -1265,22 +1255,20 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
         .filter(|id| !id.is_empty());
     let has_custom_anchor = custom_anchor.is_some();
     let anchor_id = custom_anchor.unwrap_or_else(|| surface.anchor_id.read().clone());
-    let virtual_anchor = if !surface.is_submenu
-        && !has_custom_anchor
-        && root.variant == MenuVariant::ContextMenu
-    {
-        (*root.virtual_anchor.read()).map(|(x, y)| {
-            (
-                x as f32,
-                y as f32,
-                0.0,
-                0.0,
-                (!anchor_id.is_empty()).then(|| anchor_id.clone()),
-            )
-        })
-    } else {
-        None
-    };
+    let virtual_anchor =
+        if !surface.is_submenu && !has_custom_anchor && root.variant == MenuVariant::ContextMenu {
+            (*root.virtual_anchor.read()).map(|(x, y)| {
+                (
+                    x as f32,
+                    y as f32,
+                    0.0,
+                    0.0,
+                    (!anchor_id.is_empty()).then(|| anchor_id.clone()),
+                )
+            })
+        } else {
+            None
+        };
     let mut floating_spec = FloatingMonitorSpec::new(anchor_id, content_id.clone());
     floating_spec.virtual_anchor = virtual_anchor;
     floating_spec.arrow_id = surface.arrow_id.read().clone();
@@ -1387,54 +1375,62 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
     let out_beh_sig = surface.interact_outside_behavior;
     let dismiss_root = root.clone();
     let dismiss_callbacks = DismissCallbacks {
-        on_escape_key_down: Some(EventHandler::new(move |evt: crate::foundation::shared::EscapeKeyDownEvent| {
-            if let Some(cb) = esc_slot.try_read().ok().and_then(|s| *s) {
-                cb.call(evt.clone());
-            }
-            let beh = esc_beh_sig
-                .try_read()
-                .map(|g| *g)
-                .unwrap_or(DismissBehavior::Close);
-            if !beh.dismisses() {
-                evt.prevent_default();
-            }
-        })),
-        on_pointer_down_outside: Some(EventHandler::new(move |evt: crate::foundation::shared::PointerDownOutsideEvent| {
-            if let Some(cb) = pd_slot.try_read().ok().and_then(|s| *s) {
-                cb.call(evt.clone());
-            }
-            let beh = out_beh_sig
-                .try_read()
-                .map(|g| *g)
-                .unwrap_or(DismissBehavior::Close);
-            if !beh.dismisses() {
-                evt.prevent_default();
-            }
-        })),
-        on_focus_outside: Some(EventHandler::new(move |evt: crate::foundation::shared::FocusOutsideEvent| {
-            if let Some(cb) = fo_slot.try_read().ok().and_then(|s| *s) {
-                cb.call(evt.clone());
-            }
-            let beh = out_beh_sig
-                .try_read()
-                .map(|g| *g)
-                .unwrap_or(DismissBehavior::Close);
-            if !beh.dismisses() {
-                evt.prevent_default();
-            }
-        })),
-        on_interact_outside: Some(EventHandler::new(move |evt: crate::foundation::shared::InteractOutsideEvent| {
-            if let Some(cb) = io_slot.try_read().ok().and_then(|s| *s) {
-                cb.call(evt.clone());
-            }
-            let beh = out_beh_sig
-                .try_read()
-                .map(|g| *g)
-                .unwrap_or(DismissBehavior::Close);
-            if !beh.dismisses() {
-                evt.prevent_default();
-            }
-        })),
+        on_escape_key_down: Some(EventHandler::new(
+            move |evt: crate::foundation::shared::EscapeKeyDownEvent| {
+                if let Some(cb) = esc_slot.try_read().ok().and_then(|s| *s) {
+                    cb.call(evt.clone());
+                }
+                let beh = esc_beh_sig
+                    .try_read()
+                    .map(|g| *g)
+                    .unwrap_or(DismissBehavior::Close);
+                if !beh.dismisses() {
+                    evt.prevent_default();
+                }
+            },
+        )),
+        on_pointer_down_outside: Some(EventHandler::new(
+            move |evt: crate::foundation::shared::PointerDownOutsideEvent| {
+                if let Some(cb) = pd_slot.try_read().ok().and_then(|s| *s) {
+                    cb.call(evt.clone());
+                }
+                let beh = out_beh_sig
+                    .try_read()
+                    .map(|g| *g)
+                    .unwrap_or(DismissBehavior::Close);
+                if !beh.dismisses() {
+                    evt.prevent_default();
+                }
+            },
+        )),
+        on_focus_outside: Some(EventHandler::new(
+            move |evt: crate::foundation::shared::FocusOutsideEvent| {
+                if let Some(cb) = fo_slot.try_read().ok().and_then(|s| *s) {
+                    cb.call(evt.clone());
+                }
+                let beh = out_beh_sig
+                    .try_read()
+                    .map(|g| *g)
+                    .unwrap_or(DismissBehavior::Close);
+                if !beh.dismisses() {
+                    evt.prevent_default();
+                }
+            },
+        )),
+        on_interact_outside: Some(EventHandler::new(
+            move |evt: crate::foundation::shared::InteractOutsideEvent| {
+                if let Some(cb) = io_slot.try_read().ok().and_then(|s| *s) {
+                    cb.call(evt.clone());
+                }
+                let beh = out_beh_sig
+                    .try_read()
+                    .map(|g| *g)
+                    .unwrap_or(DismissBehavior::Close);
+                if !beh.dismisses() {
+                    evt.prevent_default();
+                }
+            },
+        )),
         on_dismiss: None,
     };
     let on_dismiss_details = Some(EventHandler::new(
@@ -1523,8 +1519,7 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
 
                     if !focus_surface.is_submenu {
                         let mut prev_sig = focus_root.previously_focused_id;
-                        let prev_focus_id =
-                            prev_sig.try_write().ok().and_then(|mut w| w.take());
+                        let prev_focus_id = prev_sig.try_write().ok().and_then(|mut w| w.take());
 
                         let ignore = focus_root
                             .ignore_close_auto_focus
@@ -1671,7 +1666,9 @@ impl MenuSubContext {
             self.parent_surface
                 .close_other_child_submenus(Some(&self.sub_id));
             let mut active = self.parent_surface.active_submenu_id;
-            let _ = active.try_write().map(|mut w| *w = Some(self.sub_id.clone()));
+            let _ = active
+                .try_write()
+                .map(|mut w| *w = Some(self.sub_id.clone()));
             let close_ctx = self.clone();
             let mut close_sig = self.parent_surface.active_submenu_close;
             let _ = close_sig.try_write().map(|mut w| {
@@ -1860,7 +1857,8 @@ fn focus_adjacent_tabbable(trigger_id: &str, open_menu_ids: &[String], forward: 
             pos.checked_sub(1).and_then(|idx| filtered.get(idx))
         };
         if let Some(target) = next {
-            let _ = target.focus_sync_with_options(FocusOptions::with_focus_visible(false, Some(true)));
+            let _ =
+                target.focus_sync_with_options(FocusOptions::with_focus_visible(false, Some(true)));
         }
         return;
     }
@@ -1893,7 +1891,8 @@ fn focus_adjacent_tabbable(trigger_id: &str, open_menu_ids: &[String], forward: 
                     .and_then(|idx| all_with_trigger.get(idx))
             };
             if let Some(el) = target {
-                let _ = el.focus_sync_with_options(FocusOptions::with_focus_visible(false, Some(true)));
+                let _ =
+                    el.focus_sync_with_options(FocusOptions::with_focus_visible(false, Some(true)));
             }
         }
     }

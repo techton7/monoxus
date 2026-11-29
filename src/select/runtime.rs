@@ -8,7 +8,9 @@ pub use crate::foundation::overlay::serialize_css_custom_properties;
 pub use crate::foundation::shared::{EscapeKeyDownEvent, PointerDownOutsideEvent};
 
 use crate::foundation::{
-    browser::{FocusOptions, restore_focus_element_by_id, restore_focus_element_by_id_with_options},
+    browser::{
+        FocusOptions, restore_focus_element_by_id, restore_focus_element_by_id_with_options,
+    },
     compose::MountedHandle,
     form::use_form_control_sync_with_epoch,
     overlay::{
@@ -428,10 +430,8 @@ fn use_select_runtime_inner(
             .with_retained_mount(select.presence().retain_mount())
     });
 
-    let on_composite_focus_in_slot =
-        use_hook(|| CopyValue::new(None::<EventHandler<FocusEvent>>));
-    let on_composite_focus_out_slot =
-        use_hook(|| CopyValue::new(None::<EventHandler<FocusEvent>>));
+    let on_composite_focus_in_slot = use_hook(|| CopyValue::new(None::<EventHandler<FocusEvent>>));
+    let on_composite_focus_out_slot = use_hook(|| CopyValue::new(None::<EventHandler<FocusEvent>>));
     let on_escape_key_down_slot =
         use_hook(|| CopyValue::new(None::<EventHandler<EscapeKeyDownEvent>>));
     let on_pointer_down_outside_slot =
@@ -444,8 +444,7 @@ fn use_select_runtime_inner(
     on_vals_change_slot.set(synced_vals_change);
     let mut on_open_change_slot = use_hook(|| CopyValue::new(synced_open_change.clone()));
     on_open_change_slot.set(synced_open_change);
-    let mut on_complete_cb_slot =
-        use_hook(|| CopyValue::new(synced_open_change_complete.clone()));
+    let mut on_complete_cb_slot = use_hook(|| CopyValue::new(synced_open_change_complete.clone()));
     on_complete_cb_slot.set(synced_open_change_complete);
 
     if !select.items().is_empty() && registry_sig.peek().is_empty() {
@@ -538,9 +537,7 @@ fn use_select_runtime_inner(
     );
 
     // 5. Dismissable layer (`use_dismissable_layer`)
-    let escape_behavior = escape_behavior_sig
-        .read()
-        .unwrap_or(DismissBehavior::Close);
+    let escape_behavior = escape_behavior_sig.read().unwrap_or(DismissBehavior::Close);
     let outside_behavior = interact_outside_behavior_sig
         .read()
         .unwrap_or(DismissBehavior::Close);
@@ -563,7 +560,11 @@ fn use_select_runtime_inner(
             }
         })),
         on_pointer_down_outside: Some(EventHandler::new(move |evt| {
-            if let Some(cb) = on_pointer_down_outside_slot.try_read().ok().and_then(|s| *s) {
+            if let Some(cb) = on_pointer_down_outside_slot
+                .try_read()
+                .ok()
+                .and_then(|s| *s)
+            {
                 cb.call(evt);
             }
         })),
@@ -625,16 +626,12 @@ fn use_select_runtime_inner(
     }));
 
     // 7. Form reset synchronization (`use_form_control_sync_with_epoch`, `B12`)
-    let (_has_form, reset_epoch) = use_form_control_sync_with_epoch(
-        &trigger_id,
-        select.name(),
-        select.form(),
-        move || {
+    let (_has_form, reset_epoch) =
+        use_form_control_sync_with_epoch(&trigger_id, select.name(), select.form(), move || {
             if let Some(rt) = rt_slot.try_read().ok().and_then(|g| g.clone()) {
                 rt.handle_form_reset();
             }
-        },
-    );
+        });
     sync_signal(&mut reset_epoch_sig, reset_epoch);
 
     let state = SelectRuntimeState {
@@ -879,15 +876,15 @@ impl SelectRuntime {
 
     pub fn sync_viewport_scroll_state(&self) {
         let vp_id = self.state.viewport_id.peek().clone();
-        let (up, down) =
-            if let Some(metrics) = crate::foundation::browser::get_element_scroll_metrics(&vp_id) {
-                let can_up = metrics.scroll_top > 0.5;
-                let can_down =
-                    metrics.scroll_top + metrics.client_height < metrics.scroll_height - 0.5;
-                (can_up, can_down)
-            } else {
-                (false, false)
-            };
+        let (up, down) = if let Some(metrics) =
+            crate::foundation::browser::get_element_scroll_metrics(&vp_id)
+        {
+            let can_up = metrics.scroll_top > 0.5;
+            let can_down = metrics.scroll_top + metrics.client_height < metrics.scroll_height - 0.5;
+            (can_up, can_down)
+        } else {
+            (false, false)
+        };
         let mut up_sig = self.state.can_scroll_up;
         let mut down_sig = self.state.can_scroll_down;
         sync_signal(&mut up_sig, up);
@@ -1363,7 +1360,13 @@ impl SelectRuntime {
 
     pub fn trigger_pointer_down_outside(&self) -> bool {
         let evt: PointerDownOutsideEvent = PreventableEvent::new(None);
-        if let Some(cb) = self.state.on_pointer_down_outside.try_read().ok().and_then(|s| *s) {
+        if let Some(cb) = self
+            .state
+            .on_pointer_down_outside
+            .try_read()
+            .ok()
+            .and_then(|s| *s)
+        {
             cb.call(evt.clone());
         }
         !evt.is_default_prevented()
@@ -1391,7 +1394,13 @@ impl SelectRuntime {
             fs.apply_close_focus(was_pointer);
             return;
         }
-        if let Some(cb) = self.state.on_close_auto_focus.try_read().ok().and_then(|s| *s) {
+        if let Some(cb) = self
+            .state
+            .on_close_auto_focus
+            .try_read()
+            .ok()
+            .and_then(|s| *s)
+        {
             cb.call(());
         }
         let trigger_id = self.current_trigger_id();
@@ -1463,7 +1472,13 @@ impl SelectRuntime {
 
         if restore_focus {
             self.trigger_close_auto_focus();
-        } else if let Some(cb) = self.state.on_close_auto_focus.try_read().ok().and_then(|s| *s) {
+        } else if let Some(cb) = self
+            .state
+            .on_close_auto_focus
+            .try_read()
+            .ok()
+            .and_then(|s| *s)
+        {
             cb.call(());
         }
     }
@@ -1649,9 +1664,8 @@ impl SelectRuntime {
             } else {
                 None
             };
-            let selected_is_in_dom_order = current_id
-                .as_ref()
-                .is_some_and(|id| new_order.contains(id));
+            let selected_is_in_dom_order =
+                current_id.as_ref().is_some_and(|id| new_order.contains(id));
             let selected_is_enabled = current_id.as_ref().is_some_and(|id| {
                 oxidase::dom::document()
                     .element_by_id(id)
@@ -1778,9 +1792,7 @@ impl SelectRuntime {
     pub fn trigger_attributes(&self) -> SelectTriggerAttributes {
         let select_def = self.select.read();
         let is_placeholder = match select_def.mode() {
-            SelectMode::Single => {
-                self.value().is_none() || self.value().as_deref() == Some("")
-            }
+            SelectMode::Single => self.value().is_none() || self.value().as_deref() == Some(""),
             SelectMode::Multiple => self.values().is_empty(),
         };
         let is_required = select_def.is_required();
@@ -1805,11 +1817,7 @@ impl SelectRuntime {
             } else {
                 None
             },
-            aria_required: if is_required {
-                Some("true")
-            } else {
-                None
-            },
+            aria_required: if is_required { Some("true") } else { None },
             aria_invalid: is_invalid.then_some("true"),
             aria_describedby: None,
             aria_labelledby: None,
@@ -1968,13 +1976,14 @@ pub const SELECT_RADIX_COMPATIBILITY_PREFIX: &str = "radix-select";
 pub const SELECT_RADIX_ANCHOR_LABEL: &str = "trigger";
 
 pub fn select_content_css_variables(geometry: &GeometryVars) -> Vec<(String, String)> {
-    let mut vars: Vec<(String, String)> = geometry
-        .css_iter()
-        .chain(geometry.compatibility_alias_iter(
-            SELECT_RADIX_COMPATIBILITY_PREFIX,
-            SELECT_RADIX_ANCHOR_LABEL,
-        ))
-        .collect();
+    let mut vars: Vec<(String, String)> =
+        geometry
+            .css_iter()
+            .chain(geometry.compatibility_alias_iter(
+                SELECT_RADIX_COMPATIBILITY_PREFIX,
+                SELECT_RADIX_ANCHOR_LABEL,
+            ))
+            .collect();
 
     let avail_w = geometry
         .css_get("--monoxus-select-available-width")

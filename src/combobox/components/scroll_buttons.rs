@@ -158,7 +158,12 @@ fn render_scroll_button(
     });
 
     let mut base = Vec::with_capacity(8);
-    base.push(Attribute::new("aria-hidden", attrs.aria_hidden(), None, false));
+    base.push(Attribute::new(
+        "aria-hidden",
+        attrs.aria_hidden(),
+        None,
+        false,
+    ));
     base.push(Attribute::new(data_attr, "", None, false));
     base.push(Attribute::new("style", "flex-shrink: 0;", None, false));
     push_event_handler(&mut base, "onmousedown", Some(on_mouse_down));

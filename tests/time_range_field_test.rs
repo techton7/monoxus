@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 use monoxus::{
     foundation::{
-        date_time::{CalendarLocale, CalendarTime, HourCycle, TimeGranularity, TimeRange, TimeValue},
+        date_time::{
+            CalendarLocale, CalendarTime, HourCycle, TimeGranularity, TimeRange, TimeValue,
+        },
         shared::ScopeHandle,
     },
     time_field::TimeFieldSegmentItem,
@@ -198,11 +200,19 @@ mod native_tests {
         assert_native_focus_id(&harness, "trf-start-seg-2");
 
         // ArrowRight crosses from Start minute -> End hour
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
         assert_native_focus_id(&harness, "trf-end-seg-0");
 
         // Decrement End hour -> 04:00 (still overnight 20:00..04:00) -> remains valid
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(harness.attr("#trf-root", "data-invalid"), None);
         assert_eq!(harness.attr("#trf-start", "data-invalid"), None);
         assert_eq!(harness.attr("#trf-end", "data-invalid"), None);
@@ -215,13 +225,21 @@ mod native_tests {
         // Opt-in same-day ordering via `validate` callback invalidates root, inputs, segments
         focus_node(&mut harness, "#trf-same-day-end-seg-0");
         assert_native_focus_id(&harness, "trf-same-day-end-seg-0");
-        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowDown), Code::ArrowDown);
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
         assert_eq!(
-            harness.attr("#trf-same-day-root", "data-invalid").as_deref(),
+            harness
+                .attr("#trf-same-day-root", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
-            harness.attr("#trf-same-day-start", "data-invalid").as_deref(),
+            harness
+                .attr("#trf-same-day-start", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(
@@ -368,7 +386,9 @@ mod native_tests {
             Some("")
         );
         assert_eq!(
-            harness.attr("#trf-partial-start", "data-invalid").as_deref(),
+            harness
+                .attr("#trf-partial-start", "data-invalid")
+                .as_deref(),
             Some("")
         );
         assert_eq!(harness.attr("#trf-partial-end", "data-invalid"), None);
@@ -377,16 +397,22 @@ mod native_tests {
         focus_node(&mut harness, "#trf-rem-start-seg-0");
         send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowUp), Code::ArrowUp);
         assert_eq!(
-            harness.attr("input[name='rem_trf_start']", "value").as_deref(),
+            harness
+                .attr("input[name='rem_trf_start']", "value")
+                .as_deref(),
             Some("10:00:00")
         );
         click_and_pump(&mut harness, "#trf-rem-reset");
         assert_eq!(
-            harness.attr("input[name='rem_trf_start']", "value").as_deref(),
+            harness
+                .attr("input[name='rem_trf_start']", "value")
+                .as_deref(),
             Some("09:00:00")
         );
         assert_eq!(
-            harness.attr("input[name='rem_trf_end']", "value").as_deref(),
+            harness
+                .attr("input[name='rem_trf_end']", "value")
+                .as_deref(),
             Some("17:00:00")
         );
     }

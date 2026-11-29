@@ -2,8 +2,8 @@ use std::{cell::RefCell, rc::Rc};
 
 use dioxus::prelude::*;
 use monoxus::popover::{
-    PopoverAnchor, PopoverArrow, PopoverClose, PopoverContent, PopoverContext,
-    PopoverDescription, PopoverPortal, PopoverRoot, PopoverTitle, PopoverTrigger,
+    PopoverAnchor, PopoverArrow, PopoverClose, PopoverContent, PopoverContext, PopoverDescription,
+    PopoverPortal, PopoverRoot, PopoverTitle, PopoverTrigger,
 };
 
 #[component]
@@ -237,9 +237,7 @@ fn test_popover_closed_state_contract() {
 }
 
 #[component]
-fn ToggleProbe(
-    toggled: Rc<RefCell<bool>>,
-) -> Element {
+fn ToggleProbe(toggled: Rc<RefCell<bool>>) -> Element {
     let ctx = use_context::<PopoverContext>();
     let runtime = ctx.runtime.read();
 
@@ -253,10 +251,7 @@ fn ToggleProbe(
 }
 
 #[component]
-fn PopoverToggleSample(
-    open_changed: Rc<RefCell<bool>>,
-    toggled: Rc<RefCell<bool>>,
-) -> Element {
+fn PopoverToggleSample(open_changed: Rc<RefCell<bool>>, toggled: Rc<RefCell<bool>>) -> Element {
     let on_change = open_changed.clone();
     rsx! {
         PopoverRoot {
@@ -289,14 +284,18 @@ fn test_popover_trigger_toggle_fires_on_open_change() {
     );
     dom.rebuild_in_place();
 
-    assert!(*toggled.borrow(), "toggle should transition from closed to open");
-    assert!(*open_changed.borrow(), "on_open_change should be invoked with true");
+    assert!(
+        *toggled.borrow(),
+        "toggle should transition from closed to open"
+    );
+    assert!(
+        *open_changed.borrow(),
+        "on_open_change should be invoked with true"
+    );
 }
 
 #[component]
-fn CloseProbe(
-    closed_fired: Rc<RefCell<bool>>,
-) -> Element {
+fn CloseProbe(closed_fired: Rc<RefCell<bool>>) -> Element {
     let ctx = use_context::<PopoverContext>();
     let runtime = ctx.runtime.read();
 
@@ -352,13 +351,14 @@ fn test_popover_close_button_fires_on_open_change() {
     dom.rebuild_in_place();
 
     assert!(*closed_fired.borrow(), "close_now was called");
-    assert!(*on_change_fired.borrow(), "on_open_change(false) was triggered");
+    assert!(
+        *on_change_fired.borrow(),
+        "on_open_change(false) was triggered"
+    );
 }
 
 #[component]
-fn EscapeDismissProbe(
-    dismiss_result: Rc<RefCell<bool>>,
-) -> Element {
+fn EscapeDismissProbe(dismiss_result: Rc<RefCell<bool>>) -> Element {
     let ctx = use_context::<PopoverContext>();
     let runtime = ctx.runtime.read();
 
@@ -410,8 +410,14 @@ fn test_popover_escape_key_dismiss_behavior() {
     );
     dom.rebuild_in_place();
 
-    assert!(*dismiss_result.borrow(), "dismiss_escape() should return true when popover is open");
-    assert!(*closed_fired.borrow(), "on_open_change should receive false on escape");
+    assert!(
+        *dismiss_result.borrow(),
+        "dismiss_escape() should return true when popover is open"
+    );
+    assert!(
+        *closed_fired.borrow(),
+        "on_open_change should receive false on escape"
+    );
 }
 
 #[test]

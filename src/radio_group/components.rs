@@ -235,7 +235,10 @@ pub fn RadioGroupRoot(props: RadioGroupRootProps) -> Element {
             reset_runtime.reset_to(reset_initial.clone());
         },
     );
-    sync_signal(&mut runtime.should_render_hidden_inputs, should_render_hidden);
+    sync_signal(
+        &mut runtime.should_render_hidden_inputs,
+        should_render_hidden,
+    );
     sync_signal(&mut runtime.reset_epoch, reset_epoch);
 
     use_context_provider(|| RadioGroupContext {
@@ -288,8 +291,7 @@ pub fn RadioGroupRoot(props: RadioGroupRootProps) -> Element {
                                 .with_host_error("argument 'value' must be non-empty");
                         }
                         let outcome = agent_rt_dispatch.check_item_with_context(val, dispatch.ctx);
-                        let mut res =
-                            DispatchExecResult::ok().with_canceled(outcome.is_canceled());
+                        let mut res = DispatchExecResult::ok().with_canceled(outcome.is_canceled());
                         if !outcome.is_canceled() {
                             res = res.with_expected("value", SnapshotValue::text(val.clone()));
                         }
@@ -414,7 +416,10 @@ pub fn RadioGroupItem(props: RadioGroupItemProps) -> Element {
         .id
         .clone()
         .unwrap_or_else(|| runtime.state().relationships().item_id(&props.value));
-    let hidden_input_id = runtime.state().relationships().hidden_input_id(&props.value);
+    let hidden_input_id = runtime
+        .state()
+        .relationships()
+        .hidden_input_id(&props.value);
     let effective_disabled = runtime.is_item_disabled(props.disabled);
     let effective_read_only = runtime.is_read_only();
     let is_checked = runtime.is_item_checked(&props.value);
