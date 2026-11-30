@@ -33,5 +33,5 @@
 /robots.txt
   Content-Type: text/plain; charset=utf-8
 
-https://:subdomain.workers.dev/*
+https://:worker.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
