@@ -347,3 +347,30 @@ fn docs_data_navigation_search_and_highlighting_work() {
         "pre-highlighted CSS tokens snippet should use CSS highlight rules"
     );
 }
+
+#[test]
+fn site_version_badge_tracks_parent_monoxus_cargo_version() {
+    let parent_manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../Cargo.toml");
+    let raw = fs::read_to_string(&parent_manifest).expect("read ../Cargo.toml");
+    let mut in_package = false;
+    let mut expected = None;
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            in_package = trimmed == "[package]";
+            continue;
+        }
+        if in_package && trimmed.starts_with("version") {
+            if let Some((_, val)) = trimmed.split_once('=') {
+                expected = Some(val.split('#').next().unwrap_or("").trim().trim_matches('"').to_string());
+                break;
+            }
+        }
+    }
+    let expected = expected.expect("parent Cargo.toml [package].version");
+    assert_eq!(monoxus_site::docs_data::MONOXUS_VERSION, expected);
+    assert_eq!(
+        monoxus_site::docs_data::MONOXUS_VERSION_TAG,
+        format!("v{expected}")
+    );
+}

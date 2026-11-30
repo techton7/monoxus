@@ -13,6 +13,7 @@ use crate::components::icons::{
 };
 use crate::components::search_dialog::SearchDialog;
 use crate::components::sidebar_nav::SidebarNavList;
+use crate::docs_data::MONOXUS_VERSION_TAG;
 use crate::routes::Route;
 use crate::theme::use_theme;
 
@@ -47,7 +48,7 @@ pub fn SiteHeader() -> Element {
                         TooltipRoot {
                             TooltipTrigger {
                                 class: "inline-flex items-center rounded-full border border-border-card bg-muted/80 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
-                                "v0.2.1"
+                                "{MONOXUS_VERSION_TAG}"
                             }
                             TooltipPortal {
                                 TooltipContent {

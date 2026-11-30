@@ -45,6 +45,7 @@ fn main() {
     println!("cargo:rerun-if-changed=src/api_schema");
     println!("cargo:rerun-if-changed=src/demos");
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=../Cargo.toml");
 
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let content_dir = manifest_dir.join("content");
@@ -344,6 +345,17 @@ fn write_docs_gen(out_path: &Path, manifest_dir: &Path, docs: &[CompiledDoc]) {
     }
     out.push_str("];\n\n");
 
+    let monoxus_version = read_parent_crate_version(&manifest_dir);
+    let monoxus_version_tag = format!("v{monoxus_version}");
+    out.push_str(&format!(
+        "pub const MONOXUS_VERSION: &str = {:?};\n",
+        monoxus_version
+    ));
+    out.push_str(&format!(
+        "pub const MONOXUS_VERSION_TAG: &str = {:?};\n\n",
+        monoxus_version_tag
+    ));
+
     out.push_str(&format!(
         "pub const CSS_TOKENS_SNIPPET: &str = {:?};\n",
         CSS_TOKENS_SNIPPET
@@ -377,6 +389,41 @@ fn write_docs_gen(out_path: &Path, manifest_dir: &Path, docs: &[CompiledDoc]) {
     out.push_str("}\n");
 
     fs::write(out_path, out).expect("write docs_gen.rs");
+}
+
+fn read_parent_crate_version(manifest_dir: &Path) -> String {
+    let parent_manifest = manifest_dir.join("../Cargo.toml");
+    let raw = fs::read_to_string(&parent_manifest)
+        .unwrap_or_else(|e| panic!("read {}: {e}", parent_manifest.display()));
+    let mut in_package = false;
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            in_package = trimmed == "[package]";
+            continue;
+        }
+        if in_package {
+            if let Some(rest) = trimmed.strip_prefix("version") {
+                let rest = rest.trim_start();
+                if let Some(val) = rest.strip_prefix('=') {
+                    let version = val
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .trim_matches('"')
+                        .to_string();
+                    if !version.is_empty() {
+                        return version;
+                    }
+                }
+            }
+        }
+    }
+    panic!(
+        "missing [package].version in {}",
+        parent_manifest.display()
+    );
 }
 
 fn write_public_outputs(manifest_dir: &Path, public_dir: &Path, docs: &[CompiledDoc]) {
