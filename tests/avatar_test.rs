@@ -113,7 +113,7 @@ fn empty_source_mounts_and_publishes_error() {
     );
     dom.rebuild_in_place();
     poll_once(dom.wait_for_work());
-    dom.render_immediate(&mut dioxus_core::NoOpMutations);
+    dom.render_immediate(&mut dioxus::core::NoOpMutations);
     assert_eq!(&*statuses.borrow(), &[AvatarImageLoadingStatus::Error]);
 }
 
@@ -172,14 +172,14 @@ fn avatar_root_unchanged_parent_rerender_does_not_rerender_children() {
         },
     );
     dom.rebuild_in_place();
-    dom.render_immediate(&mut dioxus_core::NoOpMutations);
+    dom.render_immediate(&mut dioxus::core::NoOpMutations);
     assert_eq!(*child_renders.borrow(), 1);
 
     let mut tick = tick_holder.borrow().expect("tick signal captured");
     dom.in_scope(ScopeId::APP, || tick.set(1));
-    dom.render_immediate(&mut dioxus_core::NoOpMutations);
+    dom.render_immediate(&mut dioxus::core::NoOpMutations);
     dom.in_scope(ScopeId::APP, || tick.set(2));
-    dom.render_immediate(&mut dioxus_core::NoOpMutations);
+    dom.render_immediate(&mut dioxus::core::NoOpMutations);
 
     assert_eq!(
         *child_renders.borrow(),

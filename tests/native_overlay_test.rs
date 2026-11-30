@@ -839,7 +839,7 @@ fn test_native_tooltip_focus_visible_gating_and_passive_grace_corridor() {
     assert!(
         !grace_harness
             .base()
-            .has_pointer_capture(trigger_nid, BlitzPointerId::Mouse.to_dom_pointer_id()),
+            .has_pointer_capture(trigger_nid, BlitzPointerId::MOUSE),
         "Tooltip passive pointer stream must never acquire pointer capture"
     );
 
@@ -854,7 +854,7 @@ fn test_native_tooltip_focus_visible_gating_and_passive_grace_corridor() {
     assert!(
         !grace_harness
             .base()
-            .has_pointer_capture(trigger_nid, BlitzPointerId::Mouse.to_dom_pointer_id()),
+            .has_pointer_capture(trigger_nid, BlitzPointerId::MOUSE),
         "Leaving trigger into grace corridor must never acquire pointer capture"
     );
 

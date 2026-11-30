@@ -153,7 +153,7 @@ mod native_tests {
         y: f32,
     ) {
         harness.dispatch(UiEvent::PointerDown(make_pointer_event(
-            BlitzPointerId::Mouse,
+            BlitzPointerId::MOUSE,
             x,
             y,
             MouseEventButton::Secondary,
@@ -161,7 +161,7 @@ mod native_tests {
         )));
         drain_polls_and_resolve(harness);
         harness.dispatch(UiEvent::PointerUp(make_pointer_event(
-            BlitzPointerId::Mouse,
+            BlitzPointerId::MOUSE,
             x,
             y,
             MouseEventButton::Secondary,
@@ -349,7 +349,7 @@ mod native_tests {
 
         // Touch down followed by pointer move cancels long press
         harness.dispatch(UiEvent::PointerDown(make_pointer_event(
-            BlitzPointerId::Finger(1),
+            BlitzPointerId::finger(1),
             tx,
             ty,
             MouseEventButton::Main,
@@ -357,7 +357,7 @@ mod native_tests {
         )));
         harness.pump();
         harness.dispatch(UiEvent::PointerMove(make_pointer_event(
-            BlitzPointerId::Finger(1),
+            BlitzPointerId::finger(1),
             tx + 12.0,
             ty + 4.0,
             MouseEventButton::Main,
@@ -369,7 +369,7 @@ mod native_tests {
 
         // Clean touch long press without moving opens after 700ms (`CM-5`)
         harness.dispatch(UiEvent::PointerDown(make_pointer_event(
-            BlitzPointerId::Finger(2),
+            BlitzPointerId::finger(2),
             tx,
             ty,
             MouseEventButton::Main,

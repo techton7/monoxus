@@ -14,7 +14,7 @@ web = ["dioxus/web"]
 server = ["dioxus/server", "dep:tokio"]
 
 [dependencies]
-dioxus = { version = "0.8.0-alpha.3", features = ["fullstack", "router"] }
+dioxus = { version = "0.8.0-alpha.4", features = ["fullstack", "router"] }
 monoxus = { path = ".." }
 tokio = { version = "1", default-features = false, features = ["sync"], optional = true }
 

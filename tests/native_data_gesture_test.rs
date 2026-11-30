@@ -987,14 +987,14 @@ fn test_native_toast_pointer_capture_out_of_bounds_release_button_guard_and_lost
         PointerDetails, UiEvent,
     };
     use monoxus::toast::ToastActionData;
-    let mouse_pid = BlitzPointerId::Mouse.to_dom_pointer_id();
+    let mouse_pid = BlitzPointerId::MOUSE;
 
     let drag_move_to =
         |harness: &mut blitz_test_harness::Harness<dioxus_native_dom::DioxusDocument>,
          x: f32,
          y: f32| {
             harness.dispatch(UiEvent::PointerMove(BlitzPointerEvent {
-                id: BlitzPointerId::Mouse,
+                id: BlitzPointerId::MOUSE,
                 is_primary: true,
                 coords: PointerCoords {
                     page_x: x,
@@ -1092,10 +1092,12 @@ fn test_native_toast_pointer_capture_out_of_bounds_release_button_guard_and_lost
     );
 
     // Force external release of pointer capture mid-drag -> next pointer event fires lostpointercapture
-    harness
-        .base_mut()
-        .release_pointer_capture(toast_nid, mouse_pid)
-        .expect("release_pointer_capture on active capture target must succeed");
+    assert!(
+        harness
+            .base_mut()
+            .release_pointer_capture(mouse_pid, Some(toast_nid)),
+        "release_pointer_capture on active capture target must succeed"
+    );
     drag_move_to(&mut harness, 5.0, 5.0);
 
     assert_eq!(

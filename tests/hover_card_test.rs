@@ -482,7 +482,7 @@ mod native_tests {
         let mid_y = text_rect.y + text_rect.height * 0.5;
 
         let make_ptr = |x: f32, y: f32, buttons: MouseEventButtons| BlitzPointerEvent {
-            id: BlitzPointerId::Mouse,
+            id: BlitzPointerId::MOUSE,
             is_primary: true,
             coords: PointerCoords {
                 page_x: x,

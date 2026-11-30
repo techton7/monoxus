@@ -564,7 +564,7 @@ fn test_native_select_stationary_pointer_scroll_preserves_active_item() {
          x: f32,
          y: f32| {
             harness.dispatch(UiEvent::PointerMove(BlitzPointerEvent {
-                id: BlitzPointerId::Mouse,
+                id: BlitzPointerId::MOUSE,
                 is_primary: true,
                 coords: PointerCoords {
                     page_x: x,

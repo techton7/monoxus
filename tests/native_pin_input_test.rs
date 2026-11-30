@@ -677,7 +677,7 @@ fn make_mouse_pointer_event(
     buttons: MouseEventButtons,
 ) -> BlitzPointerEvent {
     BlitzPointerEvent {
-        id: BlitzPointerId::Mouse,
+        id: BlitzPointerId::MOUSE,
         is_primary: true,
         coords: PointerCoords {
             page_x: x,

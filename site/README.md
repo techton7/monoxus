@@ -7,7 +7,7 @@ Official documentation and interactive showcase website for [Monoxus](https://gi
 ### Prerequisites
 
 - Rust (`wasm32-unknown-unknown` target)
-- `dioxus-cli` (`0.8.0-alpha.3`)
+- `dioxus-cli` (`0.8.0-alpha.4`)
 - Node.js (for running edge worker tests)
 
 ### Repository Layout & `monoxus` Dependency

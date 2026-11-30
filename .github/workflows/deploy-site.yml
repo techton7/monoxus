@@ -45,7 +45,7 @@ jobs:
           node --test worker/*.test.ts
 
       - name: Install dioxus-cli
-        run: cargo install dioxus-cli --version 0.8.0-alpha.3 --locked
+        run: cargo install dioxus-cli --version 0.8.0-alpha.4 --locked
 
       - name: Build SSG web bundle
         run: |

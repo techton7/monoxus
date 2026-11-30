@@ -52,7 +52,7 @@ fn test_dialog_scroll_lock_prevent_body_pointer_events_and_synchronous_unlock() 
     {
         let mut dom = VirtualDom::new(HostBlocking);
         dom.rebuild_in_place();
-        dom.render_immediate(&mut dioxus_core::NoOpMutations);
+        dom.render_immediate(&mut dioxus::core::NoOpMutations);
     }
 
     // After drop, lock is released cleanly

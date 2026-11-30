@@ -342,7 +342,11 @@ fn select_native_blitz_document_order_query_contract() {
         local: blitz_dom::LocalName::from(name),
     };
     let attr = |name: &'static str, value: &str| blitz_dom::Attribute {
-        name: qual_name(name),
+        name: blitz_dom::QualName {
+            prefix: None,
+            ns: blitz_dom::ns!(),
+            local: blitz_dom::LocalName::from(name),
+        },
         value: value.to_string(),
     };
 

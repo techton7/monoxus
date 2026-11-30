@@ -226,7 +226,7 @@ fn TwoAutoIdSubwave1bControlsApp() -> Element {
 
 #[test]
 fn test_auto_id_radio_groups_converge_without_render_loop() {
-    use dioxus_core::NoOpMutations;
+    use dioxus::core::NoOpMutations;
     use std::sync::atomic::Ordering;
 
     AUTO_ID_RENDER_COUNT.store(0, Ordering::SeqCst);

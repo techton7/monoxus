@@ -377,7 +377,7 @@ mod native_stage2a_tests {
     };
 
     use dioxus::prelude::*;
-    use dioxus_core::{Attribute, AttributeValue};
+    use dioxus::core::{Attribute, AttributeValue};
     use keyboard_types::{Code, Key, NamedKey};
     use monoxus::popover::{
         EscapeKeyDownEvent, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger,

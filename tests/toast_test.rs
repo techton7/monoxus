@@ -374,7 +374,7 @@ fn promise_lifecycle_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(25)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     assert!(
@@ -392,7 +392,7 @@ fn promise_lifecycle_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(25)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     assert!(
@@ -453,7 +453,7 @@ fn promise_lifecycle_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(25)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     assert!(
@@ -470,7 +470,7 @@ fn promise_lifecycle_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(25)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     assert!(
@@ -804,7 +804,7 @@ fn on_auto_close_and_bulk_dismiss_delayed_removal_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(25)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
 
@@ -834,7 +834,7 @@ fn on_auto_close_and_bulk_dismiss_delayed_removal_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(25)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
 
@@ -1102,7 +1102,7 @@ fn same_id_resurrection_within_200ms_unmount_window_race_test() {
     let start_wait = std::time::Instant::now();
     while start_wait.elapsed() < Duration::from_millis(50) {
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(15)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
 
@@ -1127,7 +1127,7 @@ fn same_id_resurrection_within_200ms_unmount_window_race_test() {
     let after_resurrect = std::time::Instant::now();
     while after_resurrect.elapsed() < Duration::from_millis(280) {
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(20)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
 
@@ -1463,7 +1463,7 @@ fn concurrent_three_toast_countdown_and_pause_resume_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(15)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     let concurrent_elapsed = dispatch_start.elapsed();
@@ -1489,7 +1489,7 @@ fn concurrent_three_toast_countdown_and_pause_resume_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(15)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     assert!(
@@ -1520,7 +1520,7 @@ fn concurrent_three_toast_countdown_and_pause_resume_test() {
     let run_before_pause = std::time::Instant::now();
     while run_before_pause.elapsed() < Duration::from_millis(60) {
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(15)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
 
@@ -1543,7 +1543,7 @@ fn concurrent_three_toast_countdown_and_pause_resume_test() {
     let hold_paused = std::time::Instant::now();
     while hold_paused.elapsed() < Duration::from_millis(180) {
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(20)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     dom.in_runtime(|| {
@@ -1569,7 +1569,7 @@ fn concurrent_three_toast_countdown_and_pause_resume_test() {
             break;
         }
         if block_on_with_timeout(dom.wait_for_work(), Duration::from_millis(15)) {
-            dom.render_immediate(&mut dioxus_core::NoOpMutations);
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
         }
     }
     let resume_elapsed = resume_start.elapsed();
@@ -2000,7 +2000,7 @@ fn fm_ovl_1_and_fm_ovl_8_toast_ime_escape_and_nested_dialog_escape_coordination(
 #[cfg(feature = "native")]
 #[test]
 fn fm_api_3_toast_root_merge_global_attributes() {
-    use dioxus_core::{Attribute, AttributeValue};
+    use dioxus::core::{Attribute, AttributeValue};
 
     let _lock = crate::common::native_fixture::NATIVE_TEST_LOCK
         .lock()

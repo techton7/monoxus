@@ -183,7 +183,7 @@ fn tooltip_reuses_the_shared_state_composition_and_overlay_backbone() {
 #[cfg(feature = "native")]
 mod native_stage2a_tests {
     use dioxus::prelude::*;
-    use dioxus_core::{Attribute, AttributeValue};
+    use dioxus::core::{Attribute, AttributeValue};
     use monoxus::tooltip::{
         TooltipArrow, TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger,
     };
