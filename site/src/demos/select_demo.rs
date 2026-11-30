@@ -1,8 +1,7 @@
+use super::icons::{CheckIcon, ChevronDownIcon};
 use dioxus::prelude::*;
-use monoxus::select::{
-    SelectContent, SelectIcon, SelectItem, SelectItemData, SelectItemIndicator, SelectItemText,
-    SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport,
-};
+use monoxus::select::SelectItemData;
+use monoxus::Select;
 
 const TARGETS: &[(&str, &str)] = &[
     ("web", "Dioxus Web"),
@@ -20,54 +19,42 @@ pub fn SelectDemo() -> Element {
         .collect();
 
     rsx! {
-        div { class: "flex flex-col items-center gap-3",
-            SelectRoot {
-                value: selected(),
-                items: Some(items),
-                on_value_change: move |next| selected.set(next),
+        Select::Root {
+            value: selected(),
+            items: Some(items),
+            on_value_change: move |next| selected.set(next),
 
-                SelectTrigger {
-                    class: "inline-flex h-10 w-60 items-center justify-between rounded-input border border-border-input bg-background px-3.5 text-sm text-foreground shadow-mini transition-colors hover:bg-background-alt focus:outline-none",
-                    SelectValue {
-                        placeholder: "Select a runtime",
-                        class: "truncate",
-                    }
-                    SelectIcon {
-                        class: "ml-2 text-xs text-muted-foreground",
-                        "▾"
-                    }
+            Select::Trigger {
+                class: "inline-flex h-10 w-60 items-center justify-between rounded-input border border-border-input bg-background px-3.5 text-sm text-foreground shadow-mini transition-colors hover:bg-background-alt focus:outline-none",
+                Select::Value { placeholder: "Select a runtime", class: "truncate" }
+                Select::Icon {
+                    class: "ml-2 text-xs text-muted-foreground",
+                    ChevronDownIcon { class: "h-3.5 w-3.5" }
                 }
+            }
 
-                SelectPortal {
-                    SelectContent {
-                        side_offset: 6.0,
-                        same_width: true,
-                        class: "z-50 overflow-hidden rounded-card-sm border border-border-card bg-background p-1 shadow-popover outline-none",
+            Select::Portal {
+                Select::Content {
+                    side_offset: 6.0,
+                    same_width: true,
+                    class: "z-50 overflow-hidden rounded-card-sm border border-border-card bg-background p-1 shadow-popover outline-none",
 
-                        SelectViewport {
-                            class: "max-h-60 space-y-0.5",
-                            for (value, label) in TARGETS {
-                                SelectItem {
-                                    key: "{value}",
-                                    value: *value,
-                                    text: *label,
-                                    class: "relative flex cursor-pointer select-none items-center justify-between rounded-button px-3 py-2 text-sm text-foreground outline-none transition-colors data-[highlighted=true]:bg-muted data-[state=checked]:font-medium",
-                                    SelectItemText { "{label}" }
-                                    SelectItemIndicator {
-                                        class: "text-xs text-foreground",
-                                        "✓"
-                                    }
+                    Select::Viewport {
+                        class: "max-h-60 space-y-0.5",
+                        for (value, label) in TARGETS {
+                            Select::Item {
+                                key: "{value}",
+                                value: *value,
+                                text: *label,
+                                class: "relative flex cursor-pointer select-none items-center justify-between rounded-button px-3 py-2 text-sm text-foreground outline-none transition-colors data-[highlighted=true]:bg-muted data-[state=checked]:font-medium",
+                                Select::ItemText { "{label}" }
+                                Select::ItemIndicator {
+                                    class: "text-xs text-foreground",
+                                    CheckIcon { class: "h-3.5 w-3.5" }
                                 }
                             }
                         }
                     }
-                }
-            }
-
-            p { class: "text-xs text-muted-foreground",
-                "Target: "
-                span { class: "font-medium text-foreground",
-                    "{selected().unwrap_or_else(|| String::from(\"none\"))}"
                 }
             }
         }

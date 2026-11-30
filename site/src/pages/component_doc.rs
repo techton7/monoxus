@@ -1,12 +1,14 @@
+use std::borrow::Cow;
+
 use dioxus::prelude::*;
 
-use crate::api_schema::{component_to_markdown, find_component_doc};
+use crate::api_schema::{component_to_markdown, find_component_doc, part_display_name};
 use crate::components::icons::CheckIcon;
 use crate::components::{
     ComponentPreview, CssVariablesTable, DataAttributesTable, DocPageHeader, DocPageShell,
     KeyboardTable, PageHead, PropsTable,
 };
-use crate::demos::demo_source;
+use crate::demos::{DEMO_ICONS_SOURCE, demo_source, demo_uses_icons};
 use crate::docs_data::{TocItem, highlighted_anatomy};
 use crate::routes::Route;
 
@@ -52,36 +54,40 @@ pub fn ComponentDocPage(slug: String) -> Element {
     let mut toc = vec![
         TocItem {
             id: "features",
-            title: "Features",
+            title: Cow::Borrowed("Features"),
             level: 2,
         },
         TocItem {
             id: "anatomy",
-            title: "Anatomy",
+            title: Cow::Borrowed("Anatomy"),
             level: 2,
         },
         TocItem {
             id: "api-reference",
-            title: "API Reference",
+            title: Cow::Borrowed("API Reference"),
             level: 2,
         },
     ];
     for part in doc.parts.iter() {
         toc.push(TocItem {
             id: part.name,
-            title: part.name,
+            title: Cow::Owned(part_display_name(doc, part)),
             level: 3,
         });
     }
     if !doc.keyboard.is_empty() {
         toc.push(TocItem {
             id: "keyboard-interactions",
-            title: "Keyboard Interactions",
+            title: Cow::Borrowed("Keyboard Interactions"),
             level: 2,
         });
     }
 
-    let markdown_content = component_to_markdown(doc, demo_source(doc.slug));
+    let markdown_content = component_to_markdown(
+        doc,
+        demo_source(doc.slug),
+        demo_uses_icons(doc.slug).then_some(DEMO_ICONS_SOURCE),
+    );
     let source_url = format!(
         "https://github.com/techton7/monoxus/blob/main/{}",
         doc.source_path
@@ -165,24 +171,29 @@ pub fn ComponentDocPage(slug: String) -> Element {
                     "API Reference"
                 }
                 for part in doc.parts.iter() {
-                    div {
-                        key: "{part.name}",
-                        id: "{part.name}",
-                        class: "scroll-mt-24 space-y-3",
-                        div {
-                            class: "flex items-center gap-2.5",
-                            h3 {
-                                class: "inline-flex items-center rounded-button border border-border-card bg-muted/60 px-2.5 py-1 font-mono text-sm font-semibold text-foreground",
-                                "{part.name}"
+                    {
+                        let display_name = part_display_name(doc, part);
+                        rsx! {
+                            div {
+                                key: "{part.name}",
+                                id: "{part.name}",
+                                class: "scroll-mt-24 space-y-3",
+                                div {
+                                    class: "flex items-center gap-2.5",
+                                    h3 {
+                                        class: "inline-flex items-center rounded-button border border-border-card bg-muted/60 px-2.5 py-1 font-mono text-sm font-semibold text-foreground",
+                                        "{display_name}"
+                                    }
+                                }
+                                p {
+                                    class: "text-sm leading-6 text-foreground-alt",
+                                    "{part.description}"
+                                }
+                                PropsTable { part_name: part.name, props: part.props }
+                                DataAttributesTable { attrs: part.data_attrs }
+                                CssVariablesTable { vars: part.css_vars }
                             }
                         }
-                        p {
-                            class: "text-sm leading-6 text-foreground-alt",
-                            "{part.description}"
-                        }
-                        PropsTable { part_name: part.name, props: part.props }
-                        DataAttributesTable { attrs: part.data_attrs }
-                        CssVariablesTable { vars: part.css_vars }
                     }
                 }
             }

@@ -5,6 +5,23 @@ description: Compose custom elements with the single `child` prop and `merge_pro
 
 Monoxus separates behavior from DOM structure using compound parts, the single `child` prop with `merge_props`, and foundation composition utilities in `monoxus::foundation`.
 
+## Common Props
+
+Every DOM-rendering Monoxus primitive part accepts a shared set of styling, composition, lifecycle, and HTML/ARIA pass-through props. To keep component API Reference tables focused on component-specific behavior, these universal props are documented once here:
+
+| Prop | Type | Description |
+|---|---|---|
+| `id` | `Option<String>` | Custom DOM element ID (auto-generated via `use_stable_id` when omitted to wire ARIA relationships). |
+| `class` | `Option<String>` | CSS class names merged with primitive-owned classes via `merge_props`. |
+| `style` | `Option<String>` | Inline CSS declarations merged with primitive-owned styles via `merge_props`. |
+| `attributes` | `Vec<Attribute>` (`#[props(extends = GlobalAttributes)]`) | Standard HTML, ARIA, `data-*`, and DOM event attributes forwarded to the rendered element. |
+| `child` | `Option<Callback<Vec<Attribute>, Element>>` | Custom render callback receiving merged attributes (`..props`). Floating `*Content` and stateful parts document their specialized payload type (`FloatingContentChildProps`, `ChildProps<S>`) inline. |
+| `on_mounted` | `Option<EventHandler<MountedEvent>>` | Callback invoked when the underlying DOM element mounts. |
+| `agent` | `Option<AgentHints>` | Semantic hints overriding label, description, confirmation, secret, hidden, or inert flags inside `<AgentProvider>`. |
+| `children` | `Element` | Inner child elements rendered inside the part. |
+
+Non-DOM context provider parts (such as `Dialog::Root`, `Popover::Root`, `*::Portal`, and `*::Sub`) accept only `id`, `agent`, and `children` in addition to their component-specific state props.
+
 ## Controlled and Uncontrolled State
 
 Stateful primitives such as `DialogRoot`, `TabsRoot`, `SelectRoot`, and `TooltipRoot` share a unified controlled/uncontrolled pattern:
@@ -14,20 +31,20 @@ Stateful primitives such as `DialogRoot`, `TabsRoot`, `SelectRoot`, and `Tooltip
 
 ```rust
 use dioxus::prelude::*;
-use monoxus::dialog::{DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTrigger};
+use monoxus::Dialog;
 
 #[component]
 pub fn ControlledDialog() -> Element {
     let mut open = use_signal(|| false);
 
     rsx! {
-        DialogRoot {
+        Dialog::Root {
             open: Some(open()),
             on_open_change: move |next| open.set(next),
-            DialogTrigger { "Open" }
-            DialogPortal {
-                DialogOverlay {}
-                DialogContent { "Controlled content" }
+            Dialog::Trigger { "Open" }
+            Dialog::Portal {
+                Dialog::Overlay {}
+                Dialog::Content { "Controlled content" }
             }
         }
     }
@@ -51,19 +68,17 @@ Because `merge_props` chains event listeners and unions `aria-describedby`, you 
 
 ```rust
 use dioxus::prelude::*;
-use monoxus::button::Button;
-use monoxus::dialog::{DialogContent, DialogPortal, DialogRoot, DialogTrigger};
-use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger};
+use monoxus::{Button, Dialog, Tooltip};
 
 #[component]
 pub fn TooltipDialogButton() -> Element {
     rsx! {
-        TooltipProvider {
-            DialogRoot {
-                TooltipRoot {
-                    TooltipTrigger {
+        Tooltip::Provider {
+            Dialog::Root {
+                Tooltip::Root {
+                    Tooltip::Trigger {
                         child: move |tp: Vec<Attribute>| rsx! {
-                            DialogTrigger {
+                            Dialog::Trigger {
                                 attributes: tp,
                                 child: move |dp: Vec<Attribute>| rsx! {
                                     Button {
@@ -75,12 +90,12 @@ pub fn TooltipDialogButton() -> Element {
                             }
                         }
                     }
-                    TooltipPortal {
-                        TooltipContent { "Opens confirmation dialog" }
+                    Tooltip::Portal {
+                        Tooltip::Content { "Opens confirmation dialog" }
                     }
                 }
-                DialogPortal {
-                    DialogContent { "Confirm deletion?" }
+                Dialog::Portal {
+                    Dialog::Content { "Confirm deletion?" }
                 }
             }
         }
@@ -94,11 +109,11 @@ Floating overlay content parts (`PopoverContent`, `TooltipContent`, `HoverCardCo
 
 ```rust
 use dioxus::prelude::*;
+use monoxus::Tooltip;
 use monoxus::foundation::compose::FloatingContentChildProps;
-use monoxus::tooltip::TooltipContent;
 
 rsx! {
-    TooltipContent {
+    Tooltip::Content {
         child: move |c: FloatingContentChildProps| rsx! {
             div { ..c.wrapper_props,
                 section { ..c.props, "Custom floating surface" }
@@ -114,17 +129,17 @@ rsx! {
 
 ```rust
 use dioxus::prelude::*;
+use monoxus::Tabs;
 use monoxus::foundation::shared::{Direction, DirectionProvider};
-use monoxus::tabs::{TabsList, TabsRoot, TabsTrigger};
 
 #[component]
 pub fn RtlTabs() -> Element {
     rsx! {
         DirectionProvider { dir: Direction::Rtl,
-            TabsRoot { default_value: "one",
-                TabsList {
-                    TabsTrigger { value: "one", "First" }
-                    TabsTrigger { value: "two", "Second" }
+            Tabs::Root { default_value: "one",
+                Tabs::List {
+                    Tabs::Trigger { value: "one", "First" }
+                    Tabs::Trigger { value: "two", "Second" }
                 }
             }
         }

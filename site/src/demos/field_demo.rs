@@ -1,8 +1,7 @@
 use dioxus::prelude::*;
-use monoxus::field::{
-    FieldControl, FieldControlAttrs, FieldDescription, FieldError, FieldLabel, FieldRoot,
-};
+use monoxus::field::FieldControlAttrs;
 use monoxus::foundation::compose::ChildProps;
+use monoxus::Field;
 
 #[component]
 pub fn FieldDemo() -> Element {
@@ -22,18 +21,18 @@ pub fn FieldDemo() -> Element {
 
     rsx! {
         div { class: "w-full max-w-sm",
-            FieldRoot {
+            Field::Root {
                 class: "flex flex-col gap-2",
                 name: "email",
                 required: true,
                 invalid: is_invalid,
 
-                FieldLabel {
+                Field::Label {
                     class: "text-sm font-medium text-foreground",
                     "Notification email"
                 }
 
-                FieldControl {
+                Field::Control {
                     child: move |slot: ChildProps<FieldControlAttrs>| rsx! {
                         input {
                             r#type: "email",
@@ -50,12 +49,12 @@ pub fn FieldDemo() -> Element {
                     },
                 }
 
-                FieldDescription {
+                Field::Description {
                     class: "text-xs text-muted-foreground",
                     "Used for release alerts and security notifications."
                 }
 
-                FieldError {
+                Field::Error {
                     class: "text-xs font-medium text-foreground",
                     errors,
                 }

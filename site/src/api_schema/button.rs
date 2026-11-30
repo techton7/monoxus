@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_ID,
-    PROP_ON_MOUNTED, PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
     slug: "button",
@@ -15,7 +12,7 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
         "Omits href and sets role=\"link\", aria-disabled=\"true\", tabindex=\"-1\" on disabled links",
         "Supports single child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::button::{Button, ButtonType};\n\nrsx! {\n    Button { r#type: ButtonType::Button, \"Click me\" }\n    Button { href: \"/docs\", \"Anchor link\" }\n}",
+    anatomy: "use monoxus::Button;\nuse monoxus::button::ButtonType;\n\nrsx! {\n    Button { r#type: ButtonType::Button, \"Click me\" }\n    Button { href: \"/docs\", \"Anchor link\" }\n}",
     source_path: "src/button.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     aria_label: "WAI-ARIA Button Pattern",
@@ -23,26 +20,13 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
         name: "Button",
         description: "Polymorphic button/anchor root element (also aliased as ButtonRoot).",
         props: &[
-            PROP_ID,
-            PROP_CLASS,
-            PROP_STYLE,
             PropDoc {
                 name: "r#type",
                 type_simple: "ButtonType",
                 type_full: "monoxus::button::ButtonType (Button | Submit | Reset)",
                 default: Some("ButtonType::Button"),
                 required: false,
-                group: PropGroup::Core,
                 description: "Native HTML button type when rendered as <button>.",
-            },
-            PropDoc {
-                name: "form",
-                type_simple: "String",
-                type_full: "Option<String>",
-                default: None,
-                required: false,
-                group: PropGroup::HtmlAria,
-                description: "Associates the button with a <form> element by ID.",
             },
             PropDoc {
                 name: "href",
@@ -50,35 +34,7 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<String>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "When set, renders an <a> element instead of <button>.",
-            },
-            PropDoc {
-                name: "target",
-                type_simple: "String",
-                type_full: "Option<String>",
-                default: None,
-                required: false,
-                group: PropGroup::HtmlAria,
-                description: "Browsing context target when rendered as an anchor (omitted when disabled).",
-            },
-            PropDoc {
-                name: "rel",
-                type_simple: "String",
-                type_full: "Option<String>",
-                default: None,
-                required: false,
-                group: PropGroup::HtmlAria,
-                description: "Link relationship attribute when rendered as an anchor (omitted when disabled).",
-            },
-            PropDoc {
-                name: "download",
-                type_simple: "String",
-                type_full: "Option<String>",
-                default: None,
-                required: false,
-                group: PropGroup::HtmlAria,
-                description: "Prompts the browser to save the linked URL instead of navigating (omitted when disabled).",
             },
             PropDoc {
                 name: "disabled",
@@ -86,7 +42,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "bool",
                 default: Some("false"),
                 required: false,
-                group: PropGroup::Core,
                 description: "Disables interaction, prevents click/keyboard activation, and sets data-disabled.",
             },
             PropDoc {
@@ -95,7 +50,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "bool",
                 default: Some("false"),
                 required: false,
-                group: PropGroup::Core,
                 description: "Marks the button as busy/pending, preventing re-activation while keeping focusability and setting data-pending.",
             },
             PropDoc {
@@ -104,7 +58,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "bool",
                 default: Some("false"),
                 required: false,
-                group: PropGroup::Core,
                 description: "Keeps a disabled button in the tab order using aria-disabled instead of the native disabled attribute.",
             },
             PropDoc {
@@ -113,26 +66,7 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<String>",
                 default: None,
                 required: false,
-                group: PropGroup::HtmlAria,
                 description: "Polite screen-reader announcement spoken if the button remains pending for over 1000ms.",
-            },
-            PropDoc {
-                name: "tabindex",
-                type_simple: "i32",
-                type_full: "Option<i32>",
-                default: None,
-                required: false,
-                group: PropGroup::HtmlAria,
-                description: "Overrides the element's tab order (disabled anchors force tabindex=\"-1\").",
-            },
-            PropDoc {
-                name: "role",
-                type_simple: "String",
-                type_full: "Option<String>",
-                default: None,
-                required: false,
-                group: PropGroup::HtmlAria,
-                description: "Overrides the computed ARIA role.",
             },
             PropDoc {
                 name: "on_press",
@@ -140,7 +74,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<EventHandler<()>>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Invoked on button activation when neither disabled nor pending.",
             },
             PropDoc {
@@ -149,7 +82,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<monoxus::button::AsyncButtonAction>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Async click action managed internally with double-submit guarding and pending state.",
             },
             PropDoc {
@@ -158,7 +90,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<EventHandler<MouseEvent>>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Invoked when clicked while enabled (runs before forwarded trigger listeners so prevent_default() vetoes outer triggers).",
             },
             PropDoc {
@@ -167,21 +98,7 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<EventHandler<KeyboardEvent>>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Invoked on keydown while enabled (Enter/Space suppressed when disabled).",
-            },
-            PROP_ON_MOUNTED,
-            PROP_AGENT,
-            PROP_CHILD,
-            PROP_ATTRIBUTES,
-            PropDoc {
-                name: "children",
-                type_simple: "Element",
-                type_full: "dioxus::prelude::Element",
-                default: None,
-                required: true,
-                group: PropGroup::Core,
-                description: "Button label or child content.",
             },
         ],
         data_attrs: &[
@@ -203,5 +120,8 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
         ],
         css_vars: &[],
     }],
-    keyboard: &[],
+    keyboard: &[KeyboardDoc {
+        key: "Enter / Space",
+        description: "Activates the button when enabled and not pending.",
+    }],
 };

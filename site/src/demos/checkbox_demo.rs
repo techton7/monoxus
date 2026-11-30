@@ -1,8 +1,7 @@
+use super::icons::{CheckIcon, MinusIcon};
 use dioxus::prelude::*;
-use monoxus::checkbox::{
-    CheckboxGroup, CheckboxGroupLabel, CheckboxIndicator, CheckboxRoot, CheckedState,
-};
-use monoxus::label::Label;
+use monoxus::checkbox::CheckedState;
+use monoxus::{Checkbox, Label};
 
 const OPTIONS: [(&str, &str); 3] = [
     ("releases", "Release notes"),
@@ -23,7 +22,7 @@ pub fn CheckboxDemo() -> Element {
     rsx! {
         div { class: "flex w-full max-w-xs flex-col gap-3 rounded-card-sm border border-border-card bg-background p-4 shadow-mini",
             div { class: "flex items-center gap-2.5 border-b border-border-card pb-3",
-                CheckboxRoot {
+                Checkbox::Root {
                     id: "checkbox-all",
                     checked: Some(all_state),
                     on_checked_change: move |next: CheckedState| {
@@ -34,9 +33,13 @@ pub fn CheckboxDemo() -> Element {
                         }
                     },
                     class: "flex h-5 w-5 items-center justify-center rounded border border-border-input bg-background text-background shadow-mini transition-colors data-[state=checked]:border-dark data-[state=checked]:bg-dark data-[state=indeterminate]:border-dark data-[state=indeterminate]:bg-dark",
-                    CheckboxIndicator {
-                        class: "text-xs font-bold leading-none",
-                        if all_state.is_indeterminate() { "−" } else { "✓" }
+                    Checkbox::Indicator {
+                        class: "flex items-center justify-center",
+                        if all_state.is_indeterminate() {
+                            MinusIcon { class: "h-3.5 w-3.5" }
+                        } else {
+                            CheckIcon { class: "h-3.5 w-3.5" }
+                        }
                     }
                 }
                 Label {
@@ -46,25 +49,25 @@ pub fn CheckboxDemo() -> Element {
                 }
             }
 
-            CheckboxGroup {
+            Checkbox::Group {
                 values: Some(selected()),
                 on_values_change: move |next| selected.set(next),
                 class: "flex flex-col gap-2.5",
 
-                CheckboxGroupLabel {
+                Checkbox::GroupLabel {
                     class: "text-xs font-medium text-muted-foreground",
                     "Email channels"
                 }
 
                 for (value, label) in OPTIONS {
                     div { key: "{value}", class: "flex items-center gap-2.5",
-                        CheckboxRoot {
+                        Checkbox::Root {
                             id: format!("checkbox-{value}"),
                             value: value.to_string(),
                             class: "flex h-4 w-4 items-center justify-center rounded border border-border-input bg-background text-background transition-colors data-[state=checked]:border-dark data-[state=checked]:bg-dark",
-                            CheckboxIndicator {
-                                class: "text-[10px] font-bold leading-none",
-                                "✓"
+                            Checkbox::Indicator {
+                                class: "flex items-center justify-center",
+                                CheckIcon { class: "h-3 w-3" }
                             }
                         }
                         Label {

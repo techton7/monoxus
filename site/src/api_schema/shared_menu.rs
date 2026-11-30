@@ -1,7 +1,4 @@
-use super::{
-    PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_FLOATING_CHILD, PROP_STYLE, PropDoc, PropGroup,
-    prop_id,
-};
+use super::{PROP_FLOATING_CHILD, PropDoc};
 
 pub(super) const MENU_PORTAL_PROPS: &[PropDoc] = &[
     PropDoc {
@@ -10,7 +7,6 @@ pub(super) const MENU_PORTAL_PROPS: &[PropDoc] = &[
         type_full: "Option<PortalHost>",
         default: Some("PortalHost::Default"),
         required: false,
-        group: PropGroup::Core,
         description: "Target portal host override.",
     },
     PropDoc {
@@ -19,7 +15,6 @@ pub(super) const MENU_PORTAL_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Renders portal children inline without teleporting when true.",
     },
     PropDoc {
@@ -28,31 +23,17 @@ pub(super) const MENU_PORTAL_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps the portal mounted when closed.",
-    },
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Floating menu content subtree.",
     },
 ];
 
 pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
-    prop_id("Custom menu content element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "custom_anchor",
         type_simple: "String",
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Custom anchor element ID overriding the trigger or virtual pointer anchor.",
     },
     PropDoc {
@@ -61,7 +42,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<PlacementSide>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preferred placement side (defaults to Bottom for dropdown/menubar, Right for context menu).",
     },
     PropDoc {
@@ -70,7 +50,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<PlacementAlign>",
         default: Some("PlacementAlign::Start"),
         required: false,
-        group: PropGroup::Core,
         description: "Preferred alignment along the anchor axis.",
     },
     PropDoc {
@@ -79,7 +58,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<f32>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Distance in pixels from the anchor (defaults to 4.0 for dropdown/menubar, 2.0 for context menu).",
     },
     PropDoc {
@@ -88,7 +66,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<f32>",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Offset in pixels along the alignment axis.",
     },
     PropDoc {
@@ -97,7 +74,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("true"),
         required: false,
-        group: PropGroup::Core,
         description: "Flips and shifts placement to remain within viewport bounds.",
     },
     PropDoc {
@@ -106,7 +82,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "f32",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Minimum padding in pixels from collision boundary edges.",
     },
     PropDoc {
@@ -115,7 +90,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "f32",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Minimum margin between the menu arrow and content edges.",
     },
     PropDoc {
@@ -124,7 +98,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::StickyStrategy",
         default: Some("StickyStrategy::Partial"),
         required: false,
-        group: PropGroup::Core,
         description: "Sticky alignment strategy (Partial | Always).",
     },
     PropDoc {
@@ -133,7 +106,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Hides content when the anchor is scrolled out of view.",
     },
     PropDoc {
@@ -142,7 +114,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps content mounted when closed.",
     },
     PropDoc {
@@ -151,7 +122,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps content mounted with `hidden` after exit transitions complete.",
     },
     PropDoc {
@@ -160,7 +130,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::DismissBehavior",
         default: Some("DismissBehavior::Close"),
         required: false,
-        group: PropGroup::Core,
         description: "4-way policy for Escape key dismissal.",
     },
     PropDoc {
@@ -169,7 +138,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::DismissBehavior",
         default: Some("DismissBehavior::Close"),
         required: false,
-        group: PropGroup::Core,
         description: "4-way policy for outside interaction dismissal.",
     },
     PropDoc {
@@ -178,7 +146,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<bool>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides whether arrow navigation wraps around menu items.",
     },
     PropDoc {
@@ -187,7 +154,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Prevents background document scroll while the menu is open.",
     },
     PropDoc {
@@ -196,7 +162,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<Direction>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides reading direction (Ltr | Rtl) for submenu arrow keys.",
     },
     PropDoc {
@@ -205,7 +170,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked when Escape is pressed.",
     },
     PropDoc {
@@ -214,7 +178,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuOutsideEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked on outside pointer down.",
     },
     PropDoc {
@@ -223,7 +186,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuOutsideEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked when focus moves outside the menu tree.",
     },
     PropDoc {
@@ -232,7 +194,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuOutsideEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked on outside pointer or focus interaction.",
     },
     PropDoc {
@@ -241,7 +202,6 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked before auto-focusing the menu on open.",
     },
     PropDoc {
@@ -250,42 +210,18 @@ pub(super) const MENU_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked before restoring focus on close.",
     },
-    PropDoc {
-        name: "on_key_down",
-        type_simple: "EventHandler<KeyboardEvent>",
-        type_full: "Option<EventHandler<KeyboardEvent>>",
-        default: None,
-        required: false,
-        group: PropGroup::Core,
-        description: "Custom keydown handler composed with menu keyboard navigation.",
-    },
     PROP_FLOATING_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Menu items, groups, separators, and optional arrow.",
-    },
 ];
 
 pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
-    prop_id("Custom static menu content element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "force_mount",
         type_simple: "bool",
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps static content mounted when closed.",
     },
     PropDoc {
@@ -294,7 +230,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps content mounted with `hidden` after exit transitions complete.",
     },
     PropDoc {
@@ -303,7 +238,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::DismissBehavior",
         default: Some("DismissBehavior::Close"),
         required: false,
-        group: PropGroup::Core,
         description: "4-way policy for Escape key dismissal.",
     },
     PropDoc {
@@ -312,7 +246,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::DismissBehavior",
         default: Some("DismissBehavior::Close"),
         required: false,
-        group: PropGroup::Core,
         description: "4-way policy for outside interaction dismissal.",
     },
     PropDoc {
@@ -321,7 +254,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<bool>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides whether arrow navigation wraps around menu items.",
     },
     PropDoc {
@@ -330,7 +262,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<Direction>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides reading direction (Ltr | Rtl).",
     },
     PropDoc {
@@ -339,7 +270,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked when Escape is pressed.",
     },
     PropDoc {
@@ -348,7 +278,6 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked before auto-focusing on open.",
     },
     PropDoc {
@@ -357,42 +286,17 @@ pub(super) const MENU_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked before restoring focus on close.",
-    },
-    PropDoc {
-        name: "on_key_down",
-        type_simple: "EventHandler<KeyboardEvent>",
-        type_full: "Option<EventHandler<KeyboardEvent>>",
-        default: None,
-        required: false,
-        group: PropGroup::Core,
-        description: "Custom keydown handler composed with menu navigation.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Static menu items and groups.",
     },
 ];
 
 pub(super) const MENU_ARROW_PROPS: &[PropDoc] = &[
-    prop_id("Custom arrow element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "width",
         type_simple: "f32",
         type_full: "f32",
         default: Some("10.0"),
         required: false,
-        group: PropGroup::Core,
         description: "SVG arrow width in pixels.",
     },
     PropDoc {
@@ -401,93 +305,23 @@ pub(super) const MENU_ARROW_PROPS: &[PropDoc] = &[
         type_full: "f32",
         default: Some("5.0"),
         required: false,
-        group: PropGroup::Core,
         description: "SVG arrow height in pixels.",
     },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "Option<Element>",
-        default: None,
-        required: false,
-        group: PropGroup::Core,
-        description: "Optional custom arrow element.",
-    },
 ];
 
-pub(super) const MENU_GROUP_PROPS: &[PropDoc] = &[
-    prop_id("Custom group element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
-    PropDoc {
-        name: "aria_labelledby",
-        type_simple: "String",
-        type_full: "Option<String>",
-        default: None,
-        required: false,
-        group: PropGroup::HtmlAria,
-        description: "Explicit accessible label ID; auto-wired to nested GroupHeading when omitted.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Grouped menu items and optional GroupHeading.",
-    },
-];
+pub(super) const MENU_GROUP_PROPS: &[PropDoc] = &[];
 
-pub(super) const MENU_GROUP_HEADING_PROPS: &[PropDoc] = &[
-    prop_id("Custom group heading element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Heading text linked to the enclosing Group via aria-labelledby.",
-    },
-];
+pub(super) const MENU_GROUP_HEADING_PROPS: &[PropDoc] = &[];
 
-pub(super) const MENU_LABEL_PROPS: &[PropDoc] = &[
-    prop_id("Custom label element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Non-interactive section label content.",
-    },
-];
+pub(super) const MENU_LABEL_PROPS: &[PropDoc] = &[];
 
 pub(super) const MENU_ITEM_PROPS: &[PropDoc] = &[
-    prop_id("Custom menu item element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "disabled",
         type_simple: "bool",
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Prevents highlighting, selection, and typeahead matching.",
     },
     PropDoc {
@@ -496,7 +330,6 @@ pub(super) const MENU_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Explicit text string used for typeahead search instead of rendered children text.",
     },
     PropDoc {
@@ -505,7 +338,6 @@ pub(super) const MENU_ITEM_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("true"),
         required: false,
-        group: PropGroup::Core,
         description: "Closes the menu tree when selected unless default is prevented.",
     },
     PropDoc {
@@ -514,33 +346,17 @@ pub(super) const MENU_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuSelectEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Invoked when the item is activated via click, pointer release, Enter, or Space.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Item label and optional shortcut or icon.",
     },
 ];
 
 pub(super) const MENU_CHECKBOX_GROUP_PROPS: &[PropDoc] = &[
-    prop_id("Custom checkbox group element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "value",
         type_simple: "Vec<String>",
         type_full: "Option<Vec<String>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Controlled list of checked item values.",
     },
     PropDoc {
@@ -549,7 +365,6 @@ pub(super) const MENU_CHECKBOX_GROUP_PROPS: &[PropDoc] = &[
         type_full: "Option<Vec<String>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Initial checked values when uncontrolled.",
     },
     PropDoc {
@@ -558,7 +373,6 @@ pub(super) const MENU_CHECKBOX_GROUP_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<Vec<String>>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called when the selected values vector changes.",
     },
     PropDoc {
@@ -567,7 +381,6 @@ pub(super) const MENU_CHECKBOX_GROUP_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<ChangeEvent<Vec<String>>>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called with full ChangeEvent details (reason, source, cancelation) when the selected values vector changes.",
     },
     PropDoc {
@@ -576,42 +389,17 @@ pub(super) const MENU_CHECKBOX_GROUP_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Disables all descendant CheckboxItem elements.",
-    },
-    PropDoc {
-        name: "aria_labelledby",
-        type_simple: "String",
-        type_full: "Option<String>",
-        default: None,
-        required: false,
-        group: PropGroup::HtmlAria,
-        description: "Accessible label ID for the checkbox group.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Descendant CheckboxItem elements.",
     },
 ];
 
 pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
-    prop_id("Custom checkbox item element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "value",
         type_simple: "String",
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Optional value key when participating in an enclosing CheckboxGroup.",
     },
     PropDoc {
@@ -620,7 +408,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<CheckedState>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Controlled standalone CheckedState (Unchecked | Checked | Indeterminate).",
     },
     PropDoc {
@@ -629,7 +416,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "CheckedState",
         default: Some("CheckedState::Unchecked"),
         required: false,
-        group: PropGroup::Core,
         description: "Initial standalone checked state when uncontrolled.",
     },
     PropDoc {
@@ -638,7 +424,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<CheckedState>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called when standalone checked state toggles.",
     },
     PropDoc {
@@ -647,7 +432,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<ChangeEvent<CheckedState>>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called with full ChangeEvent details (reason, source, cancelation) when standalone checked state toggles.",
     },
     PropDoc {
@@ -656,7 +440,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Disables this checkbox menu item.",
     },
     PropDoc {
@@ -665,7 +448,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Explicit text string for typeahead matching.",
     },
     PropDoc {
@@ -674,7 +456,6 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("true"),
         required: false,
-        group: PropGroup::Core,
         description: "Closes the menu tree when selected unless default is prevented.",
     },
     PropDoc {
@@ -683,33 +464,17 @@ pub(super) const MENU_CHECKBOX_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuSelectEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked on item selection.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Checkbox item label and optional ItemIndicator.",
     },
 ];
 
 pub(super) const MENU_RADIO_GROUP_PROPS: &[PropDoc] = &[
-    prop_id("Custom radio group element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "value",
         type_simple: "String",
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Controlled selected radio value.",
     },
     PropDoc {
@@ -718,7 +483,6 @@ pub(super) const MENU_RADIO_GROUP_PROPS: &[PropDoc] = &[
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Initial selected radio value when uncontrolled.",
     },
     PropDoc {
@@ -727,7 +491,6 @@ pub(super) const MENU_RADIO_GROUP_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<String>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called when the selected radio item changes.",
     },
     PropDoc {
@@ -736,42 +499,17 @@ pub(super) const MENU_RADIO_GROUP_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<ChangeEvent<String>>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called with full ChangeEvent details (reason, source, cancelation) when the selected radio item changes.",
-    },
-    PropDoc {
-        name: "aria_labelledby",
-        type_simple: "String",
-        type_full: "Option<String>",
-        default: None,
-        required: false,
-        group: PropGroup::HtmlAria,
-        description: "Accessible label ID for the radio group.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Descendant RadioItem elements.",
     },
 ];
 
 pub(super) const MENU_RADIO_ITEM_PROPS: &[PropDoc] = &[
-    prop_id("Custom radio item element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "value",
         type_simple: "String",
         type_full: "String",
         default: None,
         required: true,
-        group: PropGroup::Core,
         description: "Unique option value matched against the enclosing RadioGroup.",
     },
     PropDoc {
@@ -780,7 +518,6 @@ pub(super) const MENU_RADIO_ITEM_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Disables this radio item.",
     },
     PropDoc {
@@ -789,7 +526,6 @@ pub(super) const MENU_RADIO_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Explicit text string for typeahead matching.",
     },
     PropDoc {
@@ -798,7 +534,6 @@ pub(super) const MENU_RADIO_ITEM_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("true"),
         required: false,
-        group: PropGroup::Core,
         description: "Closes the menu tree when selected unless default is prevented.",
     },
     PropDoc {
@@ -807,55 +542,22 @@ pub(super) const MENU_RADIO_ITEM_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuSelectEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked on selection.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Radio item label and optional ItemIndicator.",
     },
 ];
 
 pub(super) const MENU_ITEM_INDICATOR_PROPS: &[PropDoc] = &[
-    prop_id("Custom indicator element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "force_mount",
         type_simple: "bool",
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Renders the indicator even when unchecked.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "Option<Element>",
-        default: None,
-        required: false,
-        group: PropGroup::Core,
-        description: "Checkmark, dot, or indeterminate icon.",
     },
 ];
 
-pub(super) const MENU_SEPARATOR_PROPS: &[PropDoc] = &[
-    prop_id("Custom separator element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-];
+pub(super) const MENU_SEPARATOR_PROPS: &[PropDoc] = &[];
 
 pub(super) const MENU_SUB_PROPS: &[PropDoc] = &[
     PropDoc {
@@ -864,7 +566,6 @@ pub(super) const MENU_SUB_PROPS: &[PropDoc] = &[
         type_full: "Option<bool>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Controlled submenu open state.",
     },
     PropDoc {
@@ -873,7 +574,6 @@ pub(super) const MENU_SUB_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Initial submenu open state when uncontrolled.",
     },
     PropDoc {
@@ -882,7 +582,6 @@ pub(super) const MENU_SUB_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<bool>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called when the submenu open state changes.",
     },
     PropDoc {
@@ -891,7 +590,6 @@ pub(super) const MENU_SUB_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<ChangeEvent<bool>>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Called with full ChangeEvent details (reason, source, cancelation) when the submenu open state changes.",
     },
     PropDoc {
@@ -900,31 +598,17 @@ pub(super) const MENU_SUB_PROPS: &[PropDoc] = &[
         type_full: "Option<u64>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides hover delay in milliseconds before opening the submenu.",
-    },
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "SubTrigger and SubContent/Portal children.",
     },
 ];
 
 pub(super) const MENU_SUB_TRIGGER_PROPS: &[PropDoc] = &[
-    prop_id("Custom submenu trigger element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "disabled",
         type_simple: "bool",
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Disables opening the nested submenu.",
     },
     PropDoc {
@@ -933,7 +617,6 @@ pub(super) const MENU_SUB_TRIGGER_PROPS: &[PropDoc] = &[
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Explicit text string for typeahead matching.",
     },
     PropDoc {
@@ -942,7 +625,6 @@ pub(super) const MENU_SUB_TRIGGER_PROPS: &[PropDoc] = &[
         type_full: "Option<u64>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Per-trigger override for submenu hover open delay in milliseconds.",
     },
     PropDoc {
@@ -951,33 +633,17 @@ pub(super) const MENU_SUB_TRIGGER_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuSelectEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked when the submenu trigger is activated.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Submenu trigger label and indicator.",
     },
 ];
 
 pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
-    prop_id("Custom submenu content element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "custom_anchor",
         type_simple: "String",
         type_full: "Option<String>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Custom anchor element ID overriding SubTrigger.",
     },
     PropDoc {
@@ -986,7 +652,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<PlacementSide>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preferred placement side (defaults to Right in LTR, Left in RTL).",
     },
     PropDoc {
@@ -995,7 +660,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<PlacementAlign>",
         default: Some("PlacementAlign::Start"),
         required: false,
-        group: PropGroup::Core,
         description: "Preferred alignment along the SubTrigger axis.",
     },
     PropDoc {
@@ -1004,7 +668,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<f32>",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Distance in pixels from SubTrigger.",
     },
     PropDoc {
@@ -1013,7 +676,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<f32>",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Offset in pixels along the alignment axis.",
     },
     PropDoc {
@@ -1022,7 +684,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("true"),
         required: false,
-        group: PropGroup::Core,
         description: "Flips and shifts submenu placement to stay within viewport bounds.",
     },
     PropDoc {
@@ -1031,7 +692,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "f32",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Minimum padding in pixels from collision boundary edges.",
     },
     PropDoc {
@@ -1040,7 +700,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "f32",
         default: Some("0.0"),
         required: false,
-        group: PropGroup::Core,
         description: "Minimum margin between arrow and submenu content edges.",
     },
     PropDoc {
@@ -1049,7 +708,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::StickyStrategy",
         default: Some("StickyStrategy::Partial"),
         required: false,
-        group: PropGroup::Core,
         description: "Sticky alignment strategy (Partial | Always).",
     },
     PropDoc {
@@ -1058,7 +716,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Hides submenu content when SubTrigger is scrolled out of view.",
     },
     PropDoc {
@@ -1067,7 +724,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps submenu content mounted when closed.",
     },
     PropDoc {
@@ -1076,7 +732,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps submenu mounted with `hidden` after exit transitions complete.",
     },
     PropDoc {
@@ -1085,7 +740,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::DismissBehavior",
         default: Some("DismissBehavior::Close"),
         required: false,
-        group: PropGroup::Core,
         description: "4-way policy for Escape key dismissal.",
     },
     PropDoc {
@@ -1094,7 +748,6 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<bool>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides whether arrow navigation wraps around submenu items.",
     },
     PropDoc {
@@ -1103,42 +756,18 @@ pub(super) const MENU_SUB_CONTENT_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked when Escape is pressed.",
     },
-    PropDoc {
-        name: "on_key_down",
-        type_simple: "EventHandler<KeyboardEvent>",
-        type_full: "Option<EventHandler<KeyboardEvent>>",
-        default: None,
-        required: false,
-        group: PropGroup::Core,
-        description: "Custom keydown handler composed with submenu keyboard navigation.",
-    },
     PROP_FLOATING_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Submenu items and nested submenus.",
-    },
 ];
 
 pub(super) const MENU_SUB_CONTENT_STATIC_PROPS: &[PropDoc] = &[
-    prop_id("Custom static submenu content element ID."),
-    PROP_CLASS,
-    PROP_STYLE,
     PropDoc {
         name: "force_mount",
         type_simple: "bool",
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps static submenu content mounted when closed.",
     },
     PropDoc {
@@ -1147,7 +776,6 @@ pub(super) const MENU_SUB_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "bool",
         default: Some("false"),
         required: false,
-        group: PropGroup::Core,
         description: "Keeps static submenu mounted with `hidden` after exit transitions complete.",
     },
     PropDoc {
@@ -1156,7 +784,6 @@ pub(super) const MENU_SUB_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "monoxus::foundation::overlay::DismissBehavior",
         default: Some("DismissBehavior::Close"),
         required: false,
-        group: PropGroup::Core,
         description: "4-way policy for Escape key dismissal.",
     },
     PropDoc {
@@ -1165,7 +792,6 @@ pub(super) const MENU_SUB_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<bool>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Overrides whether arrow navigation wraps around submenu items.",
     },
     PropDoc {
@@ -1174,28 +800,7 @@ pub(super) const MENU_SUB_CONTENT_STATIC_PROPS: &[PropDoc] = &[
         type_full: "Option<EventHandler<MenuPreventableEvent>>",
         default: None,
         required: false,
-        group: PropGroup::Core,
         description: "Preventable callback invoked when Escape is pressed.",
-    },
-    PropDoc {
-        name: "on_key_down",
-        type_simple: "EventHandler<KeyboardEvent>",
-        type_full: "Option<EventHandler<KeyboardEvent>>",
-        default: None,
-        required: false,
-        group: PropGroup::Core,
-        description: "Custom keydown handler composed with submenu navigation.",
-    },
-    PROP_CHILD,
-    PROP_ATTRIBUTES,
-    PropDoc {
-        name: "children",
-        type_simple: "Element",
-        type_full: "dioxus::prelude::Element",
-        default: None,
-        required: true,
-        group: PropGroup::Core,
-        description: "Static submenu items.",
     },
 ];
 

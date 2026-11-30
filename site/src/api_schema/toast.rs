@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, CssVarDoc, DataAttrDoc, KeyboardDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD,
-    PROP_CLASS, PROP_STYLE, PartDoc, PropDoc, PropGroup, prop_id,
-};
+use super::{ComponentDoc, CssVarDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
     slug: "toast",
@@ -16,7 +13,7 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
         "W3C pointer-capture swipe-to-dismiss publishing `--swipe-amount-x`, `--swipe-amount-y`, and `--drag-offset`",
         "Global `F8` hotkey focuses the toast viewport landmark and `Escape` dismisses the active toast",
     ],
-    anatomy: "use monoxus::toast::{\n    ToastAction, ToastClose, ToastDescription, ToastPosition, ToastProvider, ToastRoot,\n    ToastTitle, ToastViewport, toast,\n};\n\nrsx! {\n    ToastProvider { close_button: Some(true),\n        button {\n            onclick: move |_| { toast::success(\"Saved\", None); },\n            \"Show toast\"\n        }\n        ToastViewport { position: ToastPosition::BottomRight }\n    }\n}",
+    anatomy: "use monoxus::Toast;\nuse monoxus::toast::{ToastPosition, toast};\n\nrsx! {\n    Toast::Provider { close_button: Some(true),\n        button {\n            onclick: move |_| { toast::success(\"Saved\", None); },\n            \"Show toast\"\n        }\n        Toast::Viewport { position: ToastPosition::BottomRight }\n    }\n}",
     source_path: "src/toast/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
     aria_label: "WAI-ARIA Alert & Live Region Pattern",
@@ -25,11 +22,9 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
             name: "ToastProvider",
             description: "Optional configuration provider synchronizing `ToastConfig`, `close_button`, and `expand` defaults into the global toast store.",
             props: &[
-                PropDoc { name: "config", type_simple: "ToastConfig", type_full: "Option<ToastConfig>", default: None, required: false, group: PropGroup::Core, description: "Full toast store configuration override (position, visible_toasts, duration, gap, offsets, swipe_directions)." },
-                PropDoc { name: "close_button", type_simple: "bool", type_full: "Option<bool>", default: None, required: false, group: PropGroup::Core, description: "Overrides whether dismissible toasts render a ToastClose button by default." },
-                PropDoc { name: "expand", type_simple: "bool", type_full: "Option<bool>", default: None, required: false, group: PropGroup::Core, description: "Overrides whether the toast stack starts expanded by default." },
-                PROP_AGENT,
-                PropDoc { name: "children", type_simple: "Element", type_full: "dioxus::prelude::Element", default: None, required: true, group: PropGroup::Core, description: "Application subtree containing ToastViewport and toast triggers." },
+                PropDoc { name: "config", type_simple: "ToastConfig", type_full: "Option<ToastConfig>", default: None, required: false, description: "Full toast store configuration override (position, visible_toasts, duration, gap, offsets, swipe_directions)." },
+                PropDoc { name: "close_button", type_simple: "bool", type_full: "Option<bool>", default: None, required: false, description: "Overrides whether dismissible toasts render a ToastClose button by default." },
+                PropDoc { name: "expand", type_simple: "bool", type_full: "Option<bool>", default: None, required: false, description: "Overrides whether the toast stack starts expanded by default." },
             ],
             data_attrs: &[],
             css_vars: &[],
@@ -38,14 +33,8 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
             name: "ToastViewport",
             description: "Landmark `<ol role=\"region\">` container mounting active toast notifications, managing hover/focus expansion, and publishing stack CSS variables.",
             props: &[
-                PROP_CLASS,
-                prop_id("Custom viewport element ID (defaults to `monoxus-toast-viewport`)."),
-                PropDoc { name: "dir", type_simple: "Direction", type_full: "Option<Direction>", default: None, required: false, group: PropGroup::Core, description: "Overrides reading direction (Ltr | Rtl) for the viewport." },
-                PROP_STYLE,
-                PropDoc { name: "position", type_simple: "ToastPosition", type_full: "Option<ToastPosition>", default: Some("ToastPosition::BottomRight"), required: false, group: PropGroup::Core, description: "Overrides viewport corner/edge placement." },
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc { name: "children", type_simple: "Element", type_full: "Option<Element>", default: None, required: false, group: PropGroup::Core, description: "Optional custom toast items; defaults to rendering active items from TOAST_STORE." },
+                PropDoc { name: "dir", type_simple: "Direction", type_full: "Option<Direction>", default: None, required: false, description: "Overrides reading direction (Ltr | Rtl) for the viewport." },
+                PropDoc { name: "position", type_simple: "ToastPosition", type_full: "Option<ToastPosition>", default: Some("ToastPosition::BottomRight"), required: false, description: "Overrides viewport corner/edge placement." },
             ],
             data_attrs: &[
                 DataAttrDoc { name: "data-sonner-toaster", values: "\"true\"", description: "Viewport styling hook." },
@@ -72,18 +61,12 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
             name: "ToastRoot",
             description: "Headless toast card container (`<li role=\"status\" | \"alert\">`) with live height measurement and pointer-capture swipe dismissal.",
             props: &[
-                PropDoc { name: "id", type_simple: "ToastId", type_full: "monoxus::toast::ToastId", default: None, required: true, group: PropGroup::Core, description: "Unique toast identifier." },
-                PropDoc { name: "dom_id", type_simple: "String", type_full: "Option<String>", default: None, required: false, group: PropGroup::Common, description: "Optional custom DOM element ID (defaults to `monoxus-toast-<id>`)." },
-                PropDoc { name: "toast_type", type_simple: "ToastType", type_full: "monoxus::toast::ToastType", default: Some("ToastType::Default"), required: false, group: PropGroup::Core, description: "Semantic variant (Default | Success | Info | Warning | Error | Loading) selecting role and aria-live." },
-                PropDoc { name: "phase", type_simple: "ToastPhase", type_full: "monoxus::toast::ToastPhase", default: Some("ToastPhase::Active"), required: false, group: PropGroup::Core, description: "Lifecycle phase driving `data-state`." },
-                PropDoc { name: "dismissible", type_simple: "bool", type_full: "bool", default: Some("true"), required: false, group: PropGroup::Core, description: "Enables swipe and button dismissal (always false for Loading)." },
-                PropDoc { name: "position", type_simple: "ToastPosition", type_full: "Option<ToastPosition>", default: Some("ToastPosition::BottomRight"), required: false, group: PropGroup::Core, description: "Per-toast position override." },
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc { name: "children", type_simple: "Element", type_full: "dioxus::prelude::Element", default: None, required: false, group: PropGroup::Core, description: "ToastTitle, ToastDescription, ToastAction, and ToastClose children." },
+                PropDoc { name: "id", type_simple: "ToastId", type_full: "monoxus::toast::ToastId", default: None, required: true, description: "Unique toast identifier." },
+                PropDoc { name: "dom_id", type_simple: "String", type_full: "Option<String>", default: None, required: false, description: "Optional custom DOM element ID (defaults to `monoxus-toast-<id>`)." },
+                PropDoc { name: "toast_type", type_simple: "ToastType", type_full: "monoxus::toast::ToastType", default: Some("ToastType::Default"), required: false, description: "Semantic variant (Default | Success | Info | Warning | Error | Loading) selecting role and aria-live." },
+                PropDoc { name: "phase", type_simple: "ToastPhase", type_full: "monoxus::toast::ToastPhase", default: Some("ToastPhase::Active"), required: false, description: "Lifecycle phase driving `data-state`." },
+                PropDoc { name: "dismissible", type_simple: "bool", type_full: "bool", default: Some("true"), required: false, description: "Enables swipe and button dismissal (always false for Loading)." },
+                PropDoc { name: "position", type_simple: "ToastPosition", type_full: "Option<ToastPosition>", default: Some("ToastPosition::BottomRight"), required: false, description: "Per-toast position override." },
             ],
             data_attrs: &[
                 DataAttrDoc { name: "data-sonner-toast", values: "\"\"", description: "Toast card styling hook." },
@@ -120,13 +103,7 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "ToastTitle",
             description: "Primary heading container for a toast notification.",
-            props: &[
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc { name: "children", type_simple: "Element", type_full: "dioxus::prelude::Element", default: None, required: false, group: PropGroup::Core, description: "Primary toast message text." },
-            ],
+            props: &[],
             data_attrs: &[
                 DataAttrDoc { name: "data-title", values: "\"\"", description: "Title slot marker." },
             ],
@@ -135,13 +112,7 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "ToastDescription",
             description: "Secondary text container for toast details.",
-            props: &[
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc { name: "children", type_simple: "Element", type_full: "dioxus::prelude::Element", default: None, required: false, group: PropGroup::Core, description: "Secondary description text." },
-            ],
+            props: &[],
             data_attrs: &[
                 DataAttrDoc { name: "data-description", values: "\"\"", description: "Description slot marker." },
             ],
@@ -151,15 +122,10 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
             name: "ToastAction",
             description: "Action or cancel button inside a toast that invokes `on_click` and automatically dismisses the toast unless default is prevented.",
             props: &[
-                PropDoc { name: "alt_text", type_simple: "String", type_full: "String", default: None, required: true, group: PropGroup::HtmlAria, description: "Accessible `aria-label` describing the action for screen readers." },
-                PropDoc { name: "toast_id", type_simple: "ToastId", type_full: "Option<ToastId>", default: None, required: false, group: PropGroup::Core, description: "Target toast ID dismissed after clicking unless `prevent_default()` is called." },
-                PropDoc { name: "on_click", type_simple: "EventHandler<MouseEvent>", type_full: "Option<EventHandler<MouseEvent>>", default: None, required: false, group: PropGroup::Core, description: "Optional click handler invoked before auto-dismiss." },
-                PropDoc { name: "cancel", type_simple: "bool", type_full: "bool", default: Some("false"), required: false, group: PropGroup::Core, description: "Marks this button as a secondary cancel action (`data-cancel`) instead of primary (`data-button`)." },
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc { name: "children", type_simple: "Element", type_full: "dioxus::prelude::Element", default: None, required: false, group: PropGroup::Core, description: "Action button label." },
+                PropDoc { name: "alt_text", type_simple: "String", type_full: "String", default: None, required: true, description: "Accessible `aria-label` describing the action for screen readers." },
+                PropDoc { name: "toast_id", type_simple: "ToastId", type_full: "Option<ToastId>", default: None, required: false, description: "Target toast ID dismissed after clicking unless `prevent_default()` is called." },
+                PropDoc { name: "on_click", type_simple: "EventHandler<MouseEvent>", type_full: "Option<EventHandler<MouseEvent>>", default: None, required: false, description: "Optional click handler invoked before auto-dismiss." },
+                PropDoc { name: "cancel", type_simple: "bool", type_full: "bool", default: Some("false"), required: false, description: "Marks this button as a secondary cancel action (`data-cancel`) instead of primary (`data-button`)." },
             ],
             data_attrs: &[
                 DataAttrDoc { name: "data-button", values: "\"\"", description: "Present when `cancel` is false." },
@@ -171,13 +137,7 @@ pub(super) const TOAST_DOC: ComponentDoc = ComponentDoc {
             name: "ToastClose",
             description: "Accessible dismiss trigger button excluded from live-region speech synthesis.",
             props: &[
-                PropDoc { name: "toast_id", type_simple: "ToastId", type_full: "Option<ToastId>", default: None, required: false, group: PropGroup::Core, description: "Target toast ID to dismiss on click." },
-                PropDoc { name: "aria_label", type_simple: "String", type_full: "Option<String>", default: None, required: false, group: PropGroup::HtmlAria, description: "Overrides the configured close button accessible label." },
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc { name: "children", type_simple: "Element", type_full: "dioxus::prelude::Element", default: None, required: false, group: PropGroup::Core, description: "Close button icon or label." },
+                PropDoc { name: "toast_id", type_simple: "ToastId", type_full: "Option<ToastId>", default: None, required: false, description: "Target toast ID to dismiss on click." },
             ],
             data_attrs: &[
                 DataAttrDoc { name: "data-close-button", values: "\"\"", description: "Close button styling hook." },

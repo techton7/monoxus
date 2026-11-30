@@ -297,7 +297,7 @@ fn write_docs_gen(out_path: &Path, manifest_dir: &Path, docs: &[CompiledDoc]) {
         out.push_str("        toc: &[\n");
         for item in &doc.toc {
             out.push_str(&format!(
-                "            TocItem {{ id: {:?}, title: {:?}, level: {} }},\n",
+                "            TocItem {{ id: {:?}, title: std::borrow::Cow::Borrowed({:?}), level: {} }},\n",
                 item.id, item.title, item.level
             ));
         }
@@ -363,6 +363,12 @@ fn write_docs_gen(out_path: &Path, manifest_dir: &Path, docs: &[CompiledDoc]) {
     out.push_str(&format!(
         "pub const HIGHLIGHTED_CSS_TOKENS: &str = {:?};\n\n",
         highlight_css(CSS_TOKENS_SNIPPET)
+    ));
+
+    let icons_src = fs::read_to_string(demos_dir.join("icons.rs")).unwrap_or_default();
+    out.push_str(&format!(
+        "pub const HIGHLIGHTED_DEMO_ICONS: &str = {:?};\n\n",
+        highlight_rust(&icons_src)
     ));
 
     out.push_str("pub fn highlighted_anatomy(slug: &str) -> &'static str {\n");
@@ -439,11 +445,13 @@ fn write_public_outputs(manifest_dir: &Path, public_dir: &Path, docs: &[Compiled
     let components_dir = public_dir.join("docs").join("components");
     let _ = fs::create_dir_all(&components_dir);
     let demos_dir = manifest_dir.join("src").join("demos");
+    let icons_src = fs::read_to_string(demos_dir.join("icons.rs")).unwrap_or_default();
     for comp in api_schema::all_component_docs() {
         let demo_stem = comp.slug.replace('-', "_");
         let demo_path = demos_dir.join(format!("{demo_stem}_demo.rs"));
         let demo_src = fs::read_to_string(&demo_path).unwrap_or_default();
-        let comp_md = api_schema::component_to_markdown(comp, &demo_src);
+        let icons_opt = demo_src.contains("icons::").then_some(icons_src.as_str());
+        let comp_md = api_schema::component_to_markdown(comp, &demo_src, icons_opt);
         let target_file = components_dir.join(format!("{}.md", comp.slug));
         fs::write(target_file, comp_md).expect("write component static markdown");
     }

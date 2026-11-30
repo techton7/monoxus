@@ -2,12 +2,12 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use monoxus_site::api_schema::{all_component_docs, component_to_markdown};
+use monoxus_site::api_schema::{all_component_docs, component_to_markdown, part_display_name};
 use monoxus_site::docs_data::{
-    HIGHLIGHTED_CSS_TOKENS, all_markdown_docs, find_markdown_doc, highlighted_anatomy,
-    highlighted_demo, prev_next_nav, search_docs, sidebar_groups,
+    HIGHLIGHTED_CSS_TOKENS, HIGHLIGHTED_DEMO_ICONS, all_markdown_docs, find_markdown_doc,
+    highlighted_anatomy, highlighted_demo, prev_next_nav, search_docs, sidebar_groups,
 };
-use syn::{Fields, FnArg, Item, Pat, Type};
+use syn::{Fields, FnArg, Item, Pat, Type, UseTree};
 
 fn monoxus_src_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -44,17 +44,139 @@ fn is_excluded_component_fn(slug: &str, fn_name: &str) -> bool {
     slug == "dialog" && matches!(fn_name, "AlertDialogAction" | "AlertDialogCancel")
 }
 
-fn augment_reexported_parts(slug: &str, base: &Path, parsed: &mut ParsedComponentSource) {
-    if slug == "alert-dialog" {
-        let mut dialog_files = Vec::new();
-        collect_rs_files(&base.join("dialog"), &mut dialog_files);
-        let dialog_parsed = collect_component_props(&dialog_files);
-        for name in ["AlertDialogAction", "AlertDialogCancel"] {
-            if let Some(props) = dialog_parsed.pub_fns.get(name) {
-                parsed.pub_fns.insert(name.to_string(), props.clone());
-                parsed.component_fns.insert(name.to_string());
-            }
+const UNIVERSAL_PROPS: &[&str] = &[
+    "id",
+    "class",
+    "style",
+    "attributes",
+    "on_mounted",
+    "child",
+    "agent",
+    "children",
+    "on_click",
+    "on_key_down",
+    "on_blur",
+    "on_focus",
+    "on_focus_out",
+    "on_mouse_down",
+    "on_mouse_enter",
+    "on_mouse_leave",
+    "on_pointer_move",
+    "on_pointer_leave",
+    "on_input",
+    "on_change",
+    "on_scroll",
+    "aria_label",
+    "aria_labelledby",
+    "aria_describedby",
+    "aria_valuetext",
+    "aria_controls",
+    "role",
+    "tabindex",
+    "alt",
+    "crossorigin",
+    "referrerpolicy",
+    "target",
+    "rel",
+    "download",
+    "placeholder",
+    "form",
+    "href",
+    "r#type",
+];
+
+const SHARED_CALENDAR_PARTS: &[&str] = &[
+    "CalendarHeader",
+    "CalendarHeading",
+    "CalendarPrevButton",
+    "CalendarNextButton",
+    "CalendarMonthSelect",
+    "CalendarYearSelect",
+    "CalendarGrid",
+    "CalendarGridHead",
+    "CalendarGridBody",
+    "CalendarGridRow",
+    "CalendarHeadCell",
+];
+
+fn import_parts_from(
+    base: &Path,
+    subdir: &str,
+    names: &[&str],
+    parsed: &mut ParsedComponentSource,
+) {
+    let mut files = Vec::new();
+    collect_rs_files(&base.join(subdir), &mut files);
+    let source = collect_component_props(&files);
+    for name in names {
+        if let Some(props) = source.pub_fns.get(*name) {
+            parsed.pub_fns.insert((*name).to_string(), props.clone());
+            parsed.component_fns.insert((*name).to_string());
         }
+    }
+}
+
+fn augment_reexported_parts(slug: &str, base: &Path, parsed: &mut ParsedComponentSource) {
+    match slug {
+        "alert-dialog" => {
+            import_parts_from(
+                base,
+                "dialog",
+                &[
+                    "AlertDialogAction",
+                    "AlertDialogCancel",
+                    "DialogTrigger",
+                    "DialogPortal",
+                    "DialogOverlay",
+                    "DialogContent",
+                    "DialogTitle",
+                    "DialogDescription",
+                ],
+                parsed,
+            );
+        }
+        "range-calendar" => {
+            import_parts_from(base, "calendar", SHARED_CALENDAR_PARTS, parsed);
+        }
+        "date-picker" => {
+            import_parts_from(
+                base,
+                "popover",
+                &["PopoverPortal", "PopoverArrow", "PopoverClose"],
+                parsed,
+            );
+            import_parts_from(
+                base,
+                "date_field",
+                &["DateFieldLabel", "DateFieldInput", "DateFieldSegment"],
+                parsed,
+            );
+            import_parts_from(base, "calendar", SHARED_CALENDAR_PARTS, parsed);
+            import_parts_from(base, "calendar", &["CalendarCell", "CalendarDay"], parsed);
+        }
+        "date-range-picker" => {
+            import_parts_from(
+                base,
+                "popover",
+                &["PopoverPortal", "PopoverArrow", "PopoverClose"],
+                parsed,
+            );
+            import_parts_from(
+                base,
+                "date_range_field",
+                &["DateRangeFieldLabel", "DateRangeFieldInput"],
+                parsed,
+            );
+            import_parts_from(base, "date_field", &["DateFieldSegment"], parsed);
+            import_parts_from(base, "calendar", SHARED_CALENDAR_PARTS, parsed);
+            import_parts_from(
+                base,
+                "range_calendar",
+                &["RangeCalendarCell", "RangeCalendarDay"],
+                parsed,
+            );
+        }
+        _ => {}
     }
     if let Some(prefix) = match slug {
         "context-menu" => Some("ContextMenu"),
@@ -170,6 +292,7 @@ fn api_schema_matches_monoxus_source() {
 
     let mut all_undocumented_parts = Vec::new();
     let mut all_undocumented_props = Vec::new();
+    let mut all_universal_noise = Vec::new();
 
     for comp in docs {
         let rel = comp
@@ -219,11 +342,23 @@ fn api_schema_matches_monoxus_source() {
                     comp.slug,
                     actual_props
                 );
+                let is_pure_universal_noise = matches!(
+                    prop.name,
+                    "class" | "style" | "attributes" | "on_mounted" | "agent" | "children"
+                ) || (prop.name == "child"
+                    && prop.type_simple == "Callback<Vec<Attribute>, Element>");
+                if is_pure_universal_noise {
+                    all_universal_noise.push(format!(
+                        "`{}`.`{}` (`{}`): pure universal boilerplate must not be listed in PartDoc.props",
+                        part.name, prop.name, comp.slug
+                    ));
+                }
                 documented_props.insert(prop.name);
             }
 
             let mut undocumented: Vec<String> = actual_props
                 .iter()
+                .filter(|prop| !UNIVERSAL_PROPS.contains(&prop.as_str()))
                 .filter(|prop| !documented_props.contains(prop.as_str()))
                 .cloned()
                 .collect();
@@ -246,9 +381,27 @@ fn api_schema_matches_monoxus_source() {
             all_undocumented_parts.push(format!("`{}`: {:?}", comp.slug, undocumented_parts));
         }
 
-        let md = component_to_markdown(comp, "");
+        let md = component_to_markdown(comp, "", None);
         assert!(md.contains(comp.title));
+        for part in comp.parts {
+            let display = part_display_name(comp, part);
+            assert!(
+                md.contains(&format!("### {display}\n")),
+                "markdown for `{}` missing display heading `### {display}`",
+                comp.slug
+            );
+        }
     }
+
+    let icons_src = fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/demos/icons.rs"),
+    )
+    .expect("read src/demos/icons.rs");
+    let with_icons = component_to_markdown(&docs[0], "fn demo() {}", Some(&icons_src));
+    assert!(
+        with_icons.contains("### icons.rs\n\n```rust\n"),
+        "component_to_markdown should append icons.rs block when icons_source is Some"
+    );
 
     assert!(
         all_undocumented_parts.is_empty(),
@@ -259,6 +412,11 @@ fn api_schema_matches_monoxus_source() {
         all_undocumented_props.is_empty(),
         "undocumented public props found:\n{}",
         all_undocumented_props.join("\n")
+    );
+    assert!(
+        all_universal_noise.is_empty(),
+        "universal boilerplate props found in PartDoc.props:\n{}",
+        all_universal_noise.join("\n")
     );
 }
 
@@ -346,6 +504,123 @@ fn docs_data_navigation_search_and_highlighting_work() {
         HIGHLIGHTED_CSS_TOKENS.contains("hl-attr") && HIGHLIGHTED_CSS_TOKENS.contains("hl-ty"),
         "pre-highlighted CSS tokens snippet should use CSS highlight rules"
     );
+
+    assert!(
+        HIGHLIGHTED_DEMO_ICONS.contains("hl-kw") && HIGHLIGHTED_DEMO_ICONS.contains("hl-ty"),
+        "pre-highlighted demo icons snippet should contain Rust highlight spans"
+    );
+}
+
+fn collect_use_leaf_idents(tree: &UseTree, out: &mut HashSet<String>) {
+    match tree {
+        UseTree::Path(p) => collect_use_leaf_idents(&p.tree, out),
+        UseTree::Name(n) => {
+            out.insert(n.ident.to_string());
+        }
+        UseTree::Rename(r) => {
+            out.insert(r.rename.to_string());
+        }
+        UseTree::Group(g) => {
+            for item in &g.items {
+                collect_use_leaf_idents(item, out);
+            }
+        }
+        UseTree::Glob(_) => {}
+    }
+}
+
+#[test]
+fn part_display_names_match_monoxus_namespaces() {
+    let namespaces_path = monoxus_src_dir().join("namespaces.rs");
+    let src = fs::read_to_string(&namespaces_path)
+        .unwrap_or_else(|e| panic!("failed to read {}: {e}", namespaces_path.display()));
+    let parsed = syn::parse_file(&src)
+        .unwrap_or_else(|e| panic!("failed to parse {}: {e}", namespaces_path.display()));
+
+    let mut atomic_exports: HashSet<String> = HashSet::new();
+    let mut namespace_parts: HashMap<String, HashSet<String>> = HashMap::new();
+
+    for item in parsed.items {
+        match item {
+            Item::Use(u) if matches!(u.vis, syn::Visibility::Public(_)) => {
+                collect_use_leaf_idents(&u.tree, &mut atomic_exports);
+            }
+            Item::Mod(m) if matches!(m.vis, syn::Visibility::Public(_)) => {
+                let mut exports = HashSet::new();
+                if let Some((_, items)) = m.content {
+                    for inner in items {
+                        if let Item::Use(u) = inner {
+                            if matches!(u.vis, syn::Visibility::Public(_)) {
+                                collect_use_leaf_idents(&u.tree, &mut exports);
+                            }
+                        }
+                    }
+                }
+                let parts: HashSet<String> = exports
+                    .into_iter()
+                    .filter(|name| !name.ends_with("Props"))
+                    .collect();
+                namespace_parts.insert(m.ident.to_string(), parts);
+            }
+            _ => {}
+        }
+    }
+
+    let expected_part_counts: &[(&str, usize)] = &[
+        ("alert-dialog", 9),
+        ("range-calendar", 14),
+        ("date-picker", 24),
+        ("date-range-picker", 24),
+    ];
+    let required_keyboard_slugs: &[&str] =
+        &["button", "collapsible", "switch", "toggle", "scroll-area"];
+
+    for comp in all_component_docs() {
+        if let Some((_, expected_len)) = expected_part_counts.iter().find(|(s, _)| *s == comp.slug)
+        {
+            assert_eq!(
+                comp.parts.len(),
+                *expected_len,
+                "expected `{}` to document all {} parts (including re-exports), found {}",
+                comp.slug,
+                expected_len,
+                comp.parts.len()
+            );
+        }
+        if required_keyboard_slugs.contains(&comp.slug) {
+            assert!(
+                !comp.keyboard.is_empty(),
+                "expected `{}` to have a non-empty keyboard interactions table",
+                comp.slug
+            );
+        }
+        for part in comp.parts {
+            let display = part_display_name(comp, part);
+            if let Some((ns, short_part)) = display.split_once("::") {
+                let Some(parts) = namespace_parts.get(ns) else {
+                    panic!(
+                        "part_display_name(`{}`, `{}`) produced unknown namespace `{ns}` not in namespaces.rs",
+                        comp.slug, part.name
+                    );
+                };
+                assert!(
+                    parts.contains(short_part),
+                    "part_display_name(`{}`, `{}`) produced `{display}`, but `{short_part}` is not exported by `monoxus::{ns}` (found: {:?})",
+                    comp.slug,
+                    part.name,
+                    parts
+                );
+            } else {
+                assert!(
+                    atomic_exports.contains(&display),
+                    "part_display_name(`{}`, `{}`) produced atomic `{display}` not re-exported at monoxus root (found: {:?})",
+                    comp.slug,
+                    part.name,
+                    atomic_exports
+                );
+            }
+        }
+    }
 }
 
 #[test]

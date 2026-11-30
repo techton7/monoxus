@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
-use monoxus::button::{Button, ButtonType};
-use monoxus::progress::{ProgressIndicator, ProgressRoot};
+use monoxus::button::ButtonType;
+use monoxus::{Button, Progress};
+
+const BTN_CLASS: &str = "rounded-button border border-border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-mini hover:bg-muted";
 
 #[component]
 pub fn ProgressDemo() -> Element {
@@ -12,41 +14,33 @@ pub fn ProgressDemo() -> Element {
             div { class: "flex items-center justify-between text-xs",
                 span { class: "font-medium text-foreground", "Building WASM bundle" }
                 span { class: "text-muted-foreground",
-                    if let Some(val) = progress() {
-                        "{val:.0}%"
-                    } else {
-                        "Indeterminate"
-                    }
+                    if let Some(val) = progress() { "{val:.0}%" } else { "Indeterminate" }
                 }
             }
 
-            ProgressRoot {
+            Progress::Root {
                 value: progress(),
                 max: 100.0,
                 get_value_label: Some(Callback::new(|(val, max): (f64, f64)| {
                     format!("{:.0}% of {:.0}", val, max)
                 })),
                 class: "h-2.5 w-full overflow-hidden rounded-full bg-muted",
-                ProgressIndicator {
+                Progress::Indicator {
                     class: "h-full rounded-full bg-dark transition-all duration-300 data-[state=indeterminate]:w-1/3 data-[state=indeterminate]:animate-pulse",
-                    style: if progress().is_some() {
-                        format!("width: {pct}%")
-                    } else {
-                        String::new()
-                    },
+                    style: if progress().is_some() { format!("width: {pct}%") } else { String::new() },
                 }
             }
 
             div { class: "flex items-center justify-end gap-2",
                 Button {
                     r#type: ButtonType::Button,
-                    class: "rounded-button border border-border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-mini hover:bg-muted",
+                    class: BTN_CLASS,
                     on_click: move |_| progress.set(None),
                     "Indeterminate"
                 }
                 Button {
                     r#type: ButtonType::Button,
-                    class: "rounded-button border border-border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-mini hover:bg-muted",
+                    class: BTN_CLASS,
                     on_click: move |_| {
                         let next = match progress() {
                             Some(v) if v < 100.0 => (v + 20.0).min(100.0),

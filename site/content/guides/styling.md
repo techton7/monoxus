@@ -69,28 +69,28 @@ Use Tailwind's `data-[...]:` variants directly in your RSX `class` prop:
 
 ```rust
 use dioxus::prelude::*;
-use monoxus::tabs::{TabsContent, TabsList, TabsRoot, TabsTrigger};
+use monoxus::Tabs;
 
 #[component]
 pub fn StyledTabs() -> Element {
     rsx! {
-        TabsRoot { default_value: "general",
-            TabsList { class: "inline-flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900",
-                TabsTrigger {
+        Tabs::Root { default_value: "general",
+            Tabs::List { class: "inline-flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900",
+                Tabs::Trigger {
                     value: "general",
                     class: "rounded-md px-3 py-1.5 text-sm font-medium text-zinc-600 data-[state=active]:bg-white data-[state=active]:text-zinc-950 data-[disabled]:opacity-50",
                     "General"
                 }
-                TabsTrigger {
+                Tabs::Trigger {
                     value: "security",
                     class: "rounded-md px-3 py-1.5 text-sm font-medium text-zinc-600 data-[state=active]:bg-white data-[state=active]:text-zinc-950 data-[disabled]:opacity-50",
                     "Security"
                 }
             }
-            TabsContent { value: "general", class: "mt-3 text-sm",
+            Tabs::Content { value: "general", class: "mt-3 text-sm",
                 "General account settings."
             }
-            TabsContent { value: "security", class: "mt-3 text-sm",
+            Tabs::Content { value: "security", class: "mt-3 text-sm",
                 "Password and two-factor authentication."
             }
         }

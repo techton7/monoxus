@@ -1,7 +1,9 @@
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use std::borrow::Cow;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TocItem {
     pub id: &'static str,
-    pub title: &'static str,
+    pub title: Cow<'static, str>,
     pub level: u8,
 }
 

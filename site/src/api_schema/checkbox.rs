@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, KeyboardDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS,
-    PROP_ID, PROP_ON_MOUNTED, PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
     slug: "checkbox",
@@ -15,7 +12,7 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
         "Syncs hidden form inputs and native form reset events when name is set",
         "Retains CheckboxIndicator mount during CSS exit animations via presence tracking",
     ],
-    anatomy: "use monoxus::checkbox::{\n    CheckboxGroup, CheckboxGroupLabel, CheckboxIndicator, CheckboxRoot, CheckedState,\n};\n\nrsx! {\n    CheckboxGroup { default_values: vec![\"a\".to_string()],\n        CheckboxGroupLabel { \"Preferences\" }\n        CheckboxRoot { value: \"a\",\n            CheckboxIndicator { \"✓\" }\n        }\n    }\n    CheckboxRoot { default_checked: CheckedState::Indeterminate,\n        CheckboxIndicator { \"−\" }\n    }\n}",
+    anatomy: "use monoxus::Checkbox;\nuse monoxus::checkbox::CheckedState;\n\nrsx! {\n    Checkbox::Group { default_values: vec![\"a\".to_string()],\n        Checkbox::GroupLabel { \"Preferences\" }\n        Checkbox::Root { value: \"a\",\n            Checkbox::Indicator { \"✓\" }\n        }\n    }\n    Checkbox::Root { default_checked: CheckedState::Indeterminate,\n        Checkbox::Indicator { \"−\" }\n    }\n}",
     source_path: "src/checkbox/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
     aria_label: "WAI-ARIA Checkbox Pattern",
@@ -24,16 +21,12 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
             name: "CheckboxRoot",
             description: "Interactive `<button role=\"checkbox\">` control supporting standalone or CheckboxGroup membership (also aliased as Checkbox).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "checked",
                     type_simple: "CheckedState",
                     type_full: "Option<monoxus::checkbox::CheckedState>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled checked state (Checked | Unchecked | Indeterminate).",
                 },
                 PropDoc {
@@ -42,7 +35,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "monoxus::checkbox::CheckedState",
                     default: Some("CheckedState::Unchecked"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial checked state when uncontrolled.",
                 },
                 PropDoc {
@@ -51,7 +43,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<CheckedState>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the checked state changes.",
                 },
                 PropDoc {
@@ -60,7 +51,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<CheckedState>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the checked state changes, providing a ChangeEvent with state and change provenance.",
                 },
                 PropDoc {
@@ -69,7 +59,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Disables interaction (also inherits from CheckboxGroup and Field).",
                 },
                 PropDoc {
@@ -78,7 +67,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Marks the checkbox as required (sets aria-required and data-required).",
                 },
                 PropDoc {
@@ -87,7 +75,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Prevents user state changes while keeping the control focusable.",
                 },
                 PropDoc {
@@ -96,17 +83,7 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<bool>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Overrides invalid state; sets aria-invalid=\"true\" and data-invalid.",
-                },
-                PropDoc {
-                    name: "aria_describedby",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Space-separated IDs of describing elements.",
                 },
                 PropDoc {
                     name: "name",
@@ -114,7 +91,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Form field name used for hidden form input submission.",
                 },
                 PropDoc {
@@ -123,7 +99,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "String",
                     default: Some("\"on\""),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Submitted form value and membership key inside CheckboxGroup.",
                 },
                 PropDoc {
@@ -132,57 +107,7 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::HtmlAria,
                     description: "Associates the hidden form input with an external <form> ID.",
-                },
-                PropDoc {
-                    name: "r#type",
-                    type_simple: "ButtonType",
-                    type_full: "monoxus::button::ButtonType (Button | Submit | Reset)",
-                    default: Some("ButtonType::Button"),
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Native HTML button type attribute.",
-                },
-                PropDoc {
-                    name: "on_click",
-                    type_simple: "EventHandler<MouseEvent>",
-                    type_full: "Option<EventHandler<MouseEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when clicked while enabled.",
-                },
-                PropDoc {
-                    name: "on_key_down",
-                    type_simple: "EventHandler<KeyboardEvent>",
-                    type_full: "Option<EventHandler<KeyboardEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked on keydown.",
-                },
-                PropDoc {
-                    name: "on_blur",
-                    type_simple: "EventHandler<FocusEvent>",
-                    type_full: "Option<EventHandler<FocusEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when the checkbox loses focus.",
-                },
-                PROP_ON_MOUNTED,
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: true,
-                    group: PropGroup::Core,
-                    description: "Typically a CheckboxIndicator element.",
                 },
             ],
             data_attrs: &[
@@ -223,29 +148,13 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
             name: "CheckboxIndicator",
             description: "Conditional indicator mounted when checked or indeterminate (or when force_mount is true).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "force_mount",
                     type_simple: "bool",
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Keeps the indicator mounted even when unchecked.",
-                },
-                PROP_ON_MOUNTED,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Checkmark or indeterminate icon.",
                 },
             ],
             data_attrs: &[
@@ -281,16 +190,12 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
             name: "CheckboxGroup",
             description: "Container (`role=\"group\"`) managing multi-value checkbox membership and cascading form/state props.",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "values",
                     type_simple: "Vec<String>",
                     type_full: "Option<Vec<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled list of checked item values.",
                 },
                 PropDoc {
@@ -299,7 +204,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Vec<String>",
                     default: Some("vec![]"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial list of checked item values when uncontrolled.",
                 },
                 PropDoc {
@@ -308,7 +212,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<Vec<String>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the group's checked values change.",
                 },
                 PropDoc {
@@ -317,7 +220,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<Vec<String>>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the group's checked values change, providing a ChangeEvent with values and change provenance.",
                 },
                 PropDoc {
@@ -326,7 +228,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Shared form field name inherited by descendant checkboxes.",
                 },
                 PropDoc {
@@ -335,7 +236,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::HtmlAria,
                     description: "Shared external <form> ID inherited by descendant checkboxes.",
                 },
                 PropDoc {
@@ -344,7 +244,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Disables all checkboxes in the group.",
                 },
                 PropDoc {
@@ -353,7 +252,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Marks all checkboxes in the group as required.",
                 },
                 PropDoc {
@@ -362,7 +260,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Marks all checkboxes in the group as read-only.",
                 },
                 PropDoc {
@@ -371,17 +268,7 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<bool>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Overrides invalid state for the group and its checkboxes.",
-                },
-                PropDoc {
-                    name: "aria_describedby",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Space-separated IDs of describing elements.",
                 },
                 PropDoc {
                     name: "on_focus_out",
@@ -389,20 +276,7 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<FocusEvent>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when focus leaves the composite checkbox group.",
-                },
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: true,
-                    group: PropGroup::Core,
-                    description: "CheckboxGroupLabel and CheckboxRoot items.",
                 },
             ],
             data_attrs: &[
@@ -437,22 +311,7 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "CheckboxGroupLabel",
             description: "Accessible caption label for CheckboxGroup, automatically wiring `aria-labelledby` on mount.",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: true,
-                    group: PropGroup::Core,
-                    description: "Group label text.",
-                },
-            ],
+            props: &[],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-checkbox-group-label",

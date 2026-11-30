@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, CssVarDoc, DataAttrDoc, KeyboardDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD,
-    PROP_CLASS, PROP_ID, PROP_ON_MOUNTED, PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, CssVarDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
     slug: "accordion",
@@ -15,7 +12,7 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
         "Publishes measured content dimension CSS custom properties (--monoxus-accordion-content-width/height and --radix-accordion-content-width/height) with presence animation retention",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::accordion::{\n    AccordionContent, AccordionHeader, AccordionItem, AccordionMode, AccordionRoot,\n    AccordionTrigger,\n};\n\nrsx! {\n    AccordionRoot { mode: AccordionMode::Single { collapsible: true },\n        AccordionItem { value: \"item-1\",\n            AccordionHeader {\n                AccordionTrigger { \"Section 1\" }\n            }\n            AccordionContent { \"Content 1\" }\n        }\n    }\n}",
+    anatomy: "use monoxus::Accordion;\nuse monoxus::accordion::AccordionMode;\n\nrsx! {\n    Accordion::Root { mode: AccordionMode::Single { collapsible: true },\n        Accordion::Item { value: \"item-1\",\n            Accordion::Header {\n                Accordion::Trigger { \"Section 1\" }\n            }\n            Accordion::Content { \"Content 1\" }\n        }\n    }\n}",
     source_path: "src/accordion/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/",
     aria_label: "WAI-ARIA Accordion Pattern",
@@ -24,16 +21,12 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
             name: "AccordionRoot",
             description: "Top-level accordion container managing expanded items, roving focus, and direction (also aliased as Accordion).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "mode",
                     type_simple: "AccordionMode",
                     type_full: "monoxus::accordion::AccordionMode (Single { collapsible } | Multiple)",
                     default: Some("AccordionMode::Single { collapsible: false }"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Determines whether one or multiple items can be expanded simultaneously.",
                 },
                 PropDoc {
@@ -42,7 +35,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "monoxus::accordion::AccordionOrientation (Vertical | Horizontal)",
                     default: Some("AccordionOrientation::Vertical"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Layout orientation governing arrow key navigation and data-orientation.",
                 },
                 PropDoc {
@@ -51,7 +43,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<monoxus::accordion::AccordionDirection>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Reading direction override (falls back to DirectionProvider or Ltr).",
                 },
                 PropDoc {
@@ -60,7 +51,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("true"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "When true, arrow key navigation wraps from the last trigger to the first and vice versa.",
                 },
                 PropDoc {
@@ -69,7 +59,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Disables interaction across all accordion items.",
                 },
                 PropDoc {
@@ -78,7 +67,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled expanded item value in Single mode.",
                 },
                 PropDoc {
@@ -87,7 +75,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial expanded item value when uncontrolled in Single mode.",
                 },
                 PropDoc {
@@ -96,7 +83,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<Vec<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled list of expanded item values in Multiple mode.",
                 },
                 PropDoc {
@@ -105,7 +91,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<Vec<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial list of expanded item values when uncontrolled in Multiple mode.",
                 },
                 PropDoc {
@@ -114,7 +99,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the expanded value changes in Single mode (empty string when collapsed).",
                 },
                 PropDoc {
@@ -123,7 +107,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<String>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the expanded value changes in Single mode, providing a ChangeEvent with value and change provenance.",
                 },
                 PropDoc {
@@ -132,7 +115,6 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<Vec<String>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the expanded values list changes.",
                 },
                 PropDoc {
@@ -141,20 +123,7 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<Vec<String>>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the expanded values list changes, providing a ChangeEvent with values and change provenance.",
-                },
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "AccordionItem children.",
                 },
             ],
             data_attrs: &[
@@ -181,30 +150,15 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
                     type_full: "String",
                     default: None,
                     required: true,
-                    group: PropGroup::Core,
                     description: "Unique identifier for this accordion item.",
                 },
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "disabled",
                     type_simple: "bool",
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Disables this specific item.",
-                },
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Header and content elements for this item.",
                 },
             ],
             data_attrs: &[
@@ -234,30 +188,14 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "AccordionHeader",
             description: "Semantic heading element (`h1`–`h6`) wrapping an AccordionTrigger.",
-            props: &[
-                PropDoc {
-                    name: "level",
-                    type_simple: "u8",
-                    type_full: "u8",
-                    default: Some("3"),
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Heading level clamped to 1..=6 (renders h1..h6 and sets aria-level).",
-                },
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Typically an AccordionTrigger element.",
-                },
-            ],
+            props: &[PropDoc {
+                name: "level",
+                type_simple: "u8",
+                type_full: "u8",
+                default: Some("3"),
+                required: false,
+                description: "Heading level clamped to 1..=6 (renders h1..h6 and sets aria-level).",
+            }],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-heading-level",
@@ -290,41 +228,7 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "AccordionTrigger",
             description: "Button inside AccordionHeader that toggles the item's AccordionContent.",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PropDoc {
-                    name: "on_click",
-                    type_simple: "EventHandler<MouseEvent>",
-                    type_full: "Option<EventHandler<MouseEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when clicked while enabled.",
-                },
-                PropDoc {
-                    name: "on_key_down",
-                    type_simple: "EventHandler<KeyboardEvent>",
-                    type_full: "Option<EventHandler<KeyboardEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked on keydown.",
-                },
-                PROP_ON_MOUNTED,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Trigger label and optional chevron indicator.",
-                },
-            ],
+            props: &[],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-state",
@@ -352,30 +256,14 @@ pub(super) const ACCORDION_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "AccordionContent",
             description: "Collapsible region containing the item's panel content with measured CSS dimension variables.",
-            props: &[
-                PROP_CLASS,
-                PROP_STYLE,
-                PropDoc {
-                    name: "force_mount",
-                    type_simple: "bool",
-                    type_full: "bool",
-                    default: Some("false"),
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Keeps children mounted even when closed (for external animation or SSR).",
-                },
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Panel content revealed when the item is open.",
-                },
-            ],
+            props: &[PropDoc {
+                name: "force_mount",
+                type_simple: "bool",
+                type_full: "bool",
+                default: Some("false"),
+                required: false,
+                description: "Keeps children mounted even when closed (for external animation or SSR).",
+            }],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-state",

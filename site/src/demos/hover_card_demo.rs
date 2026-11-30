@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use monoxus::foundation::overlay::PlacementSide;
-use monoxus::hover_card::{
-    HoverCardArrow, HoverCardContent, HoverCardPortal, HoverCardRoot, HoverCardTrigger,
-};
+use monoxus::HoverCard;
 
 #[component]
 pub fn HoverCardDemo() -> Element {
@@ -10,18 +8,18 @@ pub fn HoverCardDemo() -> Element {
         div { class: "flex flex-col items-center gap-2",
             p { class: "text-sm text-muted-foreground",
                 "Hover or focus "
-                HoverCardRoot {
+                HoverCard::Root {
                     open_delay: 200,
                     close_delay: 150,
-                    HoverCardTrigger {
+                    HoverCard::Trigger {
                         href: "https://github.com/dioxuslabs",
                         target: "_blank",
                         rel: "noreferrer noopener",
                         class: "font-medium text-foreground underline decoration-border-input underline-offset-4 transition-colors hover:decoration-foreground",
                         "@monoxus"
                     }
-                    HoverCardPortal {
-                        HoverCardContent {
+                    HoverCard::Portal {
+                        HoverCard::Content {
                             side: PlacementSide::Bottom,
                             side_offset: 8.0,
                             class: "relative z-50 w-72 rounded-card-sm border border-border-card bg-background p-4 text-left shadow-popover outline-none",
@@ -46,7 +44,7 @@ pub fn HoverCardDemo() -> Element {
                                     strong { class: "font-medium text-foreground", "MIT/Apache" }
                                 }
                             }
-                            HoverCardArrow {
+                            HoverCard::Arrow {
                                 class: "fill-background text-background",
                             }
                         }

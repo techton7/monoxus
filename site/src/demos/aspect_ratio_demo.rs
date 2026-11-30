@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
-use monoxus::aspect_ratio::AspectRatio;
-use monoxus::button::{Button, ButtonType};
+use monoxus::button::ButtonType;
+use monoxus::{AspectRatio, Button};
 
 #[component]
 pub fn AspectRatioDemo() -> Element {

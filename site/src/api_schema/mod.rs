@@ -1,4 +1,8 @@
 mod shared_menu;
+mod types_ref;
+
+#[allow(unused_imports)]
+pub use types_ref::lookup_type_definition;
 
 mod accessible_icon;
 mod accordion;
@@ -47,86 +51,14 @@ mod tooltip;
 mod visually_hidden;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PropGroup {
-    Core,
-    Common,
-    HtmlAria,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PropDoc {
     pub name: &'static str,
     pub type_simple: &'static str,
     pub type_full: &'static str,
     pub default: Option<&'static str>,
     pub required: bool,
-    pub group: PropGroup,
     pub description: &'static str,
 }
-
-pub(super) const PROP_ID: PropDoc = prop_id("Custom DOM element ID.");
-
-pub(super) const fn prop_id(description: &'static str) -> PropDoc {
-    PropDoc {
-        name: "id",
-        type_simple: "String",
-        type_full: "Option<String>",
-        default: None,
-        required: false,
-        group: PropGroup::Common,
-        description,
-    }
-}
-
-pub(super) const PROP_CLASS: PropDoc = PropDoc {
-    name: "class",
-    type_simple: "String",
-    type_full: "Option<String>",
-    default: None,
-    required: false,
-    group: PropGroup::Common,
-    description: "CSS class names.",
-};
-
-pub(super) const PROP_STYLE: PropDoc = PropDoc {
-    name: "style",
-    type_simple: "String",
-    type_full: "Option<String>",
-    default: None,
-    required: false,
-    group: PropGroup::Common,
-    description: "Inline CSS styles.",
-};
-
-pub(super) const PROP_ATTRIBUTES: PropDoc = PropDoc {
-    name: "attributes",
-    type_simple: "Vec<Attribute>",
-    type_full: "Vec<Attribute> (#[props(extends = GlobalAttributes)])",
-    default: None,
-    required: false,
-    group: PropGroup::Common,
-    description: "Additional global HTML/ARIA attributes forwarded to the element.",
-};
-
-pub(super) const PROP_ON_MOUNTED: PropDoc = PropDoc {
-    name: "on_mounted",
-    type_simple: "EventHandler<MountedEvent>",
-    type_full: "Option<EventHandler<MountedEvent>>",
-    default: None,
-    required: false,
-    group: PropGroup::Common,
-    description: "Invoked when the underlying DOM element mounts.",
-};
-
-pub(super) const PROP_CHILD: PropDoc = PropDoc {
-    name: "child",
-    type_simple: "Callback<Vec<Attribute>, Element>",
-    type_full: "Option<Callback<Vec<Attribute>, Element>>",
-    default: None,
-    required: false,
-    group: PropGroup::Common,
-    description: "Custom render callback receiving merged primitive + user attributes (annotate closure param as `props: Vec<Attribute>` and spread `..props`).",
-};
 
 pub(super) const PROP_FLOATING_CHILD: PropDoc = PropDoc {
     name: "child",
@@ -134,18 +66,7 @@ pub(super) const PROP_FLOATING_CHILD: PropDoc = PropDoc {
     type_full: "Option<Callback<FloatingContentChildProps, Element>>",
     default: None,
     required: false,
-    group: PropGroup::Common,
     description: "Custom render callback receiving `FloatingContentChildProps { wrapper_props, props }` for composing both the floating positioning wrapper and inner content element.",
-};
-
-pub(super) const PROP_AGENT: PropDoc = PropDoc {
-    name: "agent",
-    type_simple: "AgentHints",
-    type_full: "Option<AgentHints>",
-    default: None,
-    required: false,
-    group: PropGroup::Common,
-    description: "Optional semantic hints overriding label, description, confirmation, secret, hidden, or inert flags when mounted inside `<AgentProvider>`.",
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -247,7 +168,88 @@ pub fn find_component_doc(slug: &str) -> Option<&'static ComponentDoc> {
     ALL_COMPONENT_DOCS.iter().find(|doc| doc.slug == slug)
 }
 
-pub fn component_to_markdown(doc: &ComponentDoc, demo_source: &str) -> String {
+pub fn is_fragment_part(part_name: &str) -> bool {
+    matches!(
+        part_name,
+        "DialogRoot"
+            | "AlertDialogRoot"
+            | "PopoverRoot"
+            | "TooltipRoot"
+            | "TooltipProvider"
+            | "HoverCardRoot"
+            | "SelectRoot"
+            | "ComboboxRoot"
+            | "DropdownMenuRoot"
+            | "ContextMenuRoot"
+            | "DatePickerRoot"
+            | "DateRangePickerRoot"
+            | "ToastProvider"
+    ) || part_name.ends_with("Portal")
+        || part_name.ends_with("Sub")
+}
+
+pub fn part_display_name(doc: &ComponentDoc, part: &PartDoc) -> String {
+    match doc.slug {
+        "accessible-icon" | "aspect-ratio" | "button" | "label" | "meter" | "separator"
+        | "toggle" | "visually-hidden" => {
+            if part.name == "MeterRoot" {
+                "Meter".to_string()
+            } else {
+                part.name.to_string()
+            }
+        }
+        _ => {
+            let namespace: String = doc
+                .slug
+                .split('-')
+                .filter(|seg| !seg.is_empty())
+                .map(|seg| {
+                    let mut chars = seg.chars();
+                    match chars.next() {
+                        Some(first) => {
+                            let mut s = first.to_ascii_uppercase().to_string();
+                            s.push_str(chars.as_str());
+                            s
+                        }
+                        None => String::new(),
+                    }
+                })
+                .collect();
+            if let Some(suffix) = part.name.strip_prefix(&namespace) {
+                if !suffix.is_empty() {
+                    return format!("{namespace}::{suffix}");
+                }
+            }
+            let reexport_prefixes: &[&str] = match doc.slug {
+                "alert-dialog" => &["Dialog"],
+                "range-calendar" => &["Calendar"],
+                "date-picker" => &["Popover", "DateField", "Calendar"],
+                "date-range-picker" => &[
+                    "Popover",
+                    "DateRangeField",
+                    "DateField",
+                    "RangeCalendar",
+                    "Calendar",
+                ],
+                _ => &[],
+            };
+            for prefix in reexport_prefixes {
+                if let Some(suffix) = part.name.strip_prefix(prefix) {
+                    if !suffix.is_empty() {
+                        return format!("{namespace}::{suffix}");
+                    }
+                }
+            }
+            part.name.to_string()
+        }
+    }
+}
+
+pub fn component_to_markdown(
+    doc: &ComponentDoc,
+    demo_source: &str,
+    icons_source: Option<&str>,
+) -> String {
     let mut md = String::new();
     md.push_str(&format!("# {}\n\n", doc.title));
     md.push_str(&format!("{}\n\n", doc.description));
@@ -270,29 +272,41 @@ pub fn component_to_markdown(doc: &ComponentDoc, demo_source: &str) -> String {
         md.push_str("\n```\n\n");
     }
 
+    if let Some(icons) = icons_source {
+        if !icons.trim().is_empty() {
+            md.push_str("### icons.rs\n\n```rust\n");
+            md.push_str(icons.trim());
+            md.push_str("\n```\n\n");
+        }
+    }
+
     md.push_str("## Anatomy\n\n```rust\n");
     md.push_str(doc.anatomy.trim());
     md.push_str("\n```\n\n");
 
     md.push_str("## API Reference\n\n");
     for part in doc.parts {
-        md.push_str(&format!("### {}\n\n{}\n\n", part.name, part.description));
+        let display_name = part_display_name(doc, part);
+        md.push_str(&format!("### {}\n\n{}\n\n", display_name, part.description));
         if !part.props.is_empty() {
             md.push_str("| Prop | Type | Default | Description |\n|---|---|---|---|\n");
-            for group in [PropGroup::Core, PropGroup::Common, PropGroup::HtmlAria] {
-                for prop in part.props.iter().filter(|p| p.group == group) {
-                    let def = if prop.required {
-                        "Required".to_string()
-                    } else {
-                        prop.default.unwrap_or("—").to_string()
-                    };
-                    md.push_str(&format!(
-                        "| `{}` | `{}` | `{}` | {} |\n",
-                        prop.name, prop.type_simple, def, prop.description
-                    ));
-                }
+            for prop in part.props {
+                let def = if prop.required {
+                    "Required".to_string()
+                } else {
+                    prop.default.unwrap_or("—").to_string()
+                };
+                md.push_str(&format!(
+                    "| `{}` | `{}` | `{}` | {} |\n",
+                    prop.name, prop.type_simple, def, prop.description
+                ));
             }
             md.push('\n');
+        }
+        if is_fragment_part(part.name) {
+            md.push_str("*Non-DOM context provider. Accepts `id`, `agent`, and `children`.*\n\n");
+        } else {
+            md.push_str("*Accepts standard HTML/ARIA `attributes`, `class`, `style`, `id`, `child`, `on_mounted`, and `agent`. See [Common Props](/docs/guides/composition#common-props).*\n\n");
         }
         if !part.data_attrs.is_empty() {
             md.push_str("| Data Attribute | Values | Description |\n|---|---|---|\n");

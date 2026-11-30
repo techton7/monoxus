@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, CssVarDoc, DataAttrDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS,
-    PROP_ID, PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, CssVarDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
     slug: "collapsible",
@@ -15,7 +12,7 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
         "Publishes measured content dimension CSS custom properties (--monoxus-collapsible-content-width/height and --radix-collapsible-content-width/height)",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::collapsible::{CollapsibleContent, CollapsibleRoot, CollapsibleTrigger};\n\nrsx! {\n    CollapsibleRoot { default_open: false,\n        CollapsibleTrigger { \"Toggle details\" }\n        CollapsibleContent { \"Hidden details\" }\n    }\n}",
+    anatomy: "use monoxus::Collapsible;\n\nrsx! {\n    Collapsible::Root { default_open: false,\n        Collapsible::Trigger { \"Toggle details\" }\n        Collapsible::Content { \"Hidden details\" }\n    }\n}",
     source_path: "src/collapsible/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
     aria_label: "WAI-ARIA Disclosure Pattern",
@@ -24,16 +21,12 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
             name: "CollapsibleRoot",
             description: "Root container managing open/closed disclosure state and context (also aliased as Collapsible).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "open",
                     type_simple: "bool",
                     type_full: "Option<bool>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled open state of the collapsible panel.",
                 },
                 PropDoc {
@@ -42,7 +35,6 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial open state when uncontrolled.",
                 },
                 PropDoc {
@@ -51,7 +43,6 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Prevents toggling when true.",
                 },
                 PropDoc {
@@ -60,7 +51,6 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<bool>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the open state changes.",
                 },
                 PropDoc {
@@ -69,20 +59,7 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<bool>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the open state changes, providing a ChangeEvent with open state and change provenance.",
-                },
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "CollapsibleTrigger and CollapsibleContent elements.",
                 },
             ],
             data_attrs: &[
@@ -102,49 +79,14 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "CollapsibleTrigger",
             description: "Button element that toggles the collapsible panel.",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PropDoc {
-                    name: "disabled",
-                    type_simple: "bool",
-                    type_full: "bool",
-                    default: Some("false"),
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Disables this trigger independently of CollapsibleRoot.",
-                },
-                PropDoc {
-                    name: "aria_controls",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Overrides the computed aria-controls content element ID.",
-                },
-                PropDoc {
-                    name: "on_click",
-                    type_simple: "EventHandler<MouseEvent>",
-                    type_full: "Option<EventHandler<MouseEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when clicked while enabled.",
-                },
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Trigger label or icon.",
-                },
-            ],
+            props: &[PropDoc {
+                name: "disabled",
+                type_simple: "bool",
+                type_full: "bool",
+                default: Some("false"),
+                required: false,
+                description: "Disables this trigger independently of CollapsibleRoot.",
+            }],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-state",
@@ -163,16 +105,12 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
             name: "CollapsibleContent",
             description: "Panel element revealed when open, with presence retention and measured dimension CSS custom properties.",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "force_mount",
                     type_simple: "bool",
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Keeps the content mounted in the DOM when closed.",
                 },
                 PropDoc {
@@ -181,19 +119,7 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Uses hidden=\"until-found\" instead of hidden=\"true\" when force-mounted and closed.",
-                },
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Collapsible panel content.",
                 },
             ],
             data_attrs: &[
@@ -228,5 +154,8 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
             ],
         },
     ],
-    keyboard: &[],
+    keyboard: &[KeyboardDoc {
+        key: "Enter / Space",
+        description: "Toggles the collapsible open/closed state when trigger is focused.",
+    }],
 };

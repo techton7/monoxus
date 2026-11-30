@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
-use monoxus::separator::{Separator, SeparatorOrientation};
+use monoxus::separator::SeparatorOrientation;
+use monoxus::Separator;
 
 #[component]
 pub fn SeparatorDemo() -> Element {

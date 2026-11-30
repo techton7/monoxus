@@ -1,4 +1,4 @@
-use super::{ComponentDoc, PROP_ATTRIBUTES, PROP_CHILD, PartDoc, PropDoc, PropGroup};
+use super::{ComponentDoc, PartDoc, PropDoc};
 
 pub(super) const ACCESSIBLE_ICON_DOC: ComponentDoc = ComponentDoc {
     slug: "accessible-icon",
@@ -12,35 +12,21 @@ pub(super) const ACCESSIBLE_ICON_DOC: ComponentDoc = ComponentDoc {
         "Falls back to a display:contents wrapper span when using regular children",
         "Forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::accessible_icon::AccessibleIcon;\n\nrsx! {\n    AccessibleIcon {\n        label: \"Close\",\n        svg { /* icon paths */ }\n    }\n}",
+    anatomy: "use monoxus::AccessibleIcon;\n\nrsx! {\n    AccessibleIcon {\n        label: \"Close\",\n        svg { /* icon paths */ }\n    }\n}",
     source_path: "src/accessible_icon.rs",
     aria_url: "https://www.w3.org/WAI/tutorials/images/functional/",
     aria_label: "WAI Functional Images",
     parts: &[PartDoc {
         name: "AccessibleIcon",
         description: "Wrapper pairing a hidden visual icon with a VisuallyHidden accessible label (also aliased as AccessibleIconRoot).",
-        props: &[
-            PropDoc {
-                name: "label",
-                type_simple: "String",
-                type_full: "String",
-                default: None,
-                required: true,
-                group: PropGroup::Core,
-                description: "Accessible label text announced by screen readers via VisuallyHidden.",
-            },
-            PROP_CHILD,
-            PROP_ATTRIBUTES,
-            PropDoc {
-                name: "children",
-                type_simple: "Element",
-                type_full: "Option<Element>",
-                default: None,
-                required: false,
-                group: PropGroup::Core,
-                description: "Visual icon content wrapped in an aria-hidden span when child is not provided.",
-            },
-        ],
+        props: &[PropDoc {
+            name: "label",
+            type_simple: "String",
+            type_full: "String",
+            default: None,
+            required: true,
+            description: "Accessible label text announced by screen readers via VisuallyHidden.",
+        }],
         data_attrs: &[],
         css_vars: &[],
     }],

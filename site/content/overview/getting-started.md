@@ -48,24 +48,21 @@ Compose the compound parts of a primitive in RSX. Every part is unstyled by defa
 
 ```rust
 use dioxus::prelude::*;
-use monoxus::dialog::{
-    DialogClose, DialogContent, DialogDescription, DialogOverlay,
-    DialogPortal, DialogRoot, DialogTitle, DialogTrigger,
-};
+use monoxus::Dialog;
 
 #[component]
 pub fn EditProfileDialog() -> Element {
     rsx! {
-        DialogRoot {
-            DialogTrigger { class: "btn", "Edit Profile" }
-            DialogPortal {
-                DialogOverlay { class: "dialog-overlay" }
-                DialogContent { class: "dialog-content",
-                    DialogTitle { "Edit Profile" }
-                    DialogDescription {
+        Dialog::Root {
+            Dialog::Trigger { class: "btn", "Edit Profile" }
+            Dialog::Portal {
+                Dialog::Overlay { class: "dialog-overlay" }
+                Dialog::Content { class: "dialog-content",
+                    Dialog::Title { "Edit Profile" }
+                    Dialog::Description {
                         "Update your display name and preferences."
                     }
-                    DialogClose { class: "btn", "Done" }
+                    Dialog::Close { class: "btn", "Done" }
                 }
             }
         }

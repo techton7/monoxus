@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_ID, PROP_ON_MOUNTED,
-    PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, PartDoc, PropDoc};
 
 pub(super) const SEPARATOR_DOC: ComponentDoc = ComponentDoc {
     slug: "separator",
@@ -14,7 +11,7 @@ pub(super) const SEPARATOR_DOC: ComponentDoc = ComponentDoc {
         "Sets role=\"none\" and omits aria-orientation when decorative is true",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::separator::{Separator, SeparatorOrientation};\n\nrsx! {\n    Separator { orientation: SeparatorOrientation::Horizontal }\n    Separator { orientation: SeparatorOrientation::Vertical, decorative: true }\n}",
+    anatomy: "use monoxus::Separator;\nuse monoxus::separator::SeparatorOrientation;\n\nrsx! {\n    Separator { orientation: SeparatorOrientation::Horizontal }\n    Separator { orientation: SeparatorOrientation::Vertical, decorative: true }\n}",
     source_path: "src/separator.rs",
     aria_url: "https://www.w3.org/TR/wai-aria-1.2/#separator",
     aria_label: "WAI-ARIA Separator Role",
@@ -22,16 +19,12 @@ pub(super) const SEPARATOR_DOC: ComponentDoc = ComponentDoc {
         name: "Separator",
         description: "Semantic or decorative divider element (also aliased as SeparatorRoot).",
         props: &[
-            PROP_ID,
-            PROP_CLASS,
-            PROP_STYLE,
             PropDoc {
                 name: "orientation",
                 type_simple: "SeparatorOrientation",
                 type_full: "monoxus::separator::SeparatorOrientation (Horizontal | Vertical)",
                 default: Some("SeparatorOrientation::Horizontal"),
                 required: false,
-                group: PropGroup::Core,
                 description: "Axis of the divider.",
             },
             PropDoc {
@@ -40,12 +33,8 @@ pub(super) const SEPARATOR_DOC: ComponentDoc = ComponentDoc {
                 type_full: "bool",
                 default: Some("false"),
                 required: false,
-                group: PropGroup::Core,
                 description: "When true, marks the divider as purely visual (role=\"none\", no aria-orientation).",
             },
-            PROP_CHILD,
-            PROP_ON_MOUNTED,
-            PROP_ATTRIBUTES,
         ],
         data_attrs: &[
             DataAttrDoc {

@@ -9,8 +9,10 @@ use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigge
 
 use crate::components::doc_page_header::schedule_copied_reset;
 use crate::components::icons::{CheckIcon, ChevronDownIcon, CodeIcon, CopyIcon};
-use crate::demos::{demo_filename, demo_source, render_demo};
-use crate::docs_data::{CSS_TOKENS_SNIPPET, HIGHLIGHTED_CSS_TOKENS, highlighted_demo};
+use crate::demos::{DEMO_ICONS_SOURCE, demo_filename, demo_source, demo_uses_icons, render_demo};
+use crate::docs_data::{
+    CSS_TOKENS_SNIPPET, HIGHLIGHTED_CSS_TOKENS, HIGHLIGHTED_DEMO_ICONS, highlighted_demo,
+};
 use crate::theme::copy_to_clipboard;
 
 /// Live component preview box paired with an expandable syntax-highlighted code panel.
@@ -22,13 +24,27 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
 
     let source = demo_source(&slug);
     let filename = demo_filename(&slug);
+    let has_icons = demo_uses_icons(&slug);
     let highlighted_demo = highlighted_demo(&slug);
+    let highlighted_icons = HIGHLIGHTED_DEMO_ICONS;
     let highlighted_css = HIGHLIGHTED_CSS_TOKENS;
 
-    let copy_target = if active_tab() == "css" {
-        CSS_TOKENS_SNIPPET
+    let effective_tab = if !has_icons && active_tab() == "icons" {
+        "demo".to_string()
     } else {
-        source
+        active_tab()
+    };
+
+    use_effect(use_reactive!(|(has_icons,)| {
+        if !has_icons && active_tab.peek().as_str() == "icons" {
+            active_tab.set("demo".to_string());
+        }
+    }));
+
+    let copy_target = match effective_tab.as_str() {
+        "icons" => DEMO_ICONS_SOURCE,
+        "css" => CSS_TOKENS_SNIPPET,
+        _ => source,
     };
 
     rsx! {
@@ -49,7 +65,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
 
             // Attached Expandable Code Tabs
             TabsRoot {
-                value: active_tab(),
+                value: effective_tab,
                 on_value_change: move |next| active_tab.set(next),
                 div {
                     class: "border-t border-border-card bg-background",
@@ -61,6 +77,13 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 value: "demo",
                                 class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
                                 "{filename}"
+                            }
+                            if has_icons {
+                                TabsTrigger {
+                                    value: "icons",
+                                    class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
+                                    "icons.rs"
+                                }
                             }
                             TabsTrigger {
                                 value: "css",
@@ -151,6 +174,32 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                     class: "flex h-2.5 touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[state=visible]:opacity-100",
                                     ScrollAreaThumb {
                                         class: "relative flex-1 rounded-full bg-dark-40 hover:bg-foreground/60",
+                                    }
+                                }
+                            }
+                        }
+                        if has_icons {
+                            TabsContent {
+                                value: "icons".to_string(),
+                                class: "outline-hidden",
+                                ScrollAreaRoot {
+                                    r#type: ScrollAreaType::Hover,
+                                    class: "w-full",
+                                    ScrollAreaViewport {
+                                        class: "w-full",
+                                        pre {
+                                            class: "p-4 font-mono text-[13px] leading-relaxed text-foreground",
+                                            code {
+                                                dangerous_inner_html: "{highlighted_icons}",
+                                            }
+                                        }
+                                    }
+                                    ScrollAreaScrollbar {
+                                        orientation: Orientation::Horizontal,
+                                        class: "flex h-2.5 touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[state=visible]:opacity-100",
+                                        ScrollAreaThumb {
+                                            class: "relative flex-1 rounded-full bg-dark-40 hover:bg-foreground/60",
+                                        }
                                     }
                                 }
                             }

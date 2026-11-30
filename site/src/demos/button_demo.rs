@@ -1,5 +1,7 @@
+use super::icons::ExternalLinkIcon;
 use dioxus::prelude::*;
-use monoxus::button::{Button, ButtonType};
+use monoxus::button::ButtonType;
+use monoxus::Button;
 
 #[component]
 pub fn ButtonDemo() -> Element {
@@ -28,7 +30,7 @@ pub fn ButtonDemo() -> Element {
                 rel: "noopener noreferrer",
                 class: "inline-flex h-10 items-center justify-center gap-1.5 rounded-button border border-border-card bg-background-alt px-4 text-sm font-medium text-foreground-alt shadow-mini transition-colors hover:bg-muted hover:text-foreground",
                 "GitHub"
-                span { class: "text-xs text-muted-foreground", "↗" }
+                ExternalLinkIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
             }
         }
     }

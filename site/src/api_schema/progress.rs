@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_ID, PROP_ON_MOUNTED,
-    PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, PartDoc, PropDoc};
 
 pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
     slug: "progress",
@@ -15,7 +12,7 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
         "Supports optional loaded_state_alias to emit data-state=\"loaded\" instead of \"complete\"",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::progress::{ProgressIndicator, ProgressRoot};\n\nrsx! {\n    ProgressRoot { value: Some(66.0), max: 100.0,\n        ProgressIndicator { style: \"width: 66%\" }\n    }\n}",
+    anatomy: "use monoxus::Progress;\n\nrsx! {\n    Progress::Root { value: Some(66.0), max: 100.0,\n        Progress::Indicator { style: \"width: 66%\" }\n    }\n}",
     source_path: "src/progress/mod.rs",
     aria_url: "https://www.w3.org/TR/wai-aria-1.2/#progressbar",
     aria_label: "WAI-ARIA Progressbar Role",
@@ -24,16 +21,12 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
             name: "ProgressRoot",
             description: "Progress bar container publishing WAI-ARIA range attributes and progress state context (also aliased as Progress).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "value",
                     type_simple: "f64",
                     type_full: "Option<f64>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Current progress value; None represents an indeterminate progress bar.",
                 },
                 PropDoc {
@@ -42,7 +35,6 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
                     type_full: "f64",
                     default: Some("0.0"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Minimum progress value.",
                 },
                 PropDoc {
@@ -51,7 +43,6 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
                     type_full: "f64",
                     default: Some("100.0"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Maximum progress value.",
                 },
                 PropDoc {
@@ -60,7 +51,6 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<Callback<(f64, f64), String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Callback receiving (value, max) to produce a custom aria-valuetext string.",
                 },
                 PropDoc {
@@ -69,20 +59,7 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "When true, emits data-state=\"loaded\" instead of \"complete\" at 100%.",
-                },
-                PROP_CHILD,
-                PROP_ON_MOUNTED,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Typically a ProgressIndicator element.",
                 },
             ],
             data_attrs: &[
@@ -122,23 +99,7 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "ProgressIndicator",
             description: "Visual fill element mirroring the progress state and numeric data attributes (also aliased as Indicator).",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_CHILD,
-                PROP_ON_MOUNTED,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Optional indicator inner content.",
-                },
-            ],
+            props: &[],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-progress-indicator",

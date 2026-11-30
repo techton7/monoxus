@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_ID, PROP_ON_MOUNTED,
-    PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, PartDoc, PropDoc};
 
 pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
     slug: "label",
@@ -14,7 +11,7 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
         "Inherits invalid, disabled, and required state from Field context when not overridden",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::label::Label;\n\nrsx! {\n    Label {\n        r#for: \"email\",\n        \"Email address\"\n    }\n    input { id: \"email\", r#type: \"email\" }\n}",
+    anatomy: "use monoxus::Label;\n\nrsx! {\n    Label {\n        r#for: \"email\",\n        \"Email address\"\n    }\n    input { id: \"email\", r#type: \"email\" }\n}",
     source_path: "src/label.rs",
     aria_url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label",
     aria_label: "MDN <label> Element",
@@ -22,16 +19,12 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
         name: "Label",
         description: "Root `<label>` element with double-click text-selection suppression and Field context integration (also aliased as LabelRoot).",
         props: &[
-            PROP_ID,
-            PROP_CLASS,
-            PROP_STYLE,
             PropDoc {
                 name: "r#for",
                 type_simple: "String",
                 type_full: "Option<String>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "ID of the associated form control; falls back to Field or FieldControl context when omitted.",
             },
             PropDoc {
@@ -40,7 +33,6 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<bool>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Overrides invalid state; sets data-invalid when true (defaults to Field context).",
             },
             PropDoc {
@@ -49,7 +41,6 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<bool>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Overrides disabled state; sets data-disabled when true (defaults to Field context).",
             },
             PropDoc {
@@ -58,18 +49,7 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<bool>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Overrides required state; sets data-required when true (defaults to Field context).",
-            },
-            PROP_CHILD,
-            PropDoc {
-                name: "on_click",
-                type_simple: "EventHandler<MouseEvent>",
-                type_full: "Option<EventHandler<MouseEvent>>",
-                default: None,
-                required: false,
-                group: PropGroup::Core,
-                description: "Invoked when the label is clicked.",
             },
             PropDoc {
                 name: "on_mouse_down",
@@ -77,19 +57,7 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
                 type_full: "Option<EventHandler<MouseEvent>>",
                 default: None,
                 required: false,
-                group: PropGroup::Core,
                 description: "Invoked on mousedown on the label (skipped for nested interactive targets).",
-            },
-            PROP_ON_MOUNTED,
-            PROP_ATTRIBUTES,
-            PropDoc {
-                name: "children",
-                type_simple: "Element",
-                type_full: "dioxus::prelude::Element",
-                default: None,
-                required: false,
-                group: PropGroup::Core,
-                description: "Label text or nested content.",
             },
         ],
         data_attrs: &[

@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_ID, PROP_ON_MOUNTED,
-    PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, PartDoc, PropDoc};
 
 pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
     slug: "avatar",
@@ -14,7 +11,7 @@ pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
         "Supports controlled loading_status on AvatarRoot and on_loading_status_change on AvatarImage",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::avatar::{AvatarFallback, AvatarImage, AvatarRoot};\n\nrsx! {\n    AvatarRoot {\n        AvatarImage { src: \"/avatar.png\", alt: \"User avatar\" }\n        AvatarFallback { delay_ms: 200, \"MX\" }\n    }\n}",
+    anatomy: "use monoxus::Avatar;\n\nrsx! {\n    Avatar::Root {\n        Avatar::Image { src: \"/avatar.png\", alt: \"User avatar\" }\n        Avatar::Fallback { delay_ms: 200, \"MX\" }\n    }\n}",
     source_path: "src/avatar/mod.rs",
     aria_url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img",
     aria_label: "MDN <img> Element",
@@ -22,32 +19,14 @@ pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "AvatarRoot",
             description: "Container coordinating image loading status between AvatarImage and AvatarFallback (also aliased as Avatar).",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PropDoc {
-                    name: "loading_status",
-                    type_simple: "AvatarImageLoadingStatus",
-                    type_full: "Option<monoxus::avatar::AvatarImageLoadingStatus>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Controlled image loading status (Idle | Loading | Loaded | Error).",
-                },
-                PROP_CHILD,
-                PROP_ON_MOUNTED,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "AvatarImage and AvatarFallback children.",
-                },
-            ],
+            props: &[PropDoc {
+                name: "loading_status",
+                type_simple: "AvatarImageLoadingStatus",
+                type_full: "Option<monoxus::avatar::AvatarImageLoadingStatus>",
+                default: None,
+                required: false,
+                description: "Controlled image loading status (Idle | Loading | Loaded | Error).",
+            }],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-avatar-root",
@@ -66,44 +45,13 @@ pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
             name: "AvatarImage",
             description: "The avatar `<img>` element, rendered only after the image finishes loading (also aliased as Image).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "src",
                     type_simple: "String",
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Image URL to load.",
-                },
-                PropDoc {
-                    name: "alt",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Accessible alternative text for the image.",
-                },
-                PropDoc {
-                    name: "crossorigin",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "CORS mode forwarded to the image loader and <img> element.",
-                },
-                PropDoc {
-                    name: "referrerpolicy",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Referrer policy forwarded to the image loader and <img> element.",
                 },
                 PropDoc {
                     name: "on_loading_status_change",
@@ -111,12 +59,8 @@ pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<AvatarImageLoadingStatus>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked whenever the image loading status transitions.",
                 },
-                PROP_CHILD,
-                PROP_ON_MOUNTED,
-                PROP_ATTRIBUTES,
             ],
             data_attrs: &[
                 DataAttrDoc {
@@ -135,32 +79,14 @@ pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "AvatarFallback",
             description: "Fallback element displayed when the image has not loaded or fails to load (also aliased as Fallback).",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PropDoc {
-                    name: "delay_ms",
-                    type_simple: "u64",
-                    type_full: "Option<u64>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Delay in milliseconds before rendering the fallback to avoid flashing on fast loads.",
-                },
-                PROP_CHILD,
-                PROP_ON_MOUNTED,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Fallback initials or icon content.",
-                },
-            ],
+            props: &[PropDoc {
+                name: "delay_ms",
+                type_simple: "u64",
+                type_full: "Option<u64>",
+                default: None,
+                required: false,
+                description: "Delay in milliseconds before rendering the fallback to avoid flashing on fast loads.",
+            }],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-avatar-fallback",

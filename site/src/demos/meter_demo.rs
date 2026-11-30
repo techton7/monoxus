@@ -1,6 +1,8 @@
 use dioxus::prelude::*;
-use monoxus::button::{Button, ButtonType};
-use monoxus::meter::MeterRoot;
+use monoxus::button::ButtonType;
+use monoxus::{Button, Meter};
+
+const BTN_CLASS: &str = "rounded-button border border-border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-mini hover:bg-muted";
 
 #[component]
 pub fn MeterDemo() -> Element {
@@ -14,7 +16,7 @@ pub fn MeterDemo() -> Element {
                 span { class: "text-muted-foreground", "{pct:.0} / 100 GB" }
             }
 
-            MeterRoot {
+            Meter {
                 value: pct,
                 min: 0.0,
                 max: 100.0,
@@ -28,13 +30,13 @@ pub fn MeterDemo() -> Element {
             div { class: "flex items-center justify-end gap-2",
                 Button {
                     r#type: ButtonType::Button,
-                    class: "rounded-button border border-border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-mini hover:bg-muted",
+                    class: BTN_CLASS,
                     on_click: move |_| usage.set((usage() - 15.0).max(0.0)),
                     "-15 GB"
                 }
                 Button {
                     r#type: ButtonType::Button,
-                    class: "rounded-button border border-border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-mini hover:bg-muted",
+                    class: BTN_CLASS,
                     on_click: move |_| usage.set((usage() + 15.0).min(100.0)),
                     "+15 GB"
                 }

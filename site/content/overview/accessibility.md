@@ -39,7 +39,7 @@ Monoxus includes dedicated accessibility primitives for visually hidden labels a
 
 ```rust
 use dioxus::prelude::*;
-use monoxus::visually_hidden::VisuallyHidden;
+use monoxus::VisuallyHidden;
 
 rsx! {
     button {
@@ -55,7 +55,7 @@ rsx! {
 
 ```rust
 use dioxus::prelude::*;
-use monoxus::accessible_icon::AccessibleIcon;
+use monoxus::AccessibleIcon;
 
 rsx! {
     AccessibleIcon { label: "Settings",

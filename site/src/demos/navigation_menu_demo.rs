@@ -1,131 +1,86 @@
+use super::icons::ChevronDownIcon;
 use dioxus::prelude::*;
-use monoxus::navigation_menu::{
-    NavigationMenuContent, NavigationMenuIndicator, NavigationMenuItem, NavigationMenuLink,
-    NavigationMenuList, NavigationMenuRoot, NavigationMenuTrigger, NavigationMenuViewport,
-};
+use monoxus::NavigationMenu;
+
+const TRIGGER_CLASS: &str = "inline-flex items-center gap-1.5 rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted";
+const LINK_CLASS: &str = "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted";
+
+const MENUS: &[(&str, &str, &[(&str, &str, &str)])] = &[
+    (
+        "primitives",
+        "Primitives",
+        &[
+            ("#dialog", "Dialog", "Modal overlays with focus trap and scroll lock."),
+            ("#combobox", "Combobox", "Filterable single and multi-select input."),
+        ],
+    ),
+    (
+        "guides",
+        "Guides",
+        &[
+            ("#styling", "Styling", "Style via data-* states and CSS custom properties."),
+            ("#accessibility", "Accessibility", "WAI-ARIA roles, roving focus, and keyboard support."),
+        ],
+    ),
+];
 
 #[component]
 pub fn NavigationMenuDemo() -> Element {
-    let mut selected_link = use_signal(|| String::from("Overview"));
-
     rsx! {
-        div { class: "flex flex-col items-center gap-4",
-            NavigationMenuRoot {
-                class: "relative z-20 flex flex-col items-center",
+        NavigationMenu::Root {
+            class: "relative z-20 flex flex-col items-center",
 
-                NavigationMenuList {
-                    class: "flex list-none items-center gap-1 rounded-card-sm border border-border-card bg-background p-1 shadow-mini",
+            NavigationMenu::List {
+                class: "flex list-none items-center gap-1 rounded-card-sm border border-border-card bg-background p-1 shadow-mini",
 
-                    NavigationMenuItem {
-                        value: "primitives",
-                        NavigationMenuTrigger {
-                            class: "inline-flex items-center gap-1.5 rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted",
-                            span { "Primitives" }
-                            span { class: "text-[10px] text-muted-foreground", "▾" }
+                for (value, label, links) in MENUS {
+                    NavigationMenu::Item {
+                        key: "{value}",
+                        value: *value,
+                        NavigationMenu::Trigger {
+                            class: TRIGGER_CLASS,
+                            span { "{label}" }
+                            ChevronDownIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
                         }
-                        NavigationMenuContent {
+                        NavigationMenu::Content {
                             class: "w-72 p-2",
                             ul { class: "grid list-none gap-1",
-                                li {
-                                    NavigationMenuLink {
-                                        href: "#dialog",
-                                        active: selected_link() == "Dialog",
-                                        on_click: move |evt: MouseEvent| {
-                                            evt.prevent_default();
-                                            selected_link.set(String::from("Dialog"));
-                                        },
-                                        class: "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted",
-                                        div { class: "text-sm font-medium text-foreground", "Dialog" }
-                                        p { class: "text-xs text-muted-foreground", "Modal overlays with focus trap and scroll lock." }
-                                    }
-                                }
-                                li {
-                                    NavigationMenuLink {
-                                        href: "#combobox",
-                                        active: selected_link() == "Combobox",
-                                        on_click: move |evt: MouseEvent| {
-                                            evt.prevent_default();
-                                            selected_link.set(String::from("Combobox"));
-                                        },
-                                        class: "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted",
-                                        div { class: "text-sm font-medium text-foreground", "Combobox" }
-                                        p { class: "text-xs text-muted-foreground", "Filterable single and multi-select input." }
+                                for (href, title, desc) in *links {
+                                    li { key: "{href}",
+                                        NavigationMenu::Link {
+                                            href: *href,
+                                            on_click: move |evt: MouseEvent| evt.prevent_default(),
+                                            class: LINK_CLASS,
+                                            div { class: "text-sm font-medium text-foreground", "{title}" }
+                                            p { class: "text-xs text-muted-foreground", "{desc}" }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-
-                    NavigationMenuItem {
-                        value: "guides",
-                        NavigationMenuTrigger {
-                            class: "inline-flex items-center gap-1.5 rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted",
-                            span { "Guides" }
-                            span { class: "text-[10px] text-muted-foreground", "▾" }
-                        }
-                        NavigationMenuContent {
-                            class: "w-72 p-2",
-                            ul { class: "grid list-none gap-1",
-                                li {
-                                    NavigationMenuLink {
-                                        href: "#styling",
-                                        active: selected_link() == "Styling",
-                                        on_click: move |evt: MouseEvent| {
-                                            evt.prevent_default();
-                                            selected_link.set(String::from("Styling"));
-                                        },
-                                        class: "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted",
-                                        div { class: "text-sm font-medium text-foreground", "Styling" }
-                                        p { class: "text-xs text-muted-foreground", "Style via data-* states and CSS custom properties." }
-                                    }
-                                }
-                                li {
-                                    NavigationMenuLink {
-                                        href: "#accessibility",
-                                        active: selected_link() == "Accessibility",
-                                        on_click: move |evt: MouseEvent| {
-                                            evt.prevent_default();
-                                            selected_link.set(String::from("Accessibility"));
-                                        },
-                                        class: "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted",
-                                        div { class: "text-sm font-medium text-foreground", "Accessibility" }
-                                        p { class: "text-xs text-muted-foreground", "WAI-ARIA roles, roving focus, and keyboard support." }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    NavigationMenuItem {
-                        value: "overview",
-                        NavigationMenuLink {
-                            href: "#overview",
-                            active: selected_link() == "Overview",
-                            on_click: move |evt: MouseEvent| {
-                                evt.prevent_default();
-                                selected_link.set(String::from("Overview"));
-                            },
-                            class: "inline-flex items-center rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[active]:bg-muted",
-                            "Overview"
-                        }
-                    }
-
-                    NavigationMenuIndicator {
-                        class: "top-full z-10 flex h-2 items-end justify-center overflow-hidden",
-                        div { class: "relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm border-l border-t border-border-card bg-background" }
                     }
                 }
 
-                div { class: "absolute left-0 top-full flex w-full justify-center pt-2",
-                    NavigationMenuViewport {
-                        class: "relative overflow-hidden rounded-card-sm border border-border-card bg-background shadow-popover",
+                NavigationMenu::Item {
+                    value: "overview",
+                    NavigationMenu::Link {
+                        href: "#overview",
+                        on_click: move |evt: MouseEvent| evt.prevent_default(),
+                        class: "inline-flex items-center rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[active]:bg-muted",
+                        "Overview"
                     }
+                }
+
+                NavigationMenu::Indicator {
+                    class: "top-full z-10 flex h-2 items-end justify-center overflow-hidden",
+                    div { class: "relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm border-l border-t border-border-card bg-background" }
                 }
             }
 
-            p { class: "text-xs text-muted-foreground",
-                "Active link: "
-                span { class: "font-medium text-foreground", "{selected_link()}" }
+            div { class: "absolute left-0 top-full flex w-full justify-center pt-2",
+                NavigationMenu::Viewport {
+                    class: "relative overflow-hidden rounded-card-sm border border-border-card bg-background shadow-popover",
+                }
             }
         }
     }

@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS, PROP_ID,
-    PROP_ON_MOUNTED, PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
     slug: "switch",
@@ -15,7 +12,7 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
         "Integrates with Field and FieldControl context for disabled, required, read_only, invalid, and aria-describedby",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::switch::{SwitchRoot, SwitchThumb};\n\nrsx! {\n    SwitchRoot { default_checked: false,\n        SwitchThumb {}\n    }\n}",
+    anatomy: "use monoxus::Switch;\n\nrsx! {\n    Switch::Root { default_checked: false,\n        Switch::Thumb {}\n    }\n}",
     source_path: "src/switch/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
     aria_label: "WAI-ARIA Switch Pattern",
@@ -24,16 +21,12 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
             name: "SwitchRoot",
             description: "Interactive `<button role=\"switch\">` control element (also aliased as Switch).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "checked",
                     type_simple: "bool",
                     type_full: "Option<bool>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled checked state.",
                 },
                 PropDoc {
@@ -42,7 +35,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial checked state when uncontrolled.",
                 },
                 PropDoc {
@@ -51,7 +43,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<bool>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the checked state toggles.",
                 },
                 PropDoc {
@@ -60,7 +51,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<bool>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the checked state toggles, providing a ChangeEvent with checked state and change provenance.",
                 },
                 PropDoc {
@@ -69,7 +59,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Prevents interaction and sets disabled and data-disabled.",
                 },
                 PropDoc {
@@ -78,7 +67,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Marks the switch as required (sets aria-required and data-required).",
                 },
                 PropDoc {
@@ -87,7 +75,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Prevents user toggling while remaining focusable.",
                 },
                 PropDoc {
@@ -96,17 +83,7 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<bool>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Overrides invalid state; sets aria-invalid=\"true\" and data-invalid.",
-                },
-                PropDoc {
-                    name: "aria_describedby",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Space-separated IDs of describing elements.",
                 },
                 PropDoc {
                     name: "name",
@@ -114,7 +91,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Form field name used for hidden form input submission.",
                 },
                 PropDoc {
@@ -123,7 +99,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "String",
                     default: Some("\"on\""),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Form value submitted when checked.",
                 },
                 PropDoc {
@@ -132,57 +107,7 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::HtmlAria,
                     description: "Associates the hidden form input with an external <form> ID.",
-                },
-                PropDoc {
-                    name: "r#type",
-                    type_simple: "ButtonType",
-                    type_full: "monoxus::button::ButtonType (Button | Submit | Reset)",
-                    default: Some("ButtonType::Button"),
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Native HTML button type attribute.",
-                },
-                PropDoc {
-                    name: "on_click",
-                    type_simple: "EventHandler<MouseEvent>",
-                    type_full: "Option<EventHandler<MouseEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when clicked while enabled.",
-                },
-                PropDoc {
-                    name: "on_key_down",
-                    type_simple: "EventHandler<KeyboardEvent>",
-                    type_full: "Option<EventHandler<KeyboardEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked on keydown.",
-                },
-                PropDoc {
-                    name: "on_blur",
-                    type_simple: "EventHandler<FocusEvent>",
-                    type_full: "Option<EventHandler<FocusEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when the switch loses focus.",
-                },
-                PROP_ON_MOUNTED,
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Typically a SwitchThumb element.",
                 },
             ],
             data_attrs: &[
@@ -222,23 +147,7 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
         PartDoc {
             name: "SwitchThumb",
             description: "Permanently mounted thumb element rendered inside SwitchRoot.",
-            props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
-                PROP_ON_MOUNTED,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Optional icon or content inside the thumb.",
-                },
-            ],
+            props: &[],
             data_attrs: &[
                 DataAttrDoc {
                     name: "data-switch-thumb",
@@ -274,5 +183,10 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
             css_vars: &[],
         },
     ],
-    keyboard: &[],
+    keyboard: &[
+        KeyboardDoc {
+            key: "Space / Enter",
+            description: "Toggles the switch checked state.",
+        },
+    ],
 };

@@ -1,7 +1,4 @@
-use super::{
-    ComponentDoc, DataAttrDoc, KeyboardDoc, PROP_AGENT, PROP_ATTRIBUTES, PROP_CHILD, PROP_CLASS,
-    PROP_ID, PROP_ON_MOUNTED, PROP_STYLE, PartDoc, PropDoc, PropGroup,
-};
+use super::{ComponentDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
 
 pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
     slug: "toggle-group",
@@ -15,7 +12,7 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
         "Integrates with Field context for disabled, invalid, and aria-describedby propagation",
         "Supports child prop composition and forwards GlobalAttributes via merge_props",
     ],
-    anatomy: "use monoxus::toggle_group::{ToggleGroupItem, ToggleGroupMode, ToggleGroupRoot};\n\nrsx! {\n    ToggleGroupRoot { r#type: ToggleGroupMode::Single, default_value: \"center\",\n        ToggleGroupItem { value: \"left\", \"Left\" }\n        ToggleGroupItem { value: \"center\", \"Center\" }\n        ToggleGroupItem { value: \"right\", \"Right\" }\n    }\n}",
+    anatomy: "use monoxus::ToggleGroup;\nuse monoxus::toggle_group::ToggleGroupMode;\n\nrsx! {\n    ToggleGroup::Root { r#type: ToggleGroupMode::Single, default_value: \"center\",\n        ToggleGroup::Item { value: \"left\", \"Left\" }\n        ToggleGroup::Item { value: \"center\", \"Center\" }\n        ToggleGroup::Item { value: \"right\", \"Right\" }\n    }\n}",
     source_path: "src/toggle_group/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
     aria_label: "WAI-ARIA Toolbar / Toggle Group Pattern",
@@ -24,16 +21,12 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
             name: "ToggleGroupRoot",
             description: "Container coordinating selection state and roving keyboard focus across toggle items (also aliased as ToggleGroup).",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "r#type",
                     type_simple: "ToggleGroupMode",
                     type_full: "monoxus::toggle_group::ToggleGroupMode (Single | Multiple)",
                     default: Some("ToggleGroupMode::Single"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Determines whether one or multiple items can be pressed at once.",
                 },
                 PropDoc {
@@ -42,7 +35,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled active item value in Single mode.",
                 },
                 PropDoc {
@@ -51,7 +43,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<String>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial active item value when uncontrolled in Single mode.",
                 },
                 PropDoc {
@@ -60,7 +51,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the active value changes in Single mode (empty string when deselected).",
                 },
                 PropDoc {
@@ -69,7 +59,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<String>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the active value changes in Single mode, providing a ChangeEvent with value and change provenance.",
                 },
                 PropDoc {
@@ -78,7 +67,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<Vec<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Controlled active item values in Multiple mode.",
                 },
                 PropDoc {
@@ -87,7 +75,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<Vec<String>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Initial active item values when uncontrolled in Multiple mode.",
                 },
                 PropDoc {
@@ -96,7 +83,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<Vec<String>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the active values list changes in Multiple mode.",
                 },
                 PropDoc {
@@ -105,7 +91,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<EventHandler<ChangeEvent<Vec<String>>>>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Invoked when the active values list changes in Multiple mode, providing a ChangeEvent with values and change provenance.",
                 },
                 PropDoc {
@@ -114,7 +99,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Disables all items in the group.",
                 },
                 PropDoc {
@@ -123,26 +107,7 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<bool>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Overrides invalid state; sets aria-invalid=\"true\" and data-invalid.",
-                },
-                PropDoc {
-                    name: "aria_describedby",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Space-separated IDs of describing elements.",
-                },
-                PropDoc {
-                    name: "on_focus_out",
-                    type_simple: "EventHandler<FocusEvent>",
-                    type_full: "Option<EventHandler<FocusEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when focus leaves the composite toggle group.",
                 },
                 PropDoc {
                     name: "roving_focus",
@@ -150,7 +115,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("true"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Enables roving tabindex and arrow-key navigation across items.",
                 },
                 PropDoc {
@@ -159,7 +123,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("true"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Wraps arrow-key navigation from the last item back to the first.",
                 },
                 PropDoc {
@@ -168,7 +131,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "monoxus::toggle_group::ToggleGroupOrientation (Horizontal | Vertical)",
                     default: Some("ToggleGroupOrientation::Horizontal"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Layout orientation governing arrow-key navigation and data-orientation.",
                 },
                 PropDoc {
@@ -177,29 +139,7 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "Option<monoxus::foundation::shared::Direction>",
                     default: None,
                     required: false,
-                    group: PropGroup::Core,
                     description: "Reading direction override (falls back to DirectionProvider or Ltr).",
-                },
-                PropDoc {
-                    name: "role",
-                    type_simple: "String",
-                    type_full: "Option<String>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::HtmlAria,
-                    description: "Overrides the computed ARIA role (defaults to \"group\").",
-                },
-                PROP_AGENT,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: true,
-                    group: PropGroup::Core,
-                    description: "ToggleGroupItem children.",
                 },
             ],
             data_attrs: &[
@@ -230,16 +170,12 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
             name: "ToggleGroupItem",
             description: "Individual toggle button participating in ToggleGroupRoot selection and roving focus.",
             props: &[
-                PROP_ID,
-                PROP_CLASS,
-                PROP_STYLE,
                 PropDoc {
                     name: "value",
                     type_simple: "String",
                     type_full: "String",
                     default: None,
                     required: true,
-                    group: PropGroup::Core,
                     description: "Unique value identifying this toggle item within the group.",
                 },
                 PropDoc {
@@ -248,47 +184,7 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
                     type_full: "bool",
                     default: Some("false"),
                     required: false,
-                    group: PropGroup::Core,
                     description: "Disables this item independently of the root.",
-                },
-                PropDoc {
-                    name: "on_click",
-                    type_simple: "EventHandler<MouseEvent>",
-                    type_full: "Option<EventHandler<MouseEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when clicked while enabled.",
-                },
-                PropDoc {
-                    name: "on_key_down",
-                    type_simple: "EventHandler<KeyboardEvent>",
-                    type_full: "Option<EventHandler<KeyboardEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked on keydown.",
-                },
-                PropDoc {
-                    name: "on_blur",
-                    type_simple: "EventHandler<FocusEvent>",
-                    type_full: "Option<EventHandler<FocusEvent>>",
-                    default: None,
-                    required: false,
-                    group: PropGroup::Core,
-                    description: "Invoked when the item loses focus.",
-                },
-                PROP_ON_MOUNTED,
-                PROP_CHILD,
-                PROP_ATTRIBUTES,
-                PropDoc {
-                    name: "children",
-                    type_simple: "Element",
-                    type_full: "dioxus::prelude::Element",
-                    default: None,
-                    required: true,
-                    group: PropGroup::Core,
-                    description: "Item label or icon content.",
                 },
             ],
             data_attrs: &[

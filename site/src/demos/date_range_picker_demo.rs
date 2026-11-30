@@ -1,140 +1,99 @@
+use super::icons::{ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon};
 use dioxus::prelude::*;
 use monoxus::date_field::DateFieldSegmentItem;
 use monoxus::date_range_field::RangeFieldInputKind;
-use monoxus::date_range_picker::{
-    DateRangePickerCalendar, DateRangePickerCell, DateRangePickerContent, DateRangePickerDay,
-    DateRangePickerGrid, DateRangePickerGridBody, DateRangePickerGridHead, DateRangePickerGridRow,
-    DateRangePickerHeadCell, DateRangePickerHeader, DateRangePickerHeading, DateRangePickerInput,
-    DateRangePickerLabel, DateRangePickerNextButton, DateRangePickerPortal,
-    DateRangePickerPrevButton, DateRangePickerRoot, DateRangePickerSegment,
-    DateRangePickerTrigger,
-};
 use monoxus::foundation::date_time::{CalendarDate, DateValue, DateValueRange};
 use monoxus::range_calendar::RangeCalendarSnapshot;
+use monoxus::DateRangePicker;
+
+const SEG_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground";
+const NAV_BTN_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-button border border-border-input bg-background text-sm text-foreground transition-colors hover:bg-muted data-[disabled]:opacity-40";
 
 #[component]
 pub fn DateRangePickerDemo() -> Element {
     let start = DateValue::Date(CalendarDate::from_ymd_clamped(2026, 5, 10));
     let end = DateValue::Date(CalendarDate::from_ymd_clamped(2026, 5, 16));
-    let mut range = use_signal(|| DateValueRange::new(Some(start), Some(end)));
-
-    let summary = {
-        let r = range();
-        format!(
-            "{} → {}",
-            r.start
-                .map(|v| v.to_iso_string())
-                .unwrap_or_else(|| String::from("…")),
-            r.end
-                .map(|v| v.to_iso_string())
-                .unwrap_or_else(|| String::from("…")),
-        )
-    };
 
     rsx! {
-        div { class: "flex flex-col items-center gap-3",
-            DateRangePickerRoot {
-                value: Some(range()),
-                on_value_change: move |next: DateValueRange| range.set(next),
-                class: "flex flex-col gap-1.5",
+        DateRangePicker::Root {
+            default_value: DateValueRange::new(Some(start), Some(end)),
+            class: "flex flex-col gap-1.5",
 
-                DateRangePickerLabel {
-                    class: "text-xs font-medium text-foreground-alt select-none",
-                    "Booking dates"
-                }
+            DateRangePicker::Label {
+                class: "text-xs font-medium text-foreground-alt select-none",
+                "Booking dates"
+            }
 
-                div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini focus-within:border-foreground",
-                    DateRangePickerInput {
-                        kind: RangeFieldInputKind::Start,
-                        class: "inline-flex items-center",
-                        render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
-                            for seg in segments {
-                                DateRangePickerSegment {
-                                    key: "s-{seg.index}",
-                                    part: seg.kind(),
-                                    index: Some(seg.index),
-                                    class: "rounded px-0.5 py-0.5 tabular-nums outline-none focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground",
-                                }
-                            }
+            div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini focus-within:border-foreground",
+                DateRangePicker::Input {
+                    kind: RangeFieldInputKind::Start,
+                    class: "inline-flex items-center",
+                    render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
+                        for seg in segments {
+                            DateRangePicker::Segment { key: "s-{seg.index}", part: seg.kind(), index: Some(seg.index), class: SEG_CLASS }
                         }
                     }
-
-                    span { class: "px-0.5 text-muted-foreground select-none", "–" }
-
-                    DateRangePickerInput {
-                        kind: RangeFieldInputKind::End,
-                        class: "inline-flex items-center",
-                        render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
-                            for seg in segments {
-                                DateRangePickerSegment {
-                                    key: "e-{seg.index}",
-                                    part: seg.kind(),
-                                    index: Some(seg.index),
-                                    class: "rounded px-0.5 py-0.5 tabular-nums outline-none focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground",
-                                }
-                            }
+                }
+                span { class: "px-0.5 text-muted-foreground select-none", "–" }
+                DateRangePicker::Input {
+                    kind: RangeFieldInputKind::End,
+                    class: "inline-flex items-center",
+                    render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
+                        for seg in segments {
+                            DateRangePicker::Segment { key: "e-{seg.index}", part: seg.kind(), index: Some(seg.index), class: SEG_CLASS }
                         }
                     }
-
-                    DateRangePickerTrigger {
-                        class: "ml-1 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
-                        "▾"
-                    }
                 }
+                DateRangePicker::Trigger {
+                    class: "ml-1 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+                    ChevronDownIcon { class: "h-4 w-4" }
+                }
+            }
 
-                DateRangePickerPortal {
-                    DateRangePickerContent {
-                        side_offset: 6.0,
-                        class: "z-50 w-72 rounded-card-sm border border-border-card bg-background p-3.5 shadow-popover outline-none",
+            DateRangePicker::Portal {
+                DateRangePicker::Content {
+                    side_offset: 6.0,
+                    class: "z-50 w-72 rounded-card-sm border border-border-card bg-background p-3.5 shadow-popover outline-none",
 
-                        DateRangePickerCalendar {
-                            render_children: move |snap: RangeCalendarSnapshot| rsx! {
-                                DateRangePickerHeader {
-                                    class: "mb-3 flex items-center justify-between gap-2",
-                                    DateRangePickerPrevButton {
-                                        class: "inline-flex h-8 w-8 items-center justify-center rounded-button border border-border-input bg-background text-sm text-foreground transition-colors hover:bg-muted data-[disabled]:opacity-40",
-                                        "‹"
-                                    }
-                                    DateRangePickerHeading {
-                                        class: "text-sm font-medium text-foreground",
-                                    }
-                                    DateRangePickerNextButton {
-                                        class: "inline-flex h-8 w-8 items-center justify-center rounded-button border border-border-input bg-background text-sm text-foreground transition-colors hover:bg-muted data-[disabled]:opacity-40",
-                                        "›"
-                                    }
-                                }
+                    DateRangePicker::Calendar {
+                        render_children: move |snap: RangeCalendarSnapshot| rsx! {
+                            DateRangePicker::Header {
+                                class: "mb-3 flex items-center justify-between gap-2",
+                                DateRangePicker::PrevButton { class: NAV_BTN_CLASS, ChevronLeftIcon { class: "h-4 w-4" } }
+                                DateRangePicker::Heading { class: "text-sm font-medium text-foreground" }
+                                DateRangePicker::NextButton { class: NAV_BTN_CLASS, ChevronRightIcon { class: "h-4 w-4" } }
+                            }
 
-                                for (month_idx, month) in snap.months.iter().enumerate() {
-                                    DateRangePickerGrid {
-                                        key: "{month_idx}",
-                                        month_idx: Some(month_idx),
-                                        class: "w-full border-collapse select-none",
-                                        DateRangePickerGridHead {
-                                            DateRangePickerGridRow {
-                                                class: "grid grid-cols-7 mb-1",
-                                                for (i, weekday) in snap.weekdays.iter().enumerate() {
-                                                    DateRangePickerHeadCell {
-                                                        key: "{i}",
-                                                        class: "py-1 text-center text-xs font-medium text-muted-foreground",
-                                                        "{weekday}"
-                                                    }
+                            for (month_idx, month) in snap.months.iter().enumerate() {
+                                DateRangePicker::Grid {
+                                    key: "{month_idx}",
+                                    month_idx: Some(month_idx),
+                                    class: "w-full border-collapse select-none",
+                                    DateRangePicker::GridHead {
+                                        DateRangePicker::GridRow {
+                                            class: "grid grid-cols-7 mb-1",
+                                            for (i, weekday) in snap.weekdays.iter().enumerate() {
+                                                DateRangePicker::HeadCell {
+                                                    key: "{i}",
+                                                    class: "py-1 text-center text-xs font-medium text-muted-foreground",
+                                                    "{weekday}"
                                                 }
                                             }
                                         }
-                                        DateRangePickerGridBody {
-                                            for (w_idx, week) in month.weeks.iter().enumerate() {
-                                                DateRangePickerGridRow {
-                                                    key: "{w_idx}",
-                                                    class: "grid grid-cols-7",
-                                                    for date in week {
-                                                        DateRangePickerCell {
-                                                            key: "{date}",
-                                                            date: *date,
-                                                            month: month.value,
-                                                            class: "p-0.5 text-center",
-                                                            DateRangePickerDay {
-                                                                class: "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-button text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground data-[outside-month]:text-muted-foreground/40 data-[range-middle]:bg-muted data-[highlighted]:bg-muted data-[selection-start]:bg-dark data-[selection-start]:text-background data-[selection-end]:bg-dark data-[selection-end]:text-background data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
-                                                            }
+                                    }
+                                    DateRangePicker::GridBody {
+                                        for (w_idx, week) in month.weeks.iter().enumerate() {
+                                            DateRangePicker::GridRow {
+                                                key: "{w_idx}",
+                                                class: "grid grid-cols-7",
+                                                for date in week {
+                                                    DateRangePicker::Cell {
+                                                        key: "{date}",
+                                                        date: *date,
+                                                        month: month.value,
+                                                        class: "p-0.5 text-center",
+                                                        DateRangePicker::Day {
+                                                            class: "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-button text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground data-[outside-month]:text-muted-foreground/40 data-[range-middle]:bg-muted data-[highlighted]:bg-muted data-[selection-start]:bg-dark data-[selection-start]:text-background data-[selection-end]:bg-dark data-[selection-end]:text-background data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
                                                         }
                                                     }
                                                 }
@@ -146,11 +105,6 @@ pub fn DateRangePickerDemo() -> Element {
                         }
                     }
                 }
-            }
-
-            p { class: "text-xs text-muted-foreground",
-                "Range: "
-                span { class: "font-medium text-foreground", "{summary}" }
             }
         }
     }
