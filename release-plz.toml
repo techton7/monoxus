@@ -6,4 +6,4 @@ semver_check = false
 
 [[package]]
 name = "monoxus"
-publish = false
+publish = true
