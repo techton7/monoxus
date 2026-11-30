@@ -32,6 +32,10 @@ pub mod label;
 pub mod menu;
 pub mod menubar;
 pub mod meter;
+mod namespaces;
+pub use self::namespaces::*;
+// Shadow `field::Label` leaked by legacy `pub use self::field::*;` so `monoxus::Label` resolves unambiguously.
+pub use self::namespaces::Label;
 pub mod navigation_menu;
 pub mod pagination;
 pub mod pin_input;

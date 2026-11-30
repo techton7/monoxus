@@ -94,3 +94,12 @@ pub use self::hotkey::*;
 pub use self::runtime::*;
 pub use self::state::*;
 pub use self::types::*;
+
+pub use self::{
+    ToastAction as Action, ToastActionProps as ActionProps, ToastClose as Close,
+    ToastCloseProps as CloseProps, ToastDescription as Description,
+    ToastDescriptionProps as DescriptionProps, ToastProvider as Provider,
+    ToastProviderProps as ProviderProps, ToastRoot as Root, ToastRootProps as RootProps,
+    ToastTitle as Title, ToastTitleProps as TitleProps, ToastViewport as Viewport,
+    ToastViewportProps as ViewportProps,
+};

@@ -8,3 +8,7 @@ pub use ui_sdk::progress::{attrs::*, relationships::*, state::*, types::*};
 mod tests;
 
 pub use self::{components::*, runtime::*};
+
+pub use self::{
+    ProgressIndicatorProps as IndicatorProps, ProgressRoot as Root, ProgressRootProps as RootProps,
+};

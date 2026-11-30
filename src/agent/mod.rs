@@ -8,3 +8,8 @@ pub mod webmcp;
 pub use ui_sdk::agent::*;
 
 pub use self::{boundary::*, runtime::*, webmcp::*};
+
+pub use self::{
+    AgentBoundary as Boundary, AgentBoundaryProps as BoundaryProps, AgentProvider as Provider,
+    AgentProviderProps as ProviderProps,
+};

@@ -71,6 +71,7 @@ mod hover_card_test;
 mod label_test;
 mod menubar_test;
 mod meter_test;
+mod namespace_api_test;
 mod navigation_menu_test;
 mod overlay_nesting_test;
 mod overlay_presence_phase_3_7_step_4;
@@ -147,6 +148,7 @@ fn all_test_files_are_included() {
         "label_test.rs",
         "menubar_test.rs",
         "meter_test.rs",
+        "namespace_api_test.rs",
         "navigation_menu_test.rs",
         "native_accordion_test.rs",
         "native_data_gesture_test.rs",
@@ -318,6 +320,7 @@ fn all_primitives_have_gui_test_manifests() {
             } else if path.is_file()
                 && path.extension().is_some_and(|extension| extension == "rs")
                 && name != Path::new("lib.rs")
+                && name != Path::new("namespaces.rs")
             {
                 Some(path.file_stem().unwrap().into())
             } else {

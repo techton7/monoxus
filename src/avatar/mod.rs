@@ -11,3 +11,8 @@ pub use self::types::*;
 
 #[cfg(test)]
 mod tests;
+
+pub use self::{
+    AvatarFallbackProps as FallbackProps, AvatarImageProps as ImageProps, AvatarRoot as Root,
+    AvatarRootProps as RootProps,
+};

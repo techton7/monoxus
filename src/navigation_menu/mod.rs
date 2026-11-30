@@ -6,3 +6,15 @@ pub use crate::compat::navigation_menu::{attrs, relationships, state};
 pub use crate::compat::navigation_menu::{attrs::*, relationships::*, state::*};
 
 pub use self::{components::*, runtime::*, types::*};
+
+pub use self::{
+    NavigationMenuContent as Content, NavigationMenuContentProps as ContentProps,
+    NavigationMenuIndicator as Indicator, NavigationMenuIndicatorProps as IndicatorProps,
+    NavigationMenuItem as Item, NavigationMenuItemProps as ItemProps, NavigationMenuLink as Link,
+    NavigationMenuLinkProps as LinkProps, NavigationMenuList as List,
+    NavigationMenuListProps as ListProps, NavigationMenuRoot as Root,
+    NavigationMenuRootProps as RootProps, NavigationMenuSub as Sub,
+    NavigationMenuSubProps as SubProps, NavigationMenuTrigger as Trigger,
+    NavigationMenuTriggerProps as TriggerProps, NavigationMenuViewport as Viewport,
+    NavigationMenuViewportProps as ViewportProps,
+};

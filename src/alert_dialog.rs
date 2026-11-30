@@ -309,3 +309,14 @@ pub fn AlertDialogRoot(props: AlertDialogRootProps) -> Element {
         {children}
     }
 }
+
+pub use self::{
+    AlertDialogAction as Action, AlertDialogActionProps as ActionProps,
+    AlertDialogCancel as Cancel, AlertDialogCancelProps as CancelProps, AlertDialogRoot as Root,
+    AlertDialogRootProps as RootProps, DialogContent as Content,
+    DialogContentProps as ContentProps, DialogDescription as Description,
+    DialogDescriptionProps as DescriptionProps, DialogOverlay as Overlay,
+    DialogOverlayProps as OverlayProps, DialogPortal as Portal, DialogPortalProps as PortalProps,
+    DialogTitle as Title, DialogTitleProps as TitleProps, DialogTrigger as Trigger,
+    DialogTriggerProps as TriggerProps,
+};
