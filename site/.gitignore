@@ -6,5 +6,8 @@
 /public/llms.txt
 /public/docs/
 /public/search-index.json
+/public/sitemap.xml
+/public/robots.txt
+/.wrangler/
 /node_modules/
 .DS_Store

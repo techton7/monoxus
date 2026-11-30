@@ -472,6 +472,29 @@ fn write_public_outputs(manifest_dir: &Path, public_dir: &Path, docs: &[Compiled
     json.push_str("\n]\n");
 
     fs::write(public_dir.join("search-index.json"), json).expect("write public/search-index.json");
+
+    let mut sitemap = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
+    );
+    let mut push_url = |path: &str| {
+        let loc = format!("https://monoxus.com{path}");
+        sitemap.push_str(&format!("  <url><loc>{}</loc></url>\n", html_escape(&loc)));
+    };
+    push_url("/");
+    for doc in docs.iter().filter(|d| d.section == "overview") {
+        push_url(&format!("/docs/overview/{}", doc.slug));
+    }
+    for doc in docs.iter().filter(|d| d.section == "guides") {
+        push_url(&format!("/docs/guides/{}", doc.slug));
+    }
+    for comp in api_schema::all_component_docs() {
+        push_url(&format!("/docs/components/{}", comp.slug));
+    }
+    sitemap.push_str("</urlset>\n");
+    fs::write(public_dir.join("sitemap.xml"), sitemap).expect("write public/sitemap.xml");
+
+    let robots = "User-agent: *\nAllow: /\n\nSitemap: https://monoxus.com/sitemap.xml\n";
+    fs::write(public_dir.join("robots.txt"), robots).expect("write public/robots.txt");
 }
 
 fn json_escape(s: &str) -> String {

@@ -1,7 +1,4 @@
-use std::{
-    borrow::Cow,
-    sync::atomic::{AtomicU64, Ordering},
-};
+use std::{borrow::Cow, cell::Cell, rc::Rc};
 
 use dioxus::prelude::*;
 
@@ -19,8 +16,6 @@ use super::{
 
 pub const MOUNT_ANIMATION_GUARD_STYLE: &str =
     "animation-name: none; animation-duration: 0s; transition-duration: 0s;";
-
-static NEXT_STABLE_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone, Copy)]
 pub struct DirectionContext(pub Signal<Direction>);
@@ -315,15 +310,22 @@ pub fn use_disclosure_size(
     }
 }
 
-pub fn use_stable_id(custom_id: Option<Cow<'static, str>>) -> Cow<'static, str> {
-    let generated = use_hook(next_global_stable_id);
+#[derive(Clone)]
+struct StableIdCounter(Rc<Cell<u64>>);
 
-    custom_id.unwrap_or_else(|| Cow::Owned(generated.clone()))
+impl StableIdCounter {
+    fn next_id(&self) -> String {
+        let next = self.0.get();
+        self.0.set(next + 1);
+        format!("monoxus-{next}")
+    }
 }
 
-fn next_global_stable_id() -> String {
-    let next = NEXT_STABLE_ID.fetch_add(1, Ordering::Relaxed);
-    format!("monoxus-{next}")
+pub fn use_stable_id(custom_id: Option<Cow<'static, str>>) -> Cow<'static, str> {
+    let counter = use_root_context(|| StableIdCounter(Rc::new(Cell::new(0))));
+    let generated = use_hook(|| counter.next_id());
+
+    custom_id.unwrap_or_else(|| Cow::Owned(generated.clone()))
 }
 
 #[cfg(test)]

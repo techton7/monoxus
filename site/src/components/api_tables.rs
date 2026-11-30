@@ -150,6 +150,8 @@ pub fn PropsTable(props: PropsTableProps) -> Element {
                             class: "inline-flex items-center rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-foreground-alt",
                             "{secondary_props.len()}"
                         }
+                        // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+                        {()}
                     }
                     span {
                         class: "hidden truncate font-mono text-[11px] text-muted-foreground sm:inline",

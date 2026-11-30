@@ -28,23 +28,37 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: "site -> target"
           cache-on-failure: false
 
+      - name: Run site and worker tests
+        run: |
+          cargo test
+          node --test worker/*.test.ts
+
       - name: Install dioxus-cli
         run: cargo install dioxus-cli --version 0.8.0-alpha.3 --locked
 
-      - name: Build web bundle
-        run: dx build --release --platform web
+      - name: Build SSG web bundle
+        run: |
+          rm -rf target/dx/monoxus-site/release/web/public
+          dx build --release --platform web --ssg
 
       - name: Assemble release dist bundle
         run: |
           rm -rf dist
           mkdir -p dist
           cp -R target/dx/monoxus-site/release/web/public/. dist/
+          mv dist/404/index.html dist/404.html
+          rmdir dist/404
           cp -R public/. dist/
 
       - name: Verify export bundle

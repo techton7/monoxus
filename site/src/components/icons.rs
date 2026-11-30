@@ -1,12 +1,19 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::cell::Cell;
+use std::rc::Rc;
 
 use dioxus::prelude::*;
 
-static MARK_ID_COUNTER: AtomicUsize = AtomicUsize::new(0);
+#[derive(Clone)]
+struct MonoxusMarkIdCounter(Rc<Cell<usize>>);
 
 #[component]
 pub fn MonoxusMark(#[props(default = "h-5 w-5".to_string())] class: String) -> Element {
-    let instance_id = use_hook(|| MARK_ID_COUNTER.fetch_add(1, Ordering::Relaxed));
+    let counter = use_root_context(|| MonoxusMarkIdCounter(Rc::new(Cell::new(0))));
+    let instance_id = use_hook(|| {
+        let id = counter.0.get();
+        counter.0.set(id + 1);
+        id
+    });
     let clip_id = format!("monoxus-mark-horizontal-cut-{instance_id}");
     let mask_id = format!("monoxus-mark-strand-cutout-{instance_id}");
     let mask_url = format!("url(#{mask_id})");
@@ -16,6 +23,8 @@ pub fn MonoxusMark(#[props(default = "h-5 w-5".to_string())] class: String) -> E
     rsx! {
         svg {
             class: "{class}",
+            width: "20",
+            height: "20",
             view_box: "0 0 256 256",
             "aria-hidden": "true",
             defs {
@@ -69,6 +78,8 @@ pub fn SearchIcon(#[props(default = "h-4 w-4".to_string())] class: String) -> El
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -87,6 +98,8 @@ pub fn SunIcon(#[props(default = "h-4 w-4".to_string())] class: String) -> Eleme
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -112,6 +125,8 @@ pub fn MoonIcon(#[props(default = "h-4 w-4".to_string())] class: String) -> Elem
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -129,6 +144,8 @@ pub fn GithubIcon(#[props(default = "h-4 w-4".to_string())] class: String) -> El
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "currentColor",
             "aria-hidden": "true",
@@ -144,6 +161,8 @@ pub fn MenuIcon(#[props(default = "h-5 w-5".to_string())] class: String) -> Elem
     rsx! {
         svg {
             class: "{class}",
+            width: "20",
+            height: "20",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -163,6 +182,8 @@ pub fn CloseIcon(#[props(default = "h-4 w-4".to_string())] class: String) -> Ele
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -181,6 +202,8 @@ pub fn CopyIcon(#[props(default = "h-3.5 w-3.5".to_string())] class: String) -> 
     rsx! {
         svg {
             class: "{class}",
+            width: "14",
+            height: "14",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -199,6 +222,8 @@ pub fn CheckIcon(#[props(default = "h-3.5 w-3.5".to_string())] class: String) ->
     rsx! {
         svg {
             class: "{class}",
+            width: "14",
+            height: "14",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -216,6 +241,8 @@ pub fn ChevronDownIcon(#[props(default = "h-4 w-4".to_string())] class: String) 
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -233,6 +260,8 @@ pub fn ChevronRightIcon(#[props(default = "h-4 w-4".to_string())] class: String)
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -250,6 +279,8 @@ pub fn ChevronLeftIcon(#[props(default = "h-4 w-4".to_string())] class: String) 
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -267,6 +298,8 @@ pub fn InfoIcon(#[props(default = "h-3.5 w-3.5".to_string())] class: String) -> 
     rsx! {
         svg {
             class: "{class}",
+            width: "14",
+            height: "14",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -286,6 +319,8 @@ pub fn ExternalLinkIcon(#[props(default = "h-3.5 w-3.5".to_string())] class: Str
     rsx! {
         svg {
             class: "{class}",
+            width: "14",
+            height: "14",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -305,6 +340,8 @@ pub fn CodeIcon(#[props(default = "h-3.5 w-3.5".to_string())] class: String) -> 
     rsx! {
         svg {
             class: "{class}",
+            width: "14",
+            height: "14",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
@@ -323,6 +360,8 @@ pub fn FileTextIcon(#[props(default = "h-4 w-4".to_string())] class: String) -> 
     rsx! {
         svg {
             class: "{class}",
+            width: "16",
+            height: "16",
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",

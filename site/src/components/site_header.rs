@@ -104,11 +104,8 @@ pub fn SiteHeader() -> Element {
                         aria_label: if is_dark { "Switch to light mode" } else { "Switch to dark mode" },
                         title: if is_dark { "Switch to light mode" } else { "Switch to dark mode" },
                         class: "inline-flex h-9 w-9 items-center justify-center rounded-input border border-border-input bg-background-alt text-foreground-alt shadow-mini transition-colors hover:border-border-input-hover hover:text-foreground",
-                        if is_dark {
-                            SunIcon { class: "h-4 w-4" }
-                        } else {
-                            MoonIcon { class: "h-4 w-4" }
-                        }
+                        SunIcon { class: "hidden h-4 w-4 dark:block" }
+                        MoonIcon { class: "h-4 w-4 dark:hidden" }
                     }
 
                     Button {

@@ -4,7 +4,7 @@ use crate::api_schema::{component_to_markdown, find_component_doc};
 use crate::components::icons::CheckIcon;
 use crate::components::{
     ComponentPreview, CssVariablesTable, DataAttributesTable, DocPageHeader, DocPageShell,
-    KeyboardTable, PropsTable,
+    KeyboardTable, PageHead, PropsTable,
 };
 use crate::demos::demo_source;
 use crate::docs_data::{TocItem, highlighted_anatomy};
@@ -16,7 +16,11 @@ pub fn ComponentDocPage(slug: String) -> Element {
     let current_path = format!("/docs/components/{slug}");
     let Some(doc) = find_component_doc(&slug) else {
         return rsx! {
-            document::Title { "Component Not Found — Monoxus" }
+            PageHead {
+                title: "Component Not Found — Monoxus".to_string(),
+                description: format!("No component reference page exists for \"{slug}\" yet."),
+                robots: Some("noindex, follow".to_string()),
+            }
             DocPageShell {
                 toc: Vec::new(),
                 current_path,
@@ -85,7 +89,11 @@ pub fn ComponentDocPage(slug: String) -> Element {
     let highlighted_anatomy = highlighted_anatomy(doc.slug);
 
     rsx! {
-        document::Title { "{doc.title} — Monoxus" }
+        PageHead {
+            title: format!("{} — Monoxus", doc.title),
+            description: doc.description.to_string(),
+            canonical_path: Some(current_path.clone()),
+        }
         DocPageShell {
             toc,
             current_path,

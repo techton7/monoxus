@@ -38,7 +38,13 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
             // Live Interactive Preview Surface
             div {
                 class: "flex min-h-[320px] w-full items-center justify-center bg-zinc-50/80 p-6 sm:p-10 dark:bg-neutral-900/50",
-                {render_demo(&slug)}
+                for _ in std::iter::once(&slug) {
+                    div {
+                        key: "{slug}",
+                        class: "contents",
+                        {render_demo(&slug)}
+                    }
+                }
             }
 
             // Attached Expandable Code Tabs
@@ -114,6 +120,8 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                     },
                                 }
                             }
+                            // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+                            {()}
                         }
                     }
 

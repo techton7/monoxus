@@ -21,7 +21,11 @@ pub fn DocsLayout() -> Element {
                     class: "min-w-0 flex-1 py-8 lg:pl-8",
                     Outlet::<Route> {}
                 }
+                // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+                {()}
             }
+            // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+            {()}
         }
     }
 }
@@ -118,6 +122,8 @@ pub fn DocsPager(current_path: String) -> Element {
                     }
                 }
             }
+            // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+            {()}
         }
     }
 }

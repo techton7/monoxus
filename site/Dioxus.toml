@@ -1,6 +1,7 @@
 [application]
 name = "monoxus-site"
 asset_dir = "assets"
+public_dir = ""
 tailwind_input = "assets/input.css"
 tailwind_output = "assets/tailwind.css"
 

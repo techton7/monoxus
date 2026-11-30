@@ -1,5 +1,6 @@
 // Cloudflare Workers config for monoxus.com.
-// The site is a Dioxus WebAssembly SPA served as static assets from ./dist.
+// The site is pre-rendered with Dioxus SSG + WebAssembly hydration and served
+// as static assets from ./dist.
 // The edge worker in worker/index.ts only runs for paths in `run_worker_first`
 // (legacy/convenience redirects and `Accept: text/markdown` negotiation on
 // `/docs/*`); all other requests are served directly from `ASSETS`.
@@ -11,7 +12,7 @@
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS",
-		"not_found_handling": "single-page-application",
+		"not_found_handling": "404-page",
 		"html_handling": "drop-trailing-slash",
 		"run_worker_first": ["/docs", "/docs/*"]
 	},

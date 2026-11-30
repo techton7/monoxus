@@ -18,13 +18,38 @@ if [ -e "$DIST_DIR/_redirects" ]; then
   exit 1
 fi
 
+if [ -e "$DIST_DIR/404/index.html" ] || [ -d "$DIST_DIR/404" ]; then
+  echo "error: '$DIST_DIR/404' must not exist (move dist/404/index.html to dist/404.html and remove dist/404)" >&2
+  exit 1
+fi
+
 REQUIRED_FILES=(
   "index.html"
+  "404.html"
   "_headers"
   "llms.txt"
   "search-index.json"
-  "docs/overview/introduction.md"
+  "sitemap.xml"
+  "robots.txt"
 )
+
+HTML_ROUTES=(
+  "index.html"
+  "404.html"
+)
+
+STATIC_DOC_ROUTES=(
+  "docs/overview/introduction"
+  "docs/overview/getting-started"
+  "docs/overview/accessibility"
+  "docs/guides/styling"
+  "docs/guides/composition"
+)
+
+for route in "${STATIC_DOC_ROUTES[@]}"; do
+  REQUIRED_FILES+=("${route}.md" "${route}/index.html")
+  HTML_ROUTES+=("${route}/index.html")
+done
 
 if [ ! -f "$LLMS_FILE" ]; then
   echo "error: missing llms.txt to derive component export checks" >&2
@@ -34,7 +59,9 @@ fi
 component_count=0
 while IFS= read -r comp_md; do
   if [ -n "$comp_md" ]; then
-    REQUIRED_FILES+=("$comp_md")
+    comp_route="${comp_md%.md}"
+    REQUIRED_FILES+=("$comp_md" "${comp_route}/index.html")
+    HTML_ROUTES+=("${comp_route}/index.html")
     component_count=$((component_count + 1))
   fi
 done < <(grep -oE 'docs/components/[a-z0-9_-]+\.md' "$LLMS_FILE" | sort -u)
@@ -44,16 +71,61 @@ if [ "$component_count" -eq 0 ]; then
   exit 1
 fi
 
-missing=0
+errors=0
 for rel in "${REQUIRED_FILES[@]}"; do
   if [ ! -f "$DIST_DIR/$rel" ]; then
     echo "error: missing required export artifact '$DIST_DIR/$rel'" >&2
-    missing=1
+    errors=1
   fi
 done
 
-if [ "$missing" -ne 0 ]; then
+if [ "$errors" -ne 0 ]; then
   exit 1
 fi
 
-echo "check_export: verified ${#REQUIRED_FILES[@]} required artifacts ($component_count components) in '$DIST_DIR'"
+for rel in "${HTML_ROUTES[@]}"; do
+  html_file="$DIST_DIR/$rel"
+  flat_html="$(tr -d '\r\n' < "$html_file")"
+
+  if ! grep -qE '<html[^>]*lang="en"' <<< "$flat_html"; then
+    echo "error: '$html_file' is missing <html lang=\"en\">" >&2
+    errors=1
+  fi
+
+  if ! grep -q '<div id="main">' <<< "$flat_html"; then
+    echo "error: '$html_file' is missing <div id=\"main\">" >&2
+    errors=1
+  elif grep -qE '<div id="main">[[:space:]]*</div>' <<< "$flat_html"; then
+    echo "error: '$html_file' has an empty <div id=\"main\"></div> (SSG pre-render missing)" >&2
+    errors=1
+  fi
+
+  head_html="${flat_html%%</head>*}"
+  if ! grep -qE '<link[^>]*rel="stylesheet"[^>]*tailwind-[^"]*\.css|<link[^>]*tailwind-[^"]*\.css[^>]*rel="stylesheet"' <<< "$head_html"; then
+    echo "error: '$html_file' is missing static tailwind-*.css stylesheet link in <head>" >&2
+    errors=1
+  fi
+done
+
+check_single_asset() {
+  local pattern="$1"
+  local label="$2"
+  local matches=()
+  shopt -s nullglob
+  matches=("$DIST_DIR"/assets/$pattern)
+  shopt -u nullglob
+  if [ "${#matches[@]}" -ne 1 ]; then
+    echo "error: expected exactly 1 $label matching '$DIST_DIR/assets/$pattern', found ${#matches[@]}" >&2
+    errors=1
+  fi
+}
+
+check_single_asset "monoxus-site_bg-*.wasm" "hashed WASM binary"
+check_single_asset "monoxus-site-*.js" "hashed JS bundle"
+check_single_asset "tailwind-*.css" "hashed Tailwind stylesheet"
+
+if [ "$errors" -ne 0 ]; then
+  exit 1
+fi
+
+echo "check_export: verified ${#REQUIRED_FILES[@]} required artifacts (${#HTML_ROUTES[@]} pre-rendered HTML routes, $component_count components, 3 unique hashed assets) in '$DIST_DIR'"

@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::{DocPageHeader, DocPageShell};
+use crate::components::{DocPageHeader, DocPageShell, PageHead};
 use crate::docs_data::find_markdown_doc;
 use crate::routes::Route;
 
@@ -31,7 +31,11 @@ fn MarkdownDocView(section: String, slug: String) -> Element {
     let current_path = format!("/docs/{section}/{slug}");
     let Some(doc) = find_markdown_doc(&section, &slug) else {
         return rsx! {
-            document::Title { "Document Not Found — Monoxus" }
+            PageHead {
+                title: "Document Not Found — Monoxus".to_string(),
+                description: format!("No documentation page matched /docs/{section}/{slug}."),
+                robots: Some("noindex, follow".to_string()),
+            }
             DocPageShell {
                 toc: Vec::new(),
                 current_path,
@@ -53,7 +57,11 @@ fn MarkdownDocView(section: String, slug: String) -> Element {
     };
 
     rsx! {
-        document::Title { "{doc.title} — Monoxus" }
+        PageHead {
+            title: format!("{} — Monoxus", doc.title),
+            description: doc.description.to_string(),
+            canonical_path: Some(current_path.clone()),
+        }
         DocPageShell {
             toc: doc.toc.to_vec(),
             current_path,

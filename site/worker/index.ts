@@ -10,11 +10,27 @@
 
 import { resolveRedirect } from "./redirects.ts";
 
-interface Env {
+export interface Env {
 	ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
 const MARKDOWN_TYPES = ["text/markdown", "text/x-markdown"];
+
+function withVaryAccept(response: Response): Response {
+	const headers = new Headers(response.headers);
+	const existingVary = headers.get("Vary");
+	const hasAccept = existingVary
+		?.split(",")
+		.some((token) => token.trim().toLowerCase() === "accept");
+	if (!hasAccept) {
+		headers.append("Vary", "Accept");
+	}
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	});
+}
 
 const worker = {
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -28,33 +44,35 @@ const worker = {
 			});
 		}
 
-		if (
-			(request.method === "GET" || request.method === "HEAD") &&
-			url.pathname.startsWith("/docs/")
-		) {
+		const isDocsPath = url.pathname.startsWith("/docs/");
+
+		if ((request.method === "GET" || request.method === "HEAD") && isDocsPath) {
 			const accept = request.headers.get("accept") ?? "";
-			const lastSegment = url.pathname.slice(url.pathname.lastIndexOf("/") + 1);
+			const trimmedPath = url.pathname.replace(/\/+$/, "");
+			const lastSegment = trimmedPath.slice(trimmedPath.lastIndexOf("/") + 1);
 			const wantsMarkdown = MARKDOWN_TYPES.some((type) => accept.includes(type));
 
 			if (wantsMarkdown && lastSegment !== "" && !lastSegment.includes(".")) {
 				const markdownUrl = new URL(url);
-				markdownUrl.pathname = `${url.pathname.replace(/\/+$/, "")}.md`;
+				markdownUrl.pathname = `${trimmedPath}.md`;
 				const markdown = await env.ASSETS.fetch(new Request(markdownUrl, request));
-				if (markdown.ok) {
+				const contentType = markdown.headers.get("content-type")?.toLowerCase() ?? "";
+				if (markdown.ok && !contentType.includes("text/html")) {
 					const headers = new Headers(markdown.headers);
 					headers.set("Content-Type", "text/markdown; charset=utf-8");
-					if (!headers.get("Vary")?.toLowerCase().includes("accept")) {
-						headers.append("Vary", "Accept");
-					}
-					return new Response(markdown.body, {
-						status: markdown.status,
-						headers,
-					});
+					return withVaryAccept(
+						new Response(markdown.body, {
+							status: markdown.status,
+							statusText: markdown.statusText,
+							headers,
+						}),
+					);
 				}
 			}
 		}
 
-		return env.ASSETS.fetch(request);
+		const response = await env.ASSETS.fetch(request);
+		return isDocsPath ? withVaryAccept(response) : response;
 	},
 };
 

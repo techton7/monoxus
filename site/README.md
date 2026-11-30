@@ -12,9 +12,7 @@ Official documentation and interactive showcase website for [Monoxus](https://gi
 
 ### Repository Layout & `monoxus` Dependency
 
-`monoxus-site` lives in `monoxus/site/` as an excluded independent Cargo package. `site/Cargo.toml` pins the tagged release `monoxus-v0.2.0` from `https://github.com/techton7/monoxus.git`.
-
-To test unreleased local changes from the parent crate, add a temporary `.cargo/config.toml` patch override pointing `https://github.com/techton7/monoxus.git` to `..`.
+`monoxus-site` lives in `monoxus/site/` as an excluded independent Cargo package. `site/Cargo.toml` consumes the parent crate directly via `monoxus = { path = ".." }`, keeping local builds and CI aligned with core fixes.
 
 Run all site commands from the `site/` directory.
 
@@ -28,12 +26,12 @@ dx serve --platform web
 
 ```sh
 cargo test
-node --test worker/redirects.test.ts
+node --test worker/*.test.ts
 ```
 
 ## Cloudflare Workers Deployment (`monoxus.com`)
 
-The site builds as a static Dioxus WebAssembly SPA (`./dist`) fronted by a lightweight Cloudflare Worker (`worker/index.ts`) that handles `/docs` redirects and `Accept: text/markdown` content negotiation on `/docs/*`.
+The site builds as pre-rendered Dioxus SSG HTML + WebAssembly hydration static assets (`./dist`) fronted by a lightweight Cloudflare Worker (`worker/index.ts`) that handles `/docs` redirects and `Accept: text/markdown` content negotiation on `/docs/*`.
 
 ### CI/CD Secrets
 
@@ -45,9 +43,11 @@ Configure the following repository secrets in GitHub Actions for `.github/workfl
 ### Manual Build & Verify
 
 ```sh
-dx build --release --platform web
+rm -rf target/dx/monoxus-site/release/web/public
+dx build --release --platform web --ssg
 rm -rf dist && mkdir -p dist
 cp -R target/dx/monoxus-site/release/web/public/. dist/
+mv dist/404/index.html dist/404.html && rmdir dist/404
 cp -R public/. dist/
 ./scripts/check_export.sh
 npx wrangler deploy

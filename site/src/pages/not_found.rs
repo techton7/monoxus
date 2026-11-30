@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::SiteHeader;
+use crate::components::{PageHead, SiteHeader};
 use crate::routes::Route;
 
 /// Fallback 404 page for unmatched routes.
@@ -13,7 +13,11 @@ pub fn NotFound(segments: Vec<String>) -> Element {
     };
 
     rsx! {
-        document::Title { "404 — Monoxus" }
+        PageHead {
+            title: "404 — Page Not Found — Monoxus".to_string(),
+            description: format!("No documentation or component route exists at {path}."),
+            robots: Some("noindex, follow".to_string()),
+        }
         div {
             class: "min-h-screen bg-background text-foreground",
             SiteHeader {}
@@ -47,6 +51,8 @@ pub fn NotFound(segments: Vec<String>) -> Element {
                     }
                 }
             }
+            // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+            {()}
         }
     }
 }

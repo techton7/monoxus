@@ -13,7 +13,7 @@ use monoxus::switch::{SwitchRoot, SwitchThumb};
 use monoxus::tabs::{TabsContent, TabsList, TabsRoot, TabsTrigger};
 use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger};
 
-use crate::components::SiteHeader;
+use crate::components::{PageHead, SiteHeader};
 use crate::components::icons::{ChevronDownIcon, ChevronRightIcon, CloseIcon};
 use crate::routes::Route;
 
@@ -21,7 +21,11 @@ use crate::routes::Route;
 #[component]
 pub fn Home() -> Element {
     rsx! {
-        document::Title { "Monoxus — Headless Primitives for Dioxus" }
+        PageHead {
+            title: "Monoxus — Headless Primitives for Dioxus".to_string(),
+            description: "Unstyled, WAI-ARIA compliant UI primitives for Dioxus built in Rust. Write your markup and state once—run identically across Web (WASM) and Blitz Native.".to_string(),
+            canonical_path: Some("/".to_string()),
+        }
         div {
             class: "min-h-screen bg-background text-foreground",
             SiteHeader {}
@@ -116,6 +120,8 @@ pub fn Home() -> Element {
                     }
                 }
             }
+            // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+            {()}
         }
     }
 }

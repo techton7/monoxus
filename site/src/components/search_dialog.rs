@@ -24,8 +24,17 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
         use std::{cell::RefCell, rc::Rc};
         use wasm_bindgen::{JsCast, closure::Closure};
 
-        let listener_slot = use_hook(|| Rc::new(RefCell::new(None::<Closure<dyn FnMut(web_sys::KeyboardEvent)>>)));
-        if listener_slot.borrow().is_none() {
+        let listener_slot = use_hook(|| {
+            Rc::new(RefCell::new(
+                None::<Closure<dyn FnMut(web_sys::KeyboardEvent)>>,
+            ))
+        });
+
+        let register_slot = listener_slot.clone();
+        use_effect(move || {
+            if register_slot.borrow().is_some() {
+                return;
+            }
             let mut open_sig = open;
             let cb = Closure::wrap(Box::new(move |evt: web_sys::KeyboardEvent| {
                 let key = evt.key();
@@ -53,8 +62,8 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                     cb.as_ref().unchecked_ref(),
                 );
             }
-            *listener_slot.borrow_mut() = Some(cb);
-        }
+            *register_slot.borrow_mut() = Some(cb);
+        });
 
         let cleanup_slot = listener_slot.clone();
         use_drop(move || {
@@ -208,6 +217,8 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                                                             "{entry.description}"
                                                         }
                                                     }
+                                                    // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
+                                                    {()}
                                                 }
                                             }
                                         }

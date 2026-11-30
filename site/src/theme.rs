@@ -32,12 +32,16 @@ impl ThemeMode {
 }
 
 /// Shared context holding the active theme signal.
+///
+/// Stored as `Option<ThemeMode>` so SSR and initial WASM hydration frame 0 both evaluate
+/// identically (`None` -> `ThemeMode::Light`, `is_dark() == false`) before post-hydration
+/// `use_effect` resolves the browser's `localStorage` / `prefers-color-scheme` preference.
 #[derive(Clone, Copy)]
-pub struct ThemeContext(pub Signal<ThemeMode>);
+pub struct ThemeContext(pub Signal<Option<ThemeMode>>);
 
 impl ThemeContext {
     pub fn mode(&self) -> ThemeMode {
-        (self.0)()
+        (self.0)().unwrap_or(ThemeMode::Light)
     }
 
     pub fn is_dark(&self) -> bool {
@@ -46,22 +50,37 @@ impl ThemeContext {
 
     #[allow(dead_code)]
     pub fn set(&mut self, mode: ThemeMode) {
-        self.0.set(mode);
+        self.0.set(Some(mode));
+        apply_theme_class_to_dom(mode);
+        persist_theme_to_storage(mode);
     }
 
     pub fn toggle(&mut self) {
-        let next = self.mode().toggle();
-        self.0.set(next);
+        let current = (self.0)().unwrap_or_else(read_initial_theme);
+        let next = current.toggle();
+        self.set(next);
     }
 }
 
 /// Provides light/dark theme state synchronized with `localStorage` and `<html>` `.dark`.
 #[component]
 pub fn ThemeProvider(children: Element) -> Element {
-    let theme_signal = use_signal(read_initial_theme);
+    #[allow(unused_mut)]
+    let mut theme_signal: Signal<Option<ThemeMode>> = use_signal(|| None);
 
     use_effect(move || {
-        apply_theme_to_dom(theme_signal());
+        #[cfg(target_arch = "wasm32")]
+        {
+            match theme_signal() {
+                None => {
+                    let initial = read_initial_theme();
+                    theme_signal.set(Some(initial));
+                }
+                Some(mode) => {
+                    apply_theme_class_to_dom(mode);
+                }
+            }
+        }
     });
 
     use_context_provider(|| ThemeContext(theme_signal));
@@ -112,7 +131,7 @@ fn read_initial_theme() -> ThemeMode {
     ThemeMode::Light
 }
 
-fn apply_theme_to_dom(mode: ThemeMode) {
+fn apply_theme_class_to_dom(mode: ThemeMode) {
     #[cfg(target_arch = "wasm32")]
     {
         if let Some(window) = web_sys::window() {
@@ -126,6 +145,18 @@ fn apply_theme_to_dom(mode: ThemeMode) {
                     }
                 }
             }
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = mode;
+    }
+}
+
+fn persist_theme_to_storage(mode: ThemeMode) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        if let Some(window) = web_sys::window() {
             if let Ok(Some(storage)) = window.local_storage() {
                 let _ = storage.set_item(THEME_STORAGE_KEY, mode.as_str());
             }

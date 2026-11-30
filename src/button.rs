@@ -1,10 +1,4 @@
-use std::{
-    future::Future,
-    pin::Pin,
-    rc::Rc,
-    sync::atomic::{AtomicU64, Ordering},
-    time::Duration,
-};
+use std::{cell::Cell, future::Future, pin::Pin, rc::Rc, time::Duration};
 
 use dioxus::{core::AttributeValue, prelude::*};
 use ui_sdk::agent::{ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, SnapshotValue};
@@ -26,8 +20,18 @@ use crate::{
 
 pub use ui_sdk::button::*;
 
-static NEXT_AGENT_BUTTON_ID: AtomicU64 = AtomicU64::new(1);
 const PENDING_ANNOUNCEMENT_DELAY: Duration = Duration::from_millis(1000);
+
+#[derive(Clone)]
+struct AgentButtonIdCounter(Rc<Cell<u64>>);
+
+impl AgentButtonIdCounter {
+    fn next_id(&self) -> String {
+        let next = self.0.get();
+        self.0.set(next + 1);
+        format!("monoxus-button-{next}")
+    }
+}
 
 /// Zero-overhead `Copy` handle for coordinating an async button action with
 /// double-submit guarding and unmount cancellation safety (`S2-LD-09`).
@@ -300,7 +304,9 @@ pub fn Button(props: ButtonProps) -> Element {
     });
 
     // Allocate a stable DOM id only when inside <AgentProvider> and caller omitted `id`.
+    // Counter retrieval and fallback slot hooks are hoisted unconditionally to uphold Rules of Hooks.
     let has_agent_bridge = use_agent_bridge().is_some();
+    let button_id_counter = use_root_context(|| AgentButtonIdCounter(Rc::new(Cell::new(0))));
     let mut auto_dom_id = use_hook(|| CopyValue::new(Option::<String>::None));
     let effective_id = if props.id.is_some() {
         props.id.clone()
@@ -309,10 +315,7 @@ pub fn Button(props: ButtonProps) -> Element {
         match existing {
             Some(id) => Some(id),
             None => {
-                let id = format!(
-                    "monoxus-button-{}",
-                    NEXT_AGENT_BUTTON_ID.fetch_add(1, Ordering::Relaxed)
-                );
+                let id = button_id_counter.next_id();
                 auto_dom_id.set(Some(id.clone()));
                 Some(id)
             }

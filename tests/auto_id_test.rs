@@ -8,20 +8,23 @@
 //! - `FM-AID-3`: Dual repeatable `DialogClose` and `PopoverClose` DOM uniqueness, explicit `id`
 //!   override, and close + trigger focus restoration.
 
-use std::{cell::RefCell, collections::HashSet, rc::Rc};
+use std::{borrow::Cow, cell::RefCell, collections::HashSet, rc::Rc};
 
-use dioxus::prelude::*;
+use dioxus::{core::AttributeValue, prelude::*};
 use monoxus::{
     accordion::{
         AccordionContent, AccordionContext, AccordionHeader, AccordionItem, AccordionRoot,
         AccordionTrigger,
     },
+    agent::AgentProvider,
     alert_dialog::AlertDialogRoot,
+    button::Button,
     collapsible::{CollapsibleContent, CollapsibleContext, CollapsibleRoot, CollapsibleTrigger},
     dialog::{
         DialogClose, DialogContent, DialogContext, DialogDescription, DialogOverlay, DialogPortal,
         DialogRoot, DialogTitle, DialogTrigger,
     },
+    foundation::shared::use_stable_id,
     popover::{PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger},
     scroll_area::{
         ScrollAreaContext, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport,
@@ -217,6 +220,205 @@ fn fm_aid_2_vdom_custom_id_precedence() {
             "{label} fell back to monoxus-* despite explicit id: got '{id}'"
         );
     }
+}
+
+#[test]
+fn fm_aid_4_per_vdom_stable_id_sequence_determinism() {
+    #[component]
+    fn StableIdSequenceProbe(sink: CollectedIds) -> Element {
+        let a = use_stable_id(None);
+        let b = use_stable_id(None);
+        let c = use_stable_id(None);
+        sink.record("id-0", a.as_ref());
+        sink.record("id-1", b.as_ref());
+        sink.record("id-2", c.as_ref());
+        rsx! {
+            AccordionRoot { AccordionIdProbe { label: "accordion".to_string(), sink: sink.clone() } }
+            DialogRoot { DialogIdProbe { label: "dialog".to_string(), sink } }
+        }
+    }
+
+    fn render_fresh_vdom() -> Vec<(String, String)> {
+        let sink = CollectedIds::default();
+        let mut dom = VirtualDom::new_with_props(
+            |sink: CollectedIds| rsx! { StableIdSequenceProbe { sink } },
+            sink.clone(),
+        );
+        dom.rebuild_in_place();
+        sink.entries()
+    }
+
+    let first_run = render_fresh_vdom();
+    let second_run = render_fresh_vdom();
+
+    assert_eq!(
+        first_run, second_run,
+        "separate VirtualDom instances must emit identical monoxus-* ID sequences"
+    );
+    assert_eq!(first_run[0], ("id-0".to_string(), "monoxus-0".to_string()));
+    assert_eq!(first_run[1], ("id-1".to_string(), "monoxus-1".to_string()));
+    assert_eq!(first_run[2], ("id-2".to_string(), "monoxus-2".to_string()));
+
+    // Verify `Some` <-> `None` prop transitions keep the initial fallback ID stable.
+    #[derive(Clone, PartialEq, Props)]
+    struct ToggleProbeProps {
+        signal_slot: Rc<RefCell<Option<Signal<Option<Cow<'static, str>>>>>>,
+        observed: Rc<RefCell<Vec<String>>>,
+    }
+
+    #[component]
+    fn StableIdToggleProbe(props: ToggleProbeProps) -> Element {
+        let custom = use_signal(|| Option::<Cow<'static, str>>::None);
+        *props.signal_slot.borrow_mut() = Some(custom);
+        let resolved = use_stable_id(custom());
+        props.observed.borrow_mut().push(resolved.into_owned());
+        rsx! {}
+    }
+
+    let signal_slot = Rc::new(RefCell::new(None));
+    let observed = Rc::new(RefCell::new(Vec::new()));
+    let mut toggle_dom = VirtualDom::new_with_props(
+        StableIdToggleProbe,
+        ToggleProbeProps {
+            signal_slot: Rc::clone(&signal_slot),
+            observed: Rc::clone(&observed),
+        },
+    );
+    toggle_dom.rebuild_in_place();
+
+    let mut sig = signal_slot
+        .borrow()
+        .expect("StableIdToggleProbe should expose signal");
+    sig.set(Some(Cow::Borrowed("custom")));
+    toggle_dom.render_immediate(&mut dioxus::core::NoOpMutations);
+    sig.set(None);
+    toggle_dom.render_immediate(&mut dioxus::core::NoOpMutations);
+
+    assert_eq!(
+        *observed.borrow(),
+        vec![
+            "monoxus-0".to_string(),
+            "custom".to_string(),
+            "monoxus-0".to_string(),
+        ]
+    );
+}
+
+#[test]
+fn fm_aid_5_button_agent_id_determinism_and_prop_toggle_hook_safety() {
+    fn extract_id_attr(attrs: &[Attribute]) -> Option<String> {
+        attrs.iter().find_map(|attr| {
+            if attr.name == "id" {
+                match &attr.value {
+                    AttributeValue::Text(s) => Some(s.clone()),
+                    _ => None,
+                }
+            } else {
+                None
+            }
+        })
+    }
+
+    fn render_agent_buttons() -> Vec<Option<String>> {
+        let captured = Rc::new(RefCell::new(Vec::<Option<String>>::new()));
+        let mut dom = VirtualDom::new_with_props(
+            |captured: Rc<RefCell<Vec<Option<String>>>>| {
+                let first_capture = Rc::clone(&captured);
+                let second_capture = Rc::clone(&captured);
+                rsx! {
+                    AgentProvider {
+                        Button {
+                            child: Callback::new(move |attrs: Vec<Attribute>| {
+                                first_capture.borrow_mut().push(extract_id_attr(&attrs));
+                                rsx! { button { ..attrs, "First" } }
+                            }),
+                            "First"
+                        }
+                        Button {
+                            child: Callback::new(move |attrs: Vec<Attribute>| {
+                                second_capture.borrow_mut().push(extract_id_attr(&attrs));
+                                rsx! { button { ..attrs, "Second" } }
+                            }),
+                            "Second"
+                        }
+                    }
+                }
+            },
+            Rc::clone(&captured),
+        );
+        dom.rebuild_in_place();
+        captured.borrow().clone()
+    }
+
+    let first_vdom_ids = render_agent_buttons();
+    let second_vdom_ids = render_agent_buttons();
+
+    assert_eq!(
+        first_vdom_ids,
+        vec![
+            Some("monoxus-button-0".to_string()),
+            Some("monoxus-button-1".to_string()),
+        ]
+    );
+    assert_eq!(
+        first_vdom_ids, second_vdom_ids,
+        "Button agent IDs must reset cleanly across separate VirtualDom instances"
+    );
+
+    // Toggling `props.id` across `None -> Some("custom") -> None` inside `<AgentProvider>`
+    // must not violate Rules of Hooks and must preserve the initial fallback ID.
+    #[derive(Clone, PartialEq, Props)]
+    struct ButtonToggleProps {
+        id_signal: Rc<RefCell<Option<Signal<Option<String>>>>>,
+        observed_ids: Rc<RefCell<Vec<Option<String>>>>,
+    }
+
+    #[component]
+    fn ButtonIdToggleHarness(props: ButtonToggleProps) -> Element {
+        let custom_id = use_signal(|| Option::<String>::None);
+        *props.id_signal.borrow_mut() = Some(custom_id);
+        let observed = Rc::clone(&props.observed_ids);
+        rsx! {
+            AgentProvider {
+                Button {
+                    id: custom_id(),
+                    child: Callback::new(move |attrs: Vec<Attribute>| {
+                        observed.borrow_mut().push(extract_id_attr(&attrs));
+                        rsx! { button { ..attrs, "Toggle" } }
+                    }),
+                    "Toggle"
+                }
+            }
+        }
+    }
+
+    let id_signal = Rc::new(RefCell::new(None));
+    let observed_ids = Rc::new(RefCell::new(Vec::new()));
+    let mut dom = VirtualDom::new_with_props(
+        ButtonIdToggleHarness,
+        ButtonToggleProps {
+            id_signal: Rc::clone(&id_signal),
+            observed_ids: Rc::clone(&observed_ids),
+        },
+    );
+    dom.rebuild_in_place();
+
+    let mut sig = id_signal
+        .borrow()
+        .expect("ButtonIdToggleHarness should expose id signal");
+    sig.set(Some("custom".to_string()));
+    dom.render_immediate(&mut dioxus::core::NoOpMutations);
+    sig.set(None);
+    dom.render_immediate(&mut dioxus::core::NoOpMutations);
+
+    assert_eq!(
+        *observed_ids.borrow(),
+        vec![
+            Some("monoxus-button-0".to_string()),
+            Some("custom".to_string()),
+            Some("monoxus-button-0".to_string()),
+        ]
+    );
 }
 
 #[cfg(feature = "native")]
