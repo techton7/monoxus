@@ -1,5 +1,5 @@
-use super::icons::{BellIcon, SearchIcon, SettingsIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Bell, Search, Settings};
 use monoxus::button::ButtonType;
 use monoxus::{AccessibleIcon, Button};
 
@@ -19,7 +19,7 @@ pub fn AccessibleIconDemo() -> Element {
                     AccessibleIcon {
                         label: "Search",
                         child: move |props: Vec<Attribute>| rsx! {
-                            SearchIcon { class: "h-4 w-4", attributes: props }
+                            Search { class: "h-4 w-4", attributes: props }
                         },
                     }
                 }
@@ -30,7 +30,7 @@ pub fn AccessibleIconDemo() -> Element {
                     AccessibleIcon {
                         label: "Notifications",
                         child: move |props: Vec<Attribute>| rsx! {
-                            BellIcon { class: "h-4 w-4", attributes: props }
+                            Bell { class: "h-4 w-4", attributes: props }
                         },
                     }
                 }
@@ -41,7 +41,7 @@ pub fn AccessibleIconDemo() -> Element {
                     AccessibleIcon {
                         label: "Settings",
                         child: move |props: Vec<Attribute>| rsx! {
-                            SettingsIcon { class: "h-4 w-4", attributes: props }
+                            Settings { class: "h-4 w-4", attributes: props }
                         },
                     }
                 }

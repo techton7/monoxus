@@ -991,6 +991,7 @@ impl ComboboxRuntime {
             ComboboxMode::Single => {
                 let current = self.value_untracked();
                 let is_val_controlled = self.state.value_ctl.is_controlled();
+                let is_input_controlled = self.state.input_value_ctl.is_controlled();
                 let outcome = apply_single_toggle(
                     current.as_deref(),
                     target_value,
@@ -1006,10 +1007,11 @@ impl ComboboxRuntime {
                 if change_outcome.is_canceled() {
                     return change_outcome;
                 }
-                let accepted = !outcome.changed
+                let should_sync_input = !outcome.changed
                     || !is_val_controlled
+                    || is_input_controlled
                     || self.value_untracked() == outcome.next_value;
-                if accepted && let Some(next_input) = outcome.next_input_value {
+                if should_sync_input && let Some(next_input) = outcome.next_input_value {
                     let _ = self.set_input_value_with_context(next_input, true, ctx);
                 }
                 if outcome.should_close {
@@ -1020,6 +1022,7 @@ impl ComboboxRuntime {
             ComboboxMode::Multiple => {
                 let current = self.values_untracked();
                 let is_vals_controlled = self.state.values_ctl.is_controlled();
+                let is_input_controlled = self.state.input_value_ctl.is_controlled();
                 let outcome =
                     apply_multiple_toggle(&current, target_value, &label, self.clear_on_deselect());
                 let change_outcome = if outcome.changed {
@@ -1030,10 +1033,11 @@ impl ComboboxRuntime {
                 if change_outcome.is_canceled() {
                     return change_outcome;
                 }
-                let accepted = !outcome.changed
+                let should_sync_input = !outcome.changed
                     || !is_vals_controlled
+                    || is_input_controlled
                     || self.values_untracked() == outcome.next_values;
-                if accepted && let Some(next_input) = outcome.next_input_value {
+                if should_sync_input && let Some(next_input) = outcome.next_input_value {
                     let _ = self.set_input_value_with_context(next_input, true, ctx);
                 }
                 change_outcome
@@ -1194,7 +1198,9 @@ impl ComboboxRuntime {
     }
 
     pub fn handle_form_reset(&self) {
-        let accepted = match self.mode_untracked() {
+        let reset_ctx = ChangeContext::new(ChangeReason::Selection, ChangeSource::Mouse);
+        let is_input_controlled = self.state.input_value_ctl.is_controlled();
+        let should_sync_input = match self.mode_untracked() {
             ComboboxMode::Single => {
                 let is_val_controlled = self.state.value_ctl.is_controlled();
                 let default_val = self
@@ -1203,8 +1209,11 @@ impl ComboboxRuntime {
                     .try_peek()
                     .ok()
                     .and_then(|g| g.clone());
-                self.set_value(default_val.clone());
-                !is_val_controlled || self.value_untracked() == default_val
+                let change_outcome = self.set_value_with_context(default_val.clone(), reset_ctx);
+                !change_outcome.is_canceled()
+                    && (!is_val_controlled
+                        || is_input_controlled
+                        || self.value_untracked() == default_val)
             }
             ComboboxMode::Multiple => {
                 let is_vals_controlled = self.state.values_ctl.is_controlled();
@@ -1214,11 +1223,14 @@ impl ComboboxRuntime {
                     .try_peek()
                     .map(|g| g.clone())
                     .unwrap_or_default();
-                self.set_values(default_vals.clone());
-                !is_vals_controlled || self.values_untracked() == default_vals
+                let change_outcome = self.set_values_with_context(default_vals.clone(), reset_ctx);
+                !change_outcome.is_canceled()
+                    && (!is_vals_controlled
+                        || is_input_controlled
+                        || self.values_untracked() == default_vals)
             }
         };
-        if accepted {
+        if should_sync_input {
             let default_input = self
                 .state
                 .default_input_value_initial

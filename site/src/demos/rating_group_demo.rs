@@ -1,5 +1,5 @@
-use super::icons::StarIcon;
 use dioxus::prelude::*;
+use dioxus_icons::lucide::Star;
 use monoxus::rating_group::{RatingGroupItemData, RatingGroupItemState};
 use monoxus::RatingGroup;
 
@@ -23,20 +23,20 @@ pub fn RatingGroupDemo() -> Element {
                             class: "relative inline-flex h-7 w-7 cursor-pointer items-center justify-center text-xl leading-none select-none transition-transform hover:scale-105",
                             match item.state {
                                 RatingGroupItemState::Active => rsx! {
-                                    StarIcon { filled: true, class: "h-5 w-5 text-foreground" }
+                                    Star { class: "h-5 w-5 text-foreground", fill: "currentColor", "aria-hidden": "true" }
                                 },
                                 RatingGroupItemState::Partial => rsx! {
                                     span { class: "relative inline-flex h-5 w-5 text-muted-foreground/35",
-                                        StarIcon { filled: true, class: "h-5 w-5" }
+                                        Star { class: "h-5 w-5", fill: "currentColor", "aria-hidden": "true" }
                                         span {
                                             class: "absolute inset-0 overflow-hidden text-foreground",
                                             style: "width: 50%;",
-                                            StarIcon { filled: true, class: "h-5 w-5 shrink-0" }
+                                            Star { class: "h-5 w-5 shrink-0", fill: "currentColor", "aria-hidden": "true" }
                                         }
                                     }
                                 },
                                 RatingGroupItemState::Inactive => rsx! {
-                                    StarIcon { filled: true, class: "h-5 w-5 text-muted-foreground/35" }
+                                    Star { class: "h-5 w-5 text-muted-foreground/35", fill: "currentColor", "aria-hidden": "true" }
                                 },
                             }
                         }

@@ -184,26 +184,6 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
     );
     let input_value_sig = input_value_ctl.signal();
 
-    // Sync uncontrolled `input_value` when controlled `props.value` updates on re-render.
-    let mut prev_controlled_val = use_hook(|| CopyValue::new(props.value.clone().flatten()));
-    if let Some(ref ext_val) = props.value {
-        let changed = prev_controlled_val
-            .try_read()
-            .is_ok_and(|prev| prev.as_ref() != ext_val.as_ref());
-        if changed {
-            prev_controlled_val.set(ext_val.clone());
-            if !input_value_ctl.is_controlled() {
-                if let Some(v) = ext_val {
-                    if let Some(item) = props.items.iter().find(|i| &i.value == v) {
-                        input_value_ctl.set(item.label.clone());
-                    }
-                } else {
-                    input_value_ctl.set(String::new());
-                }
-            }
-        }
-    }
-
     // 4B D-4: Reactive config signals synced on every render (zero mount-time snapshot).
     let mut mode_sig = use_signal(|| props.mode);
     sync_signal(&mut mode_sig, props.mode);
@@ -253,6 +233,38 @@ pub fn ComboboxRoot(props: ComboboxRootProps) -> Element {
         reg.seed_items(&props.items);
         reg
     });
+
+    // Sync uncontrolled `input_value` when controlled `props.value` updates on re-render,
+    // falling back to the declarative item `registry` when `props.items` does not contain `v`.
+    let mut prev_controlled_val = use_hook(|| CopyValue::new(props.value.clone().flatten()));
+    if let Some(ref ext_val) = props.value {
+        let changed = prev_controlled_val
+            .try_read()
+            .is_ok_and(|prev| prev.as_ref() != ext_val.as_ref());
+        if changed {
+            prev_controlled_val.set(ext_val.clone());
+            if !input_value_ctl.is_controlled() {
+                if let Some(v) = ext_val {
+                    let resolved_label = props
+                        .items
+                        .iter()
+                        .find(|i| &i.value == v)
+                        .map(|i| i.label.clone())
+                        .or_else(|| {
+                            registry
+                                .try_peek()
+                                .ok()
+                                .and_then(|r| r.label_for(v).map(str::to_owned))
+                        });
+                    if let Some(label) = resolved_label {
+                        input_value_ctl.set(label);
+                    }
+                } else {
+                    input_value_ctl.set(String::new());
+                }
+            }
+        }
+    }
     let registry_version = use_signal(|| 0_u64);
     let pressed_item = use_signal(|| None);
     let suppress_next_click = use_signal(|| false);

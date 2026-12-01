@@ -245,11 +245,7 @@ pub fn part_display_name(doc: &ComponentDoc, part: &PartDoc) -> String {
     }
 }
 
-pub fn component_to_markdown(
-    doc: &ComponentDoc,
-    demo_source: &str,
-    icons_source: Option<&str>,
-) -> String {
+pub fn component_to_markdown(doc: &ComponentDoc, demo_source: &str) -> String {
     let mut md = String::new();
     md.push_str(&format!("# {}\n\n", doc.title));
     md.push_str(&format!("{}\n\n", doc.description));
@@ -270,14 +266,6 @@ pub fn component_to_markdown(
         md.push_str("## Example\n\n```rust\n");
         md.push_str(demo_source.trim());
         md.push_str("\n```\n\n");
-    }
-
-    if let Some(icons) = icons_source {
-        if !icons.trim().is_empty() {
-            md.push_str("### icons.rs\n\n```rust\n");
-            md.push_str(icons.trim());
-            md.push_str("\n```\n\n");
-        }
     }
 
     md.push_str("## Anatomy\n\n```rust\n");

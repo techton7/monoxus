@@ -1,5 +1,5 @@
-use super::icons::ChevronDownIcon;
 use dioxus::prelude::*;
+use dioxus_icons::lucide::ChevronDown;
 use monoxus::accordion::AccordionMode;
 use monoxus::Accordion;
 
@@ -41,7 +41,7 @@ pub fn AccordionDemo() -> Element {
                         Accordion::Trigger {
                             class: "flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted/50",
                             span { "{title}" }
-                            ChevronDownIcon { class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" }
+                            ChevronDown { class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180", "aria-hidden": "true" }
                         }
                     }
 

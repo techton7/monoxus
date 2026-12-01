@@ -1,5 +1,5 @@
-use super::icons::{CheckIcon, ChevronDownIcon, ChevronRightIcon, DotIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, ChevronDown, ChevronRight, Circle};
 use monoxus::foundation::overlay::{PlacementAlign, PlacementSide};
 use monoxus::menu::CheckedState;
 use monoxus::DropdownMenu;
@@ -19,7 +19,7 @@ pub fn DropdownMenuDemo() -> Element {
             DropdownMenu::Trigger {
                 class: "inline-flex h-10 items-center gap-2 rounded-button border border-border-input bg-background px-4 text-sm font-medium text-foreground shadow-mini transition-colors hover:bg-muted data-[state=open]:bg-muted",
                 span { "Workspace" }
-                ChevronDownIcon { class: "h-4 w-4 text-muted-foreground" }
+                ChevronDown { class: "h-4 w-4 text-muted-foreground", "aria-hidden": "true" }
             }
 
             DropdownMenu::Portal {
@@ -51,7 +51,7 @@ pub fn DropdownMenuDemo() -> Element {
                         DropdownMenu::SubTrigger {
                             class: "flex cursor-default select-none items-center justify-between rounded-button px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-muted data-[state=open]:bg-muted",
                             span { "Invite members" }
-                            ChevronRightIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
+                            ChevronRight { class: "h-3.5 w-3.5 text-muted-foreground", "aria-hidden": "true" }
                         }
                         DropdownMenu::Portal {
                             DropdownMenu::SubContent {
@@ -72,7 +72,7 @@ pub fn DropdownMenuDemo() -> Element {
                         close_on_select: false,
                         class: CHOICE_CLASS,
                         span { class: "inline-flex w-4 items-center justify-center",
-                            DropdownMenu::ItemIndicator { CheckIcon { class: "h-3.5 w-3.5" } }
+                            DropdownMenu::ItemIndicator { Check { class: "h-3.5 w-3.5", "aria-hidden": "true" } }
                         }
                         "Show minimap"
                     }
@@ -88,7 +88,7 @@ pub fn DropdownMenuDemo() -> Element {
                                 value: val,
                                 class: CHOICE_CLASS,
                                 span { class: "inline-flex w-4 items-center justify-center",
-                                    DropdownMenu::ItemIndicator { DotIcon { class: "h-3 w-3" } }
+                                    DropdownMenu::ItemIndicator { Circle { class: "h-2 w-2 fill-current", "aria-hidden": "true" } }
                                 }
                                 "{label}"
                             }

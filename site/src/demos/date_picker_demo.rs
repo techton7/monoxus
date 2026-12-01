@@ -1,5 +1,5 @@
-use super::icons::{ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronDown, ChevronLeft, ChevronRight};
 use monoxus::calendar::CalendarSnapshot;
 use monoxus::date_field::DateFieldSegmentItem;
 use monoxus::foundation::date_time::{CalendarDate, DateValue};
@@ -21,7 +21,7 @@ pub fn DatePickerDemo() -> Element {
                     "Launch date"
                 }
 
-                div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini focus-within:border-foreground",
+                div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini transition-colors hover:border-border-input-hover focus-within:border-border-input-hover focus-within:shadow-date-field-focus",
                     DatePicker::Input {
                         class: "inline-flex items-center",
                         render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
@@ -30,14 +30,14 @@ pub fn DatePickerDemo() -> Element {
                                     key: "{seg.index}",
                                     part: seg.kind(),
                                     index: Some(seg.index),
-                                    class: "rounded px-0.5 py-0.5 tabular-nums outline-none focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:px-0.5 data-[segment=literal]:text-muted-foreground",
+                                    class: "rounded px-0.5 py-0.5 tabular-nums outline-none hover:bg-muted focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:px-0.5 data-[segment=literal]:text-muted-foreground data-[segment=literal]:hover:bg-transparent",
                                 }
                             }
                         }
                     }
                     DatePicker::Trigger {
                         class: "ml-1 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
-                        ChevronDownIcon { class: "h-4 w-4" }
+                        ChevronDown { class: "h-4 w-4", "aria-hidden": "true" }
                     }
                 }
             }
@@ -51,9 +51,9 @@ pub fn DatePickerDemo() -> Element {
                         render_children: move |snap: CalendarSnapshot| rsx! {
                             DatePicker::Header {
                                 class: "mb-3 flex items-center justify-between gap-2",
-                                DatePicker::PrevButton { class: NAV_BTN_CLASS, ChevronLeftIcon { class: "h-4 w-4" } }
+                                DatePicker::PrevButton { class: NAV_BTN_CLASS, ChevronLeft { class: "h-4 w-4", "aria-hidden": "true" } }
                                 DatePicker::Heading { class: "text-sm font-medium text-foreground" }
-                                DatePicker::NextButton { class: NAV_BTN_CLASS, ChevronRightIcon { class: "h-4 w-4" } }
+                                DatePicker::NextButton { class: NAV_BTN_CLASS, ChevronRight { class: "h-4 w-4", "aria-hidden": "true" } }
                             }
 
                             for (month_idx, month) in snap.months.iter().enumerate() {

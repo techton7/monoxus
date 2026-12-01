@@ -1,11 +1,11 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::Info;
 use monoxus::Popover;
 use monoxus::foundation::overlay::PlacementSide;
 
 use crate::api_schema::{
     CssVarDoc, DataAttrDoc, KeyboardDoc, PropDoc, is_fragment_part, lookup_type_definition,
 };
-use crate::components::icons::InfoIcon;
 
 #[derive(Props, Clone, PartialEq)]
 pub struct PropsTableProps {
@@ -60,7 +60,7 @@ fn render_props_table(part_name: &'static str, rows: &'static [PropDoc]) -> Elem
                                                 Popover::Trigger {
                                                     class: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                                                     span { class: "sr-only", "Type definition for {prop.name}" }
-                                                    InfoIcon { class: "h-3.5 w-3.5" }
+                                                    Info { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                                 }
                                                 Popover::Portal {
                                                     Popover::Content {
@@ -73,7 +73,7 @@ fn render_props_table(part_name: &'static str, rows: &'static [PropDoc]) -> Elem
                                                         }
                                                         if let Some(def) = type_def {
                                                             pre {
-                                                                class: "mt-2 overflow-x-auto rounded border border-border-card bg-muted/60 p-2.5 font-mono text-[11px] leading-relaxed text-foreground-alt",
+                                                                class: "mt-2 overflow-x-auto overscroll-x-contain rounded border border-border-card bg-muted/60 p-2.5 font-mono text-[11px] leading-relaxed text-foreground-alt",
                                                                 code { "{def}" }
                                                             }
                                                         }
@@ -126,7 +126,7 @@ pub fn PropsTable(props: PropsTableProps) -> Element {
     rsx! {
         if !all_props.is_empty() {
             div {
-                class: "my-4 overflow-x-auto rounded-card-sm border border-border-card",
+                class: "my-4 overflow-x-auto overscroll-x-contain rounded-card-sm border border-border-card",
                 {render_props_table(part_name, all_props)}
             }
         }
@@ -179,7 +179,7 @@ pub fn DataAttributesTable(attrs: &'static [DataAttrDoc]) -> Element {
 
     rsx! {
         div {
-            class: "my-4 overflow-x-auto rounded-card-sm border border-border-card",
+            class: "my-4 overflow-x-auto overscroll-x-contain rounded-card-sm border border-border-card",
             table {
                 class: "w-full border-collapse text-left text-sm",
                 thead {
@@ -227,7 +227,7 @@ pub fn CssVariablesTable(vars: &'static [CssVarDoc]) -> Element {
 
     rsx! {
         div {
-            class: "my-4 overflow-x-auto rounded-card-sm border border-border-card",
+            class: "my-4 overflow-x-auto overscroll-x-contain rounded-card-sm border border-border-card",
             table {
                 class: "w-full border-collapse text-left text-sm",
                 thead {
@@ -267,7 +267,7 @@ pub fn KeyboardTable(keys: &'static [KeyboardDoc]) -> Element {
 
     rsx! {
         div {
-            class: "my-4 overflow-x-auto rounded-card-sm border border-border-card",
+            class: "my-4 overflow-x-auto overscroll-x-contain rounded-card-sm border border-border-card",
             table {
                 class: "w-full border-collapse text-left text-sm",
                 thead {

@@ -1,7 +1,11 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronLeft, ChevronRight};
+use monoxus::foundation::shared::Orientation;
+use monoxus::scroll_area::{
+    ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaType, ScrollAreaViewport,
+};
 use monoxus::separator::{SeparatorOrientation, SeparatorRoot};
 
-use crate::components::icons::{ChevronLeftIcon, ChevronRightIcon};
 use crate::components::sidebar_nav::SidebarNav;
 use crate::components::site_header::SiteHeader;
 use crate::docs_data::{TocItem, prev_next_nav};
@@ -45,29 +49,40 @@ pub fn DocPageShell(toc: Vec<TocItem>, current_path: String, children: Element) 
                 aria_label: "On this page",
                 class: "hidden xl:block",
                 if !toc.is_empty() {
-                    div {
-                        class: "sticky top-[103px] max-h-[calc(100vh-120px)] overflow-y-auto",
-                        h4 {
-                            class: "mb-3 text-xs font-semibold tracking-wider text-foreground uppercase",
-                            "On this page"
-                        }
-                        ul {
-                            class: "space-y-1.5 border-l border-border-card text-[13px]",
-                            for item in toc.iter() {
-                                {
-                                    let pad = if item.level >= 3 { "pl-6" } else { "pl-3.5" };
-                                    let href = format!("#{}", item.id);
-                                    rsx! {
-                                        li {
-                                            key: "{item.id}",
-                                            a {
-                                                href: "{href}",
-                                                class: "block py-0.5 text-foreground-alt transition-colors hover:text-foreground {pad}",
-                                                "{item.title}"
+                    ScrollAreaRoot {
+                        r#type: ScrollAreaType::Hover,
+                        class: "sticky top-[103px] max-h-[calc(100vh-120px)] w-full overflow-hidden",
+                        ScrollAreaViewport {
+                            class: "max-h-[calc(100vh-120px)] w-full overscroll-contain pr-3",
+                            h4 {
+                                class: "mb-3 text-xs font-semibold tracking-wider text-foreground uppercase",
+                                "On this page"
+                            }
+                            ul {
+                                class: "space-y-1.5 border-l border-border-card text-[13px]",
+                                for item in toc.iter() {
+                                    {
+                                        let pad = if item.level >= 3 { "pl-6" } else { "pl-3.5" };
+                                        let href = format!("#{}", item.id);
+                                        rsx! {
+                                            li {
+                                                key: "{item.id}",
+                                                a {
+                                                    href: "{href}",
+                                                    class: "block py-0.5 text-foreground-alt transition-colors hover:text-foreground {pad}",
+                                                    "{item.title}"
+                                                }
                                             }
                                         }
                                     }
                                 }
+                            }
+                        }
+                        ScrollAreaScrollbar {
+                            orientation: Orientation::Vertical,
+                            class: "flex w-2 touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[state=visible]:opacity-100",
+                            ScrollAreaThumb {
+                                class: "relative flex-1 rounded-full bg-dark-10 hover:bg-dark-40",
                             }
                         }
                     }
@@ -99,7 +114,10 @@ pub fn DocsPager(current_path: String) -> Element {
                     Link {
                         to: prev_item.path,
                         class: "group flex items-center gap-3 rounded-card-sm border border-border-card bg-background-alt p-4 transition-colors hover:border-border-input-hover hover:bg-muted/40",
-                        ChevronLeftIcon { class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground" }
+                        ChevronLeft {
+                            class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground",
+                            "aria-hidden": "true",
+                        }
                         div {
                             class: "min-w-0",
                             div { class: "text-xs text-muted-foreground", "Previous" }
@@ -118,7 +136,10 @@ pub fn DocsPager(current_path: String) -> Element {
                             div { class: "text-xs text-muted-foreground", "Next" }
                             div { class: "truncate text-sm font-medium text-foreground", "{next_item.title}" }
                         }
-                        ChevronRightIcon { class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" }
+                        ChevronRight {
+                            class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground",
+                            "aria-hidden": "true",
+                        }
                     }
                 }
             }

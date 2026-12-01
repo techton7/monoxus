@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, Copy, ExternalLink};
 use monoxus::button::Button;
 
-use crate::components::icons::{CheckIcon, CopyIcon, ExternalLinkIcon};
 use crate::theme::copy_to_clipboard;
 
 /// Header section for markdown and component documentation pages.
@@ -43,10 +43,10 @@ pub fn DocPageHeader(
                     class: "inline-flex h-8 items-center gap-1.5 rounded-button border border-border-input bg-background-alt px-3 text-xs font-medium text-foreground shadow-mini transition-colors hover:border-border-input-hover hover:bg-muted/60",
                     on_click: on_copy_md,
                     if copied() {
-                        CheckIcon { class: "h-3.5 w-3.5 text-foreground" }
+                        Check { class: "h-3.5 w-3.5 text-foreground", "aria-hidden": "true" }
                         span { "Copied" }
                     } else {
-                        CopyIcon { class: "h-3.5 w-3.5 text-foreground-alt" }
+                        Copy { class: "h-3.5 w-3.5 text-foreground-alt", "aria-hidden": "true" }
                         span { "Copy Page" }
                     }
                 }
@@ -58,7 +58,7 @@ pub fn DocPageHeader(
                         rel: "noreferrer",
                         class: "inline-flex h-8 items-center gap-1.5 rounded-button border border-border-card bg-background px-3 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
                         span { "View Source" }
-                        ExternalLinkIcon { class: "h-3 w-3" }
+                        ExternalLink { class: "h-3 w-3", "aria-hidden": "true" }
                     }
                 }
 
@@ -69,7 +69,7 @@ pub fn DocPageHeader(
                         rel: "noreferrer",
                         class: "inline-flex h-8 items-center gap-1.5 rounded-button border border-border-card bg-background px-3 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
                         span { "{aria_label.as_deref().unwrap_or(\"WAI-ARIA Pattern\")}" }
-                        ExternalLinkIcon { class: "h-3 w-3" }
+                        ExternalLink { class: "h-3 w-3", "aria-hidden": "true" }
                     }
                 }
             }

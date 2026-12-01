@@ -630,10 +630,20 @@ pub fn ScrollAreaScrollbar(props: ScrollAreaScrollbarProps) -> Element {
                         WheelDelta::Pages(pg) => (pg.x * 100.0, pg.y * 100.0),
                     };
                     let within_bounds = forward_wheel_to_viewport(&vid, dx, dy, orientation);
-                    if let Some(m) = get_element_scroll_metrics(&vid) {
+                    let overflowing = if let Some(m) = get_element_scroll_metrics(&vid) {
                         runtime.viewport_metrics.set(Some(m));
-                    }
-                    if within_bounds {
+                        match orientation {
+                            Orientation::Horizontal => (m.scroll_width - m.client_width) > 0.0,
+                            Orientation::Vertical => (m.scroll_height - m.client_height) > 0.0,
+                            Orientation::Both => {
+                                (m.scroll_width - m.client_width) > 0.0
+                                    || (m.scroll_height - m.client_height) > 0.0
+                            }
+                        }
+                    } else {
+                        false
+                    };
+                    if within_bounds || overflowing {
                         evt.prevent_default();
                     }
                 }

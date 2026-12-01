@@ -1,11 +1,11 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronDown, ChevronRight, X};
 use monoxus::accordion::AccordionMode;
 use monoxus::foundation::overlay::PlacementSide;
 use monoxus::slider::SliderValue;
 use monoxus::{Accordion, Dialog, Slider, Switch, Tabs, Tooltip};
 
 use crate::components::{PageHead, SiteHeader};
-use crate::components::icons::{ChevronDownIcon, ChevronRightIcon, CloseIcon};
 use crate::routes::Route;
 
 /// Monochrome high-contrast landing page with 4 live interactive Monoxus showcase cards.
@@ -46,7 +46,7 @@ pub fn Home() -> Element {
                             to: Route::OverviewDoc { slug: "getting-started".to_string() },
                             class: "inline-flex h-11 items-center gap-2 rounded-input bg-dark px-5 text-sm font-semibold text-background shadow-btn transition-opacity hover:opacity-90",
                             span { "Start building" }
-                            ChevronRightIcon { class: "h-4 w-4" }
+                            ChevronRight { class: "h-4 w-4", "aria-hidden": "true" }
                         }
                         Link {
                             to: Route::ComponentDocPage { slug: "button".to_string() },
@@ -163,8 +163,8 @@ fn AudioControlsCard() -> Element {
                     }
                 }
 
-                div {
-                    class: "flex items-center justify-between rounded-card-sm border border-border-card bg-muted/40 px-3 py-2.5",
+                label {
+                    class: "flex cursor-pointer items-center justify-between rounded-card-sm border border-border-card bg-muted/40 px-3 py-2.5",
                     span { class: "text-xs font-medium text-foreground", "Mute output" }
                     Switch::Root {
                         checked: Some(muted()),
@@ -271,7 +271,7 @@ fn ModalTooltipCard() -> Element {
                     open: Some(modal_open()),
                     on_open_change: move |next| modal_open.set(next),
                     Dialog::Trigger {
-                        class: "inline-flex h-9 items-center justify-center rounded-button bg-dark px-4 text-xs font-semibold text-background shadow-btn transition-all hover:opacity-90 active:scale-[0.98]",
+                        class: "inline-flex h-9 items-center justify-center rounded-button bg-dark px-4 text-xs font-semibold text-background shadow-btn transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         "Open modal"
                     }
                     Dialog::Portal {
@@ -280,17 +280,9 @@ fn ModalTooltipCard() -> Element {
                         }
                         Dialog::Content {
                             class: "fixed left-1/2 top-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-card border border-border-card bg-background p-6 shadow-popover outline-hidden transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
-                            div {
-                                class: "flex items-start justify-between gap-4",
-                                Dialog::Title {
-                                    class: "text-base font-semibold text-foreground",
-                                    "Modal Focus Scope"
-                                }
-                                Dialog::Close {
-                                    class: "inline-flex h-7 w-7 items-center justify-center rounded-button text-muted-foreground hover:bg-muted hover:text-foreground",
-                                    span { class: "sr-only", "Close modal" }
-                                    CloseIcon { class: "h-4 w-4" }
-                                }
+                            Dialog::Title {
+                                class: "pr-8 text-base font-semibold text-foreground",
+                                "Modal Focus Scope"
                             }
                             Dialog::Description {
                                 class: "mt-2 text-sm leading-relaxed text-foreground-alt",
@@ -299,9 +291,14 @@ fn ModalTooltipCard() -> Element {
                             div {
                                 class: "mt-5 flex justify-end",
                                 Dialog::Close {
-                                    class: "inline-flex h-9 items-center rounded-button bg-dark px-4 text-xs font-semibold text-background hover:opacity-90",
+                                    class: "inline-flex h-9 items-center rounded-button bg-dark px-4 text-xs font-semibold text-background hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                     "Done"
                                 }
+                            }
+                            Dialog::Close {
+                                class: "absolute top-4 right-4 inline-flex h-7 w-7 items-center justify-center rounded-button text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                                span { class: "sr-only", "Close" }
+                                X { class: "h-4 w-4", "aria-hidden": "true" }
                             }
                         }
                     }
@@ -341,7 +338,10 @@ fn FaqAccordionCard() -> Element {
                             Accordion::Trigger {
                                 class: "group flex w-full items-center justify-between py-2.5 text-left text-xs font-semibold text-foreground",
                                 span { "Is CSS included?" }
-                                ChevronDownIcon { class: "h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180" }
+                                ChevronDown {
+                                    class: "h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180",
+                                    "aria-hidden": "true",
+                                }
                             }
                         }
                         Accordion::Content {
@@ -357,7 +357,10 @@ fn FaqAccordionCard() -> Element {
                             Accordion::Trigger {
                                 class: "group flex w-full items-center justify-between py-2.5 text-left text-xs font-semibold text-foreground",
                                 span { "Keyboard support?" }
-                                ChevronDownIcon { class: "h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180" }
+                                ChevronDown {
+                                    class: "h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180",
+                                    "aria-hidden": "true",
+                                }
                             }
                         }
                         Accordion::Content {

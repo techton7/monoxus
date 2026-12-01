@@ -16,7 +16,9 @@ use crate::foundation::{
     },
     keyboard::is_activation_key,
     roving_focus::{RovingItemMeta, use_roving_focus_item},
-    shared::{ScopeHandle, use_direction_context, use_mount_animation_guard, use_stable_id},
+    shared::{
+        ScopeHandle, use_direction_context, use_mount_animation_guard_for_id, use_stable_id,
+    },
     state::{ControllableConfig, use_controllable_signal_config},
 };
 
@@ -548,12 +550,12 @@ pub fn TabsContent(props: TabsContentProps) -> Element {
     let ctx = use_context::<TabsContext>();
     let is_active = ctx.runtime.active_value() == value;
 
-    let guard_style = use_mount_animation_guard(is_active);
-    let should_render = is_active || force_mount;
-
     let content_attrs = ctx.runtime.content(&value);
     let content_id = id.unwrap_or_else(|| content_attrs.id().to_string());
     let labelledby = ctx.runtime.trigger_element_id(&value);
+
+    let guard_style = use_mount_animation_guard_for_id(&content_id, is_active);
+    let should_render = is_active || force_mount;
 
     let mut last_registered_val: CopyValue<Option<String>> = use_hook(|| CopyValue::new(None));
     let prev_registered = last_registered_val.try_read().ok().and_then(|g| g.clone());

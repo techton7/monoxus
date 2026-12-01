@@ -1,5 +1,5 @@
-use super::icons::{CheckIcon, MinusIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, Minus};
 use monoxus::checkbox::CheckedState;
 use monoxus::{Checkbox, Label};
 
@@ -36,9 +36,9 @@ pub fn CheckboxDemo() -> Element {
                     Checkbox::Indicator {
                         class: "flex items-center justify-center",
                         if all_state.is_indeterminate() {
-                            MinusIcon { class: "h-3.5 w-3.5" }
+                            Minus { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                         } else {
-                            CheckIcon { class: "h-3.5 w-3.5" }
+                            Check { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                         }
                     }
                 }
@@ -67,7 +67,7 @@ pub fn CheckboxDemo() -> Element {
                             class: "flex h-4 w-4 items-center justify-center rounded border border-border-input bg-background text-background transition-colors data-[state=checked]:border-dark data-[state=checked]:bg-dark",
                             Checkbox::Indicator {
                                 class: "flex items-center justify-center",
-                                CheckIcon { class: "h-3 w-3" }
+                                Check { class: "h-3 w-3", "aria-hidden": "true" }
                             }
                         }
                         Label {

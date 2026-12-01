@@ -1,12 +1,12 @@
-use super::icons::{ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronDown, ChevronLeft, ChevronRight};
 use monoxus::date_field::DateFieldSegmentItem;
 use monoxus::date_range_field::RangeFieldInputKind;
 use monoxus::foundation::date_time::{CalendarDate, DateValue, DateValueRange};
 use monoxus::range_calendar::RangeCalendarSnapshot;
 use monoxus::DateRangePicker;
 
-const SEG_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground";
+const SEG_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none hover:bg-muted focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground data-[segment=literal]:hover:bg-transparent";
 const NAV_BTN_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-button border border-border-input bg-background text-sm text-foreground transition-colors hover:bg-muted data-[disabled]:opacity-40";
 
 #[component]
@@ -24,7 +24,7 @@ pub fn DateRangePickerDemo() -> Element {
                 "Booking dates"
             }
 
-            div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini focus-within:border-foreground",
+            div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini transition-colors hover:border-border-input-hover focus-within:border-border-input-hover focus-within:shadow-date-field-focus",
                 DateRangePicker::Input {
                     kind: RangeFieldInputKind::Start,
                     class: "inline-flex items-center",
@@ -46,7 +46,7 @@ pub fn DateRangePickerDemo() -> Element {
                 }
                 DateRangePicker::Trigger {
                     class: "ml-1 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
-                    ChevronDownIcon { class: "h-4 w-4" }
+                    ChevronDown { class: "h-4 w-4", "aria-hidden": "true" }
                 }
             }
 
@@ -59,9 +59,9 @@ pub fn DateRangePickerDemo() -> Element {
                         render_children: move |snap: RangeCalendarSnapshot| rsx! {
                             DateRangePicker::Header {
                                 class: "mb-3 flex items-center justify-between gap-2",
-                                DateRangePicker::PrevButton { class: NAV_BTN_CLASS, ChevronLeftIcon { class: "h-4 w-4" } }
+                                DateRangePicker::PrevButton { class: NAV_BTN_CLASS, ChevronLeft { class: "h-4 w-4", "aria-hidden": "true" } }
                                 DateRangePicker::Heading { class: "text-sm font-medium text-foreground" }
-                                DateRangePicker::NextButton { class: NAV_BTN_CLASS, ChevronRightIcon { class: "h-4 w-4" } }
+                                DateRangePicker::NextButton { class: NAV_BTN_CLASS, ChevronRight { class: "h-4 w-4", "aria-hidden": "true" } }
                             }
 
                             for (month_idx, month) in snap.months.iter().enumerate() {
@@ -85,15 +85,15 @@ pub fn DateRangePickerDemo() -> Element {
                                         for (w_idx, week) in month.weeks.iter().enumerate() {
                                             DateRangePicker::GridRow {
                                                 key: "{w_idx}",
-                                                class: "grid grid-cols-7",
+                                                class: "grid grid-cols-7 mt-1",
                                                 for date in week {
                                                     DateRangePicker::Cell {
                                                         key: "{date}",
                                                         date: *date,
                                                         month: month.value,
-                                                        class: "p-0.5 text-center",
+                                                        class: "p-0 m-0 text-center",
                                                         DateRangePicker::Day {
-                                                            class: "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-button text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground data-[outside-month]:text-muted-foreground/40 data-[range-middle]:bg-muted data-[highlighted]:bg-muted data-[selection-start]:bg-dark data-[selection-start]:text-background data-[selection-end]:bg-dark data-[selection-end]:text-background data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
+                                                            class: "inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-button text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground data-[outside-month]:text-muted-foreground/40 data-[today]:border data-[today]:border-border-input data-[highlighted]:rounded-none data-[highlighted]:bg-muted data-[range-middle]:rounded-none data-[range-middle]:bg-muted data-[selection-start]:rounded-button data-[selection-start]:bg-dark data-[selection-start]:text-background data-[selection-end]:rounded-button data-[selection-end]:bg-dark data-[selection-end]:text-background data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
                                                         }
                                                     }
                                                 }

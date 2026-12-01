@@ -1,5 +1,5 @@
-use super::icons::{CheckIcon, ChevronDownIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, ChevronDown};
 use monoxus::combobox::{ComboboxFilterMode, ComboboxItemData, matches_query};
 use monoxus::Combobox;
 
@@ -53,7 +53,7 @@ pub fn ComboboxDemo() -> Element {
                 }
                 Combobox::Trigger {
                     class: "absolute right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                    ChevronDownIcon { class: "h-4 w-4" }
+                    ChevronDown { class: "h-4 w-4", "aria-hidden": "true" }
                 }
             }
 
@@ -64,7 +64,7 @@ pub fn ComboboxDemo() -> Element {
                     class: "z-50 overflow-hidden rounded-card-sm border border-border-card bg-background p-1 shadow-popover outline-none origin-(--monoxus-combobox-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     Combobox::Viewport {
-                        class: "max-h-56 space-y-0.5",
+                        class: "max-h-56 space-y-0.5 overscroll-contain",
                         if filtered.is_empty() {
                             div { class: "px-3 py-2 text-center text-xs text-muted-foreground",
                                 "No matching crates."
@@ -78,7 +78,7 @@ pub fn ComboboxDemo() -> Element {
                                     class: "flex cursor-pointer select-none items-center justify-between rounded-button px-3 py-2 text-sm text-foreground outline-none transition-colors data-[highlighted]:bg-muted data-[selected]:font-medium",
                                     span { "{label}" }
                                     if selected().as_deref() == Some(value) {
-                                        CheckIcon { class: "h-3.5 w-3.5 text-foreground" }
+                                        Check { class: "h-3.5 w-3.5 text-foreground", "aria-hidden": "true" }
                                     }
                                 }
                             }

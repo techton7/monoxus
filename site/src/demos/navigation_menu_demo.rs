@@ -1,5 +1,5 @@
-use super::icons::ChevronDownIcon;
 use dioxus::prelude::*;
+use dioxus_icons::lucide::ChevronDown;
 use monoxus::NavigationMenu;
 
 const TRIGGER_CLASS: &str = "inline-flex items-center gap-1.5 rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted";
@@ -40,7 +40,7 @@ pub fn NavigationMenuDemo() -> Element {
                         NavigationMenu::Trigger {
                             class: TRIGGER_CLASS,
                             span { "{label}" }
-                            ChevronDownIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
+                            ChevronDown { class: "h-3.5 w-3.5 text-muted-foreground", "aria-hidden": "true" }
                         }
                         NavigationMenu::Content {
                             class: "w-72 p-2 transition-opacity duration-150 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",

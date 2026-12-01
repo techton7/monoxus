@@ -87,6 +87,31 @@ const CSS_TOKENS_SNIPPET: &str = r#"/* Monoxus primitives expose semantic state 
       opacity: 0;
     }
   }
+}
+
+/* Sonner-style stacked toast viewport physics */
+.monoxus-toast-viewport {
+  position: fixed;
+  width: var(--width, 356px);
+  list-style: none;
+  z-index: 60;
+  pointer-events: none;
+}
+.monoxus-toast-viewport[data-x-position="right"] { right: var(--offset-right, 24px); }
+.monoxus-toast-viewport[data-y-position="bottom"] { bottom: var(--offset-bottom, 24px); }
+.monoxus-toast-viewport li[data-sonner-toast] {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  pointer-events: auto;
+  --lift: -1;
+  --y: translateY(calc(var(--lift) * var(--gap, 14px) * var(--toasts-before, 0))) scale(var(--scale, 1));
+  transform: var(--y);
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease, height 350ms ease;
+}
+.monoxus-toast-viewport li[data-sonner-toast][data-expanded="true"] {
+  --y: translateY(calc(var(--lift) * var(--offset, 0px)));
+  height: var(--height, auto);
 }"#;
 
 fn main() {
@@ -414,12 +439,6 @@ fn write_docs_gen(out_path: &Path, manifest_dir: &Path, docs: &[CompiledDoc]) {
         highlight_css(CSS_TOKENS_SNIPPET)
     ));
 
-    let icons_src = fs::read_to_string(demos_dir.join("icons.rs")).unwrap_or_default();
-    out.push_str(&format!(
-        "pub const HIGHLIGHTED_DEMO_ICONS: &str = {:?};\n\n",
-        highlight_rust(&icons_src)
-    ));
-
     out.push_str("pub fn highlighted_anatomy(slug: &str) -> &'static str {\n");
     out.push_str("    match slug {\n");
     for comp in component_docs {
@@ -494,13 +513,11 @@ fn write_public_outputs(manifest_dir: &Path, public_dir: &Path, docs: &[Compiled
     let components_dir = public_dir.join("docs").join("components");
     let _ = fs::create_dir_all(&components_dir);
     let demos_dir = manifest_dir.join("src").join("demos");
-    let icons_src = fs::read_to_string(demos_dir.join("icons.rs")).unwrap_or_default();
     for comp in api_schema::all_component_docs() {
         let demo_stem = comp.slug.replace('-', "_");
         let demo_path = demos_dir.join(format!("{demo_stem}_demo.rs"));
         let demo_src = fs::read_to_string(&demo_path).unwrap_or_default();
-        let icons_opt = demo_src.contains("icons::").then_some(icons_src.as_str());
-        let comp_md = api_schema::component_to_markdown(comp, &demo_src, icons_opt);
+        let comp_md = api_schema::component_to_markdown(comp, &demo_src);
         let target_file = components_dir.join(format!("{}.md", comp.slug));
         fs::write(target_file, comp_md).expect("write component static markdown");
     }

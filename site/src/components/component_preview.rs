@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, ChevronDown, Code, Copy};
 use monoxus::foundation::overlay::PlacementSide;
 use monoxus::scroll_area::{
     Orientation, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaType,
@@ -8,11 +9,8 @@ use monoxus::tabs::{TabsContent, TabsList, TabsRoot, TabsTrigger};
 use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger};
 
 use crate::components::doc_page_header::schedule_copied_reset;
-use crate::components::icons::{CheckIcon, ChevronDownIcon, CodeIcon, CopyIcon};
-use crate::demos::{DEMO_ICONS_SOURCE, demo_filename, demo_source, demo_uses_icons, render_demo};
-use crate::docs_data::{
-    CSS_TOKENS_SNIPPET, HIGHLIGHTED_CSS_TOKENS, HIGHLIGHTED_DEMO_ICONS, highlighted_demo,
-};
+use crate::demos::{demo_filename, demo_source, render_demo};
+use crate::docs_data::{CSS_TOKENS_SNIPPET, HIGHLIGHTED_CSS_TOKENS, highlighted_demo};
 use crate::theme::copy_to_clipboard;
 
 /// Live component preview box paired with an expandable syntax-highlighted code panel.
@@ -24,25 +22,10 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
 
     let source = demo_source(&slug);
     let filename = demo_filename(&slug);
-    let has_icons = demo_uses_icons(&slug);
     let highlighted_demo = highlighted_demo(&slug);
-    let highlighted_icons = HIGHLIGHTED_DEMO_ICONS;
     let highlighted_css = HIGHLIGHTED_CSS_TOKENS;
 
-    let effective_tab = if !has_icons && active_tab() == "icons" {
-        "demo".to_string()
-    } else {
-        active_tab()
-    };
-
-    use_effect(use_reactive!(|(has_icons,)| {
-        if !has_icons && active_tab.peek().as_str() == "icons" {
-            active_tab.set("demo".to_string());
-        }
-    }));
-
-    let copy_target = match effective_tab.as_str() {
-        "icons" => DEMO_ICONS_SOURCE,
+    let copy_target = match active_tab().as_str() {
         "css" => CSS_TOKENS_SNIPPET,
         _ => source,
     };
@@ -65,7 +48,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
 
             // Attached Expandable Code Tabs
             TabsRoot {
-                value: effective_tab,
+                value: active_tab(),
                 on_value_change: move |next| active_tab.set(next),
                 div {
                     class: "border-t border-border-card bg-background",
@@ -77,13 +60,6 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 value: "demo",
                                 class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
                                 "{filename}"
-                            }
-                            if has_icons {
-                                TabsTrigger {
-                                    value: "icons",
-                                    class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
-                                    "icons.rs"
-                                }
                             }
                             TabsTrigger {
                                 value: "css",
@@ -105,10 +81,10 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                     TooltipTrigger {
                                         class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
                                         if copied() {
-                                            CheckIcon { class: "h-3.5 w-3.5 text-foreground" }
+                                            Check { class: "h-3.5 w-3.5 text-foreground", "aria-hidden": "true" }
                                             span { "Copied" }
                                         } else {
-                                            CopyIcon { class: "h-3.5 w-3.5" }
+                                            Copy { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                             span { "Copy" }
                                         }
                                     }
@@ -131,16 +107,17 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 r#type: "button",
                                 onclick: move |_| code_open.toggle(),
                                 class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
-                                CodeIcon { class: "h-3.5 w-3.5" }
+                                Code { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                 span {
                                     if code_open() { "Collapse code" } else { "Expand code" }
                                 }
-                                ChevronDownIcon {
+                                ChevronDown {
                                     class: if code_open() {
                                         "h-3.5 w-3.5 rotate-180 transition-transform duration-150"
                                     } else {
                                         "h-3.5 w-3.5 transition-transform duration-150"
                                     },
+                                    "aria-hidden": "true",
                                 }
                             }
                             // Workaround for dioxus 0.8.0-alpha.3 markerless hydration anchor bug.
@@ -161,7 +138,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 r#type: ScrollAreaType::Hover,
                                 class: "w-full",
                                 ScrollAreaViewport {
-                                    class: "w-full",
+                                    class: "w-full overscroll-x-contain",
                                     pre {
                                         class: "p-4 font-mono text-[13px] leading-relaxed text-foreground",
                                         code {
@@ -178,32 +155,6 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 }
                             }
                         }
-                        if has_icons {
-                            TabsContent {
-                                value: "icons".to_string(),
-                                class: "outline-hidden",
-                                ScrollAreaRoot {
-                                    r#type: ScrollAreaType::Hover,
-                                    class: "w-full",
-                                    ScrollAreaViewport {
-                                        class: "w-full",
-                                        pre {
-                                            class: "p-4 font-mono text-[13px] leading-relaxed text-foreground",
-                                            code {
-                                                dangerous_inner_html: "{highlighted_icons}",
-                                            }
-                                        }
-                                    }
-                                    ScrollAreaScrollbar {
-                                        orientation: Orientation::Horizontal,
-                                        class: "flex h-2.5 touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[state=visible]:opacity-100",
-                                        ScrollAreaThumb {
-                                            class: "relative flex-1 rounded-full bg-dark-40 hover:bg-foreground/60",
-                                        }
-                                    }
-                                }
-                            }
-                        }
                         TabsContent {
                             value: "css".to_string(),
                             class: "outline-hidden",
@@ -211,7 +162,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 r#type: ScrollAreaType::Hover,
                                 class: "w-full",
                                 ScrollAreaViewport {
-                                    class: "w-full",
+                                    class: "w-full overscroll-x-contain",
                                     pre {
                                         class: "p-4 font-mono text-[13px] leading-relaxed text-foreground",
                                         code {
@@ -239,7 +190,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                     onclick: move |_| code_open.set(true),
                                     class: "inline-flex h-8 items-center gap-1.5 rounded-button border border-border-input bg-background/95 px-3 text-xs font-medium text-foreground shadow-mini backdrop-blur-xs transition-colors hover:border-border-input-hover hover:bg-muted",
                                     span { "Expand code" }
-                                    ChevronDownIcon { class: "h-3.5 w-3.5" }
+                                    ChevronDown { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                 }
                             }
                         }
@@ -253,7 +204,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 onclick: move |_| code_open.set(false),
                                 class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
                                 span { "Collapse code" }
-                                ChevronDownIcon { class: "h-3.5 w-3.5 rotate-180" }
+                                ChevronDown { class: "h-3.5 w-3.5 rotate-180", "aria-hidden": "true" }
                             }
                         }
                     }

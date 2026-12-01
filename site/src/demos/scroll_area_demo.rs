@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use monoxus::scroll_area::{Orientation, ScrollAreaType};
+use monoxus::scroll_area::Orientation;
 use monoxus::ScrollArea;
 
 const RELEASES: &[(&str, &str)] = &[
@@ -19,11 +19,10 @@ const RELEASES: &[(&str, &str)] = &[
 pub fn ScrollAreaDemo() -> Element {
     rsx! {
         ScrollArea::Root {
-            r#type: ScrollAreaType::Always,
             class: "h-56 w-full max-w-sm overflow-hidden rounded-card-sm border border-border-card bg-background-alt shadow-mini",
 
             ScrollArea::Viewport {
-                class: "h-full w-full p-4",
+                class: "h-full w-full overscroll-contain p-4",
                 div { class: "space-y-2.5 pr-3",
                     p { class: "text-xs font-semibold uppercase tracking-wider text-muted-foreground", "Release Changelog" }
                     for (version, summary) in RELEASES {
@@ -39,7 +38,7 @@ pub fn ScrollAreaDemo() -> Element {
 
             ScrollArea::Scrollbar {
                 orientation: Orientation::Vertical,
-                class: "flex w-2.5 touch-none select-none p-0.5 transition-colors",
+                class: "flex w-2.5 touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[state=visible]:opacity-100",
                 ScrollArea::Thumb {
                     class: "relative flex-1 rounded-full bg-border-input transition-colors hover:bg-muted-foreground",
                 }

@@ -12,7 +12,7 @@ use crate::foundation::{
     roving_focus::key_to_roving_str,
     shared::{
         EscapeKeyDownEvent, FocusOutsideEvent, InteractOutsideEvent, PointerDownOutsideEvent,
-        use_mount_animation_guard,
+        use_mount_animation_guard_for_id,
     },
 };
 
@@ -180,7 +180,7 @@ pub(crate) fn render_navigation_menu_content_impl(
 ) -> Element {
     let parent_root_dismiss = try_consume_context::<NavigationMenuRootDismissContext>();
     let parent_branch = try_consume_context::<OverlayBranchContext>();
-    let guard_style = use_mount_animation_guard(spec.active && spec.is_open);
+    let guard_style = use_mount_animation_guard_for_id(&spec.content_id, spec.active && spec.is_open);
 
     use_context_provider(|| NavigationMenuInContent(true));
     use_context_provider(|| spec.item_state);

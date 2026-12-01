@@ -1,13 +1,5 @@
 use dioxus::prelude::*;
 
-pub mod icons;
-
-pub const DEMO_ICONS_SOURCE: &str = include_str!("icons.rs");
-
-pub fn demo_uses_icons(slug: &str) -> bool {
-    demo_source(slug).contains("icons::")
-}
-
 macro_rules! register_demos {
     ($( $slug:literal => $module:ident :: $component:ident ),* $(,)?) => {
         $( pub mod $module; )*

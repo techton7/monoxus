@@ -18,12 +18,12 @@ pub fn SidebarNav() -> Element {
                 r#type: ScrollAreaType::Hover,
                 class: "h-full w-full overflow-hidden border-r border-border-card pr-3",
                 ScrollAreaViewport {
-                    class: "h-full w-full py-6",
+                    class: "h-full w-full overscroll-contain py-6",
                     SidebarNavList {}
                 }
                 ScrollAreaScrollbar {
                     orientation: Orientation::Vertical,
-                    class: "flex w-2 touch-none select-none p-0.5 transition-colors",
+                    class: "flex w-2 touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[state=visible]:opacity-100",
                     ScrollAreaThumb {
                         class: "relative flex-1 rounded-full bg-dark-10 hover:bg-dark-40",
                     }
@@ -37,6 +37,11 @@ pub fn SidebarNav() -> Element {
 #[component]
 pub fn SidebarNavList(#[props(default)] on_navigate: Option<EventHandler<()>>) -> Element {
     let current_route = use_route::<Route>().to_string();
+    let current_path = current_route
+        .split(['?', '#'])
+        .next()
+        .unwrap_or(&current_route)
+        .trim_end_matches('/');
     let groups = sidebar_groups();
 
     rsx! {
@@ -54,9 +59,9 @@ pub fn SidebarNavList(#[props(default)] on_navigate: Option<EventHandler<()>>) -
                         class: "space-y-0.5",
                         for item in group.items.iter() {
                             {
-                                let is_active = current_route == item.path;
+                                let is_active = current_path == item.path.trim_end_matches('/');
                                 let link_cls = if is_active {
-                                    "flex items-center justify-between rounded-button px-2.5 py-1.5 text-sm transition-colors"
+                                    "flex items-center justify-between rounded-button bg-muted px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors"
                                 } else {
                                     "flex items-center justify-between rounded-button px-2.5 py-1.5 text-sm text-foreground-alt transition-colors hover:bg-muted/60 hover:text-foreground aria-[current=page]:text-foreground"
                                 };
@@ -67,7 +72,8 @@ pub fn SidebarNavList(#[props(default)] on_navigate: Option<EventHandler<()>>) -
                                         Link {
                                             to: path,
                                             class: "{link_cls}",
-                                            active_class: "bg-muted font-medium text-foreground",
+                                            "aria-current": is_active.then_some("page"),
+                                            "data-active": is_active.then_some(""),
                                             onclick: move |_| {
                                                 if let Some(cb) = on_navigate {
                                                     cb.call(());

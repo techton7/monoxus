@@ -1,5 +1,5 @@
-use super::icons::{ChevronLeftIcon, ChevronRightIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronLeft, ChevronRight};
 use monoxus::calendar::CalendarSnapshot;
 use monoxus::foundation::date_time::CalendarDate;
 use monoxus::Calendar;
@@ -18,9 +18,9 @@ pub fn CalendarDemo() -> Element {
             render_children: move |snap: CalendarSnapshot| rsx! {
                 Calendar::Header {
                     class: "mb-3 flex items-center justify-between gap-2",
-                    Calendar::PrevButton { class: NAV_BTN_CLASS, ChevronLeftIcon { class: "h-4 w-4" } }
+                    Calendar::PrevButton { class: NAV_BTN_CLASS, ChevronLeft { class: "h-4 w-4", "aria-hidden": "true" } }
                     Calendar::Heading { class: "text-sm font-medium text-foreground" }
-                    Calendar::NextButton { class: NAV_BTN_CLASS, ChevronRightIcon { class: "h-4 w-4" } }
+                    Calendar::NextButton { class: NAV_BTN_CLASS, ChevronRight { class: "h-4 w-4", "aria-hidden": "true" } }
                 }
 
                 for (month_idx, month) in snap.months.iter().enumerate() {

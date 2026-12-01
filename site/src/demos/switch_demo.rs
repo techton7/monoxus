@@ -1,12 +1,12 @@
 use dioxus::prelude::*;
-use monoxus::{Label, Switch};
+use monoxus::Switch;
 
 #[component]
 pub fn SwitchDemo() -> Element {
     let mut airplane_mode = use_signal(|| false);
 
     rsx! {
-        div { class: "flex items-center gap-3 rounded-card-sm border border-border-card bg-background px-4 py-3 shadow-mini",
+        label { class: "flex cursor-pointer items-center gap-3 rounded-card-sm border border-border-card bg-background px-4 py-3 shadow-mini",
             Switch::Root {
                 id: "airplane-mode",
                 checked: Some(airplane_mode()),
@@ -17,9 +17,7 @@ pub fn SwitchDemo() -> Element {
                 }
             }
             div { class: "flex flex-col",
-                Label {
-                    r#for: "airplane-mode",
-                    class: "text-sm font-medium text-foreground select-none",
+                span { class: "text-sm font-medium text-foreground select-none",
                     "Airplane mode"
                 }
                 span { class: "text-xs text-muted-foreground",

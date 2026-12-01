@@ -1,5 +1,5 @@
-use super::icons::{CheckIcon, ChevronRightIcon, DotIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, ChevronRight, Circle};
 use monoxus::menu::CheckedState;
 use monoxus::Menubar;
 
@@ -34,7 +34,7 @@ pub fn MenubarDemo() -> Element {
                             Menubar::SubTrigger {
                                 class: "flex cursor-default select-none items-center justify-between rounded-button px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-muted data-[state=open]:bg-muted",
                                 span { "Share" }
-                                ChevronRightIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
+                                ChevronRight { class: "h-3.5 w-3.5 text-muted-foreground", "aria-hidden": "true" }
                             }
                             Menubar::Portal {
                                 Menubar::SubContent { side_offset: 4.0, class: CONTENT_CLASS,
@@ -72,7 +72,7 @@ pub fn MenubarDemo() -> Element {
                             close_on_select: false,
                             class: CHOICE_CLASS,
                             span { class: "inline-flex w-4 items-center justify-center",
-                                Menubar::ItemIndicator { CheckIcon { class: "h-3.5 w-3.5" } }
+                                Menubar::ItemIndicator { Check { class: "h-3.5 w-3.5", "aria-hidden": "true" } }
                             }
                             "Show Sidebar"
                         }
@@ -83,7 +83,7 @@ pub fn MenubarDemo() -> Element {
                             for level in ["90%", "100%", "125%"] {
                                 Menubar::RadioItem { key: "{level}", value: level, class: CHOICE_CLASS,
                                     span { class: "inline-flex w-4 items-center justify-center",
-                                        Menubar::ItemIndicator { DotIcon { class: "h-3 w-3" } }
+                                        Menubar::ItemIndicator { Circle { class: "h-2 w-2 fill-current", "aria-hidden": "true" } }
                                     }
                                     "{level} Zoom"
                                 }

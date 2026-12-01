@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Menu, Moon, Search, Sun, X};
 use monoxus::button::Button;
 use monoxus::dialog::{
     DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot,
@@ -8,9 +9,7 @@ use monoxus::foundation::overlay::PlacementSide;
 use monoxus::toggle::Toggle;
 use monoxus::tooltip::{TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger};
 
-use crate::components::icons::{
-    CloseIcon, GithubIcon, MenuIcon, MonoxusMark, MoonIcon, SearchIcon, SunIcon,
-};
+use crate::components::icons::{GithubIcon, MonoxusMark};
 use crate::components::search_dialog::SearchDialog;
 use crate::components::sidebar_nav::SidebarNavList;
 use crate::docs_data::MONOXUS_VERSION_TAG;
@@ -84,7 +83,10 @@ pub fn SiteHeader() -> Element {
                         class: "hidden h-9 items-center gap-2.5 rounded-input border border-border-input bg-background-alt px-3 text-xs font-medium text-foreground-alt shadow-mini transition-colors hover:border-border-input-hover hover:text-foreground sm:inline-flex",
                         aria_label: "Search documentation",
                         on_click: move |_| search_open.set(true),
-                        SearchIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
+                        Search {
+                            class: "h-3.5 w-3.5 text-muted-foreground",
+                            "aria-hidden": "true",
+                        }
                         span { "Search docs..." }
                         kbd {
                             class: "ml-2 rounded border border-border-input bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground-alt shadow-kbd",
@@ -96,7 +98,7 @@ pub fn SiteHeader() -> Element {
                         class: "inline-flex h-9 w-9 items-center justify-center rounded-input border border-border-input bg-background-alt text-foreground-alt shadow-mini transition-colors hover:border-border-input-hover hover:text-foreground sm:hidden",
                         aria_label: "Search documentation",
                         on_click: move |_| search_open.set(true),
-                        SearchIcon { class: "h-4 w-4" }
+                        Search { class: "h-4 w-4", "aria-hidden": "true" }
                     }
 
                     Toggle {
@@ -105,8 +107,8 @@ pub fn SiteHeader() -> Element {
                         aria_label: if is_dark { "Switch to light mode" } else { "Switch to dark mode" },
                         title: if is_dark { "Switch to light mode" } else { "Switch to dark mode" },
                         class: "inline-flex h-9 w-9 items-center justify-center rounded-input border border-border-input bg-background-alt text-foreground-alt shadow-mini transition-colors hover:border-border-input-hover hover:text-foreground",
-                        SunIcon { class: "hidden h-4 w-4 dark:block" }
-                        MoonIcon { class: "h-4 w-4 dark:hidden" }
+                        Sun { class: "hidden h-4 w-4 dark:block", "aria-hidden": "true" }
+                        Moon { class: "h-4 w-4 dark:hidden", "aria-hidden": "true" }
                     }
 
                     Button {
@@ -127,7 +129,7 @@ pub fn SiteHeader() -> Element {
                             DialogTrigger {
                                 class: "inline-flex h-9 w-9 items-center justify-center rounded-input border border-border-input bg-background-alt text-foreground-alt shadow-mini transition-colors hover:border-border-input-hover hover:text-foreground",
                                 span { class: "sr-only", "Open navigation menu" }
-                                MenuIcon { class: "h-4 w-4" }
+                                Menu { class: "h-4 w-4", "aria-hidden": "true" }
                             }
                             DialogPortal {
                                 DialogOverlay {
@@ -136,7 +138,7 @@ pub fn SiteHeader() -> Element {
                                 DialogContent {
                                     class: "fixed inset-y-0 left-0 z-50 flex w-[min(85vw,20rem)] flex-col border-r border-border-card bg-background p-5 shadow-popover outline-hidden",
                                     div {
-                                        class: "mb-5 flex items-center justify-between border-b border-border-card pb-4",
+                                        class: "mb-5 flex items-center justify-between border-b border-border-card pb-4 pr-10",
                                         DialogTitle {
                                             class: "flex items-center gap-2 text-sm font-semibold text-foreground",
                                             MonoxusMark { class: "h-5 w-5" }
@@ -145,11 +147,6 @@ pub fn SiteHeader() -> Element {
                                         DialogDescription {
                                             class: "sr-only",
                                             "Navigate Monoxus documentation sections and components."
-                                        }
-                                        DialogClose {
-                                            class: "inline-flex h-8 w-8 items-center justify-center rounded-button text-foreground-alt hover:bg-muted hover:text-foreground",
-                                            span { class: "sr-only", "Close navigation menu" }
-                                            CloseIcon { class: "h-4 w-4" }
                                         }
                                     }
 
@@ -170,10 +167,16 @@ pub fn SiteHeader() -> Element {
                                     }
 
                                     div {
-                                        class: "min-h-0 flex-1 overflow-y-auto pr-1",
+                                        class: "min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1",
                                         SidebarNavList {
                                             on_navigate: move |_| mobile_open.set(false),
                                         }
+                                    }
+
+                                    DialogClose {
+                                        class: "absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-button text-foreground-alt hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                                        span { class: "sr-only", "Close" }
+                                        X { class: "h-4 w-4", "aria-hidden": "true" }
                                     }
                                 }
                             }

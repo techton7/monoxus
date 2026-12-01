@@ -1895,3 +1895,219 @@ fn fm_w1_guard_combobox_trigger_ime_and_custom_id_single_lifo_entry() {
         active_overlay_layers_snapshot()
     );
 }
+
+#[cfg(feature = "native")]
+#[test]
+fn combobox_controlled_value_and_input_value_syncs_on_initial_selection() {
+    use common::native_fixture::*;
+
+    let _guard = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+
+    #[component]
+    fn ControlledBothScenario() -> Element {
+        let mut selected = use_signal(|| None::<String>);
+        let mut input_text = use_signal(String::new);
+        let mut input_events = use_signal(Vec::<String>::new);
+        // Second combobox keeps controlled `value` pending (`None`) during the event turn
+        // to prove `on_input_value_change` fires synchronously without waiting for parent re-render.
+        let mut pending_value_requests = use_signal(Vec::<Option<String>>::new);
+        let mut pending_input_text = use_signal(String::new);
+        let mut pending_input_events = use_signal(Vec::<String>::new);
+
+        rsx! {
+            div { style: "padding: 24px;",
+                span {
+                    id: "p1-cbx-val",
+                    "{selected().unwrap_or_else(|| \"none\".to_string())}"
+                }
+                span { id: "p1-cbx-in", "{input_text()}" }
+                span { id: "p1-cbx-in-log", "{input_events().join(\",\")}" }
+                ComboboxRoot {
+                    id: Some("p1-cbx".to_string()),
+                    value: Some(selected()),
+                    on_value_change: move |v: Option<String>| selected.set(v),
+                    input_value: Some(input_text()),
+                    on_input_value_change: move |next: String| {
+                        input_events.write().push(next.clone());
+                        input_text.set(next);
+                    },
+                    ComboboxInput {
+                        id: Some("p1-cbx-input".to_string()),
+                        style: Some("width: 180px; height: 32px;".to_string()),
+                    }
+                    ComboboxTrigger {
+                        id: Some("p1-cbx-trig".to_string()),
+                        style: Some("width: 32px; height: 32px;".to_string()),
+                        "v"
+                    }
+                    ComboboxContentStatic {
+                        id: Some("p1-cbx-content".to_string()),
+                        ComboboxViewport {
+                            ComboboxItem {
+                                id: Some("p1-cbx-opt-a".to_string()),
+                                value: "a".to_string(),
+                                label: Some("Alpha".to_string()),
+                                style: Some("width: 180px; height: 32px;".to_string()),
+                                "Alpha"
+                            }
+                            ComboboxItem {
+                                id: Some("p1-cbx-opt-b".to_string()),
+                                value: "b".to_string(),
+                                label: Some("Beta".to_string()),
+                                style: Some("width: 180px; height: 32px;".to_string()),
+                                "Beta"
+                            }
+                        }
+                    }
+                }
+
+                span { id: "p1-pending-val-count", "{pending_value_requests().len()}" }
+                span { id: "p1-pending-in", "{pending_input_text()}" }
+                span { id: "p1-pending-in-log", "{pending_input_events().join(\",\")}" }
+                ComboboxRoot {
+                    id: Some("p1-pending-cbx".to_string()),
+                    value: Some(None::<String>),
+                    on_value_change: move |v: Option<String>| pending_value_requests.write().push(v),
+                    input_value: Some(pending_input_text()),
+                    on_input_value_change: move |next: String| {
+                        pending_input_events.write().push(next.clone());
+                        pending_input_text.set(next);
+                    },
+                    ComboboxInput {
+                        id: Some("p1-pending-input".to_string()),
+                        style: Some("width: 180px; height: 32px;".to_string()),
+                    }
+                    ComboboxTrigger {
+                        id: Some("p1-pending-trig".to_string()),
+                        style: Some("width: 32px; height: 32px;".to_string()),
+                        "v"
+                    }
+                    ComboboxContentStatic {
+                        id: Some("p1-pending-content".to_string()),
+                        ComboboxViewport {
+                            ComboboxItem {
+                                id: Some("p1-pending-opt-b".to_string()),
+                                value: "b".to_string(),
+                                label: Some("Beta".to_string()),
+                                style: Some("width: 180px; height: 32px;".to_string()),
+                                "Beta"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let mut harness = mount_native_scenario(ControlledBothScenario);
+
+    // Case 1: controlled value (initially None) + controlled input_value
+    click_and_pump(&mut harness, "#p1-cbx-trig");
+    assert_eq!(
+        harness.attr("#p1-cbx-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
+    click_and_pump(&mut harness, "#p1-cbx-opt-b");
+    assert_eq!(harness.text_content("#p1-cbx-val"), "b");
+    assert_eq!(harness.text_content("#p1-cbx-in"), "Beta");
+    assert_eq!(harness.text_content("#p1-cbx-in-log"), "Beta");
+    assert_eq!(
+        harness.attr("#p1-cbx-input", "aria-expanded").as_deref(),
+        Some("false")
+    );
+
+    // Case 2: controlled value stays pending during the event turn -> on_input_value_change still fires
+    click_and_pump(&mut harness, "#p1-pending-trig");
+    assert_eq!(
+        harness
+            .attr("#p1-pending-input", "aria-expanded")
+            .as_deref(),
+        Some("true")
+    );
+    click_and_pump(&mut harness, "#p1-pending-opt-b");
+    assert_eq!(harness.text_content("#p1-pending-val-count"), "1");
+    assert_eq!(harness.text_content("#p1-pending-in"), "Beta");
+    assert_eq!(harness.text_content("#p1-pending-in-log"), "Beta");
+}
+
+#[cfg(feature = "native")]
+#[test]
+fn combobox_value_change_details_cancel_suppresses_input_change_and_keeps_popup_open() {
+    use common::native_fixture::*;
+    use monoxus::kernel::ChangeEvent;
+
+    let _guard = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+
+    #[component]
+    fn ControlledVetoScenario() -> Element {
+        let mut selected = use_signal(|| None::<String>);
+        let mut input_text = use_signal(String::new);
+        let mut veto_count = use_signal(|| 0_u32);
+        let mut input_change_count = use_signal(|| 0_u32);
+
+        rsx! {
+            div { style: "padding: 24px;",
+                span {
+                    id: "p1-veto-val",
+                    "{selected().unwrap_or_else(|| \"none\".to_string())}"
+                }
+                span { id: "p1-veto-count", "{veto_count()}" }
+                span { id: "p1-veto-in-count", "{input_change_count()}" }
+                span { id: "p1-veto-in", "{input_text()}" }
+                ComboboxRoot {
+                    id: Some("p1-veto-cbx".to_string()),
+                    value: Some(selected()),
+                    on_value_change: move |v: Option<String>| selected.set(v),
+                    on_value_change_details: move |ev: ChangeEvent<Option<String>>| {
+                        veto_count.set(veto_count() + 1);
+                        ev.cancel();
+                    },
+                    input_value: Some(input_text()),
+                    on_input_value_change: move |next: String| {
+                        input_change_count.set(input_change_count() + 1);
+                        input_text.set(next);
+                    },
+                    ComboboxInput {
+                        id: Some("p1-veto-input".to_string()),
+                        style: Some("width: 180px; height: 32px;".to_string()),
+                    }
+                    ComboboxTrigger {
+                        id: Some("p1-veto-trig".to_string()),
+                        style: Some("width: 32px; height: 32px;".to_string()),
+                        "v"
+                    }
+                    ComboboxContentStatic {
+                        id: Some("p1-veto-content".to_string()),
+                        ComboboxViewport {
+                            ComboboxItem {
+                                id: Some("p1-veto-opt-a".to_string()),
+                                value: "a".to_string(),
+                                label: Some("Alpha".to_string()),
+                                style: Some("width: 180px; height: 32px;".to_string()),
+                                "Alpha"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let mut harness = mount_native_scenario(ControlledVetoScenario);
+
+    click_and_pump(&mut harness, "#p1-veto-trig");
+    assert_eq!(
+        harness.attr("#p1-veto-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
+
+    click_and_pump(&mut harness, "#p1-veto-opt-a");
+    assert_eq!(harness.text_content("#p1-veto-count"), "1");
+    assert_eq!(harness.text_content("#p1-veto-val"), "none");
+    assert_eq!(harness.text_content("#p1-veto-in-count"), "0");
+    assert_eq!(harness.text_content("#p1-veto-in"), "");
+    assert_eq!(
+        harness.attr("#p1-veto-input", "aria-expanded").as_deref(),
+        Some("true")
+    );
+}

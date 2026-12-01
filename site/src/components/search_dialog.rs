@@ -1,5 +1,6 @@
 use dioxus::prelude::keyboard_types::{Key, NamedKey};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{FileText, Search, X};
 use monoxus::dialog::{
     DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot,
     DialogTitle,
@@ -9,7 +10,6 @@ use monoxus::scroll_area::{
     ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaType, ScrollAreaViewport,
 };
 
-use crate::components::icons::{CloseIcon, FileTextIcon, SearchIcon};
 use crate::docs_data::search_docs;
 
 /// Global command/search dialog triggered by `Cmd+K`, `Ctrl+K`, `/`, or header button.
@@ -120,7 +120,10 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
 
                     div {
                         class: "flex items-center gap-3 border-b border-border-card px-4 py-3",
-                        SearchIcon { class: "h-4 w-4 shrink-0 text-muted-foreground" }
+                        Search {
+                            class: "h-4 w-4 shrink-0 text-muted-foreground",
+                            "aria-hidden": "true",
+                        }
                         input {
                             r#type: "text",
                             autofocus: true,
@@ -162,7 +165,7 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                         DialogClose {
                             class: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-button text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                             span { class: "sr-only", "Close search" }
-                            CloseIcon { class: "h-4 w-4" }
+                            X { class: "h-4 w-4", "aria-hidden": "true" }
                         }
                     }
 
@@ -170,7 +173,7 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                         r#type: ScrollAreaType::Auto,
                         class: "max-h-[360px] w-full overflow-hidden",
                         ScrollAreaViewport {
-                            class: "max-h-[360px] w-full p-2",
+                            class: "max-h-[360px] w-full overscroll-contain p-2",
                             if results.is_empty() {
                                 div {
                                     class: "py-10 text-center text-sm text-muted-foreground",
@@ -198,7 +201,10 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                                                     class: "{row_cls}",
                                                     onmouseenter: move |_| active_idx.set(idx),
                                                     onclick: move |_| navigate_to(target_path),
-                                                    FileTextIcon { class: "mt-0.5 h-4 w-4 shrink-0 text-foreground-alt" }
+                                                    FileText {
+                                                        class: "mt-0.5 h-4 w-4 shrink-0 text-foreground-alt",
+                                                        "aria-hidden": "true",
+                                                    }
                                                     div {
                                                         class: "min-w-0 flex-1",
                                                         div {

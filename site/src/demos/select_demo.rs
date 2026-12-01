@@ -1,5 +1,5 @@
-use super::icons::{CheckIcon, ChevronDownIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, ChevronDown};
 use monoxus::select::SelectItemData;
 use monoxus::Select;
 
@@ -29,7 +29,7 @@ pub fn SelectDemo() -> Element {
                 Select::Value { placeholder: "Select a runtime", class: "truncate" }
                 Select::Icon {
                     class: "ml-2 text-xs text-muted-foreground",
-                    ChevronDownIcon { class: "h-3.5 w-3.5" }
+                    ChevronDown { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                 }
             }
 
@@ -40,7 +40,7 @@ pub fn SelectDemo() -> Element {
                     class: "z-50 overflow-hidden rounded-card-sm border border-border-card bg-background p-1 shadow-popover outline-none origin-(--monoxus-select-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     Select::Viewport {
-                        class: "max-h-60 space-y-0.5",
+                        class: "max-h-60 space-y-0.5 overscroll-contain",
                         for (value, label) in TARGETS {
                             Select::Item {
                                 key: "{value}",
@@ -50,7 +50,7 @@ pub fn SelectDemo() -> Element {
                                 Select::ItemText { "{label}" }
                                 Select::ItemIndicator {
                                     class: "text-xs text-foreground",
-                                    CheckIcon { class: "h-3.5 w-3.5" }
+                                    Check { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                 }
                             }
                         }

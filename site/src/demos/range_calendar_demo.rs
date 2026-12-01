@@ -1,11 +1,11 @@
-use super::icons::{ChevronLeftIcon, ChevronRightIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{ChevronLeft, ChevronRight};
 use monoxus::foundation::date_time::{CalendarDate, DateRange};
 use monoxus::range_calendar::RangeCalendarSnapshot;
 use monoxus::RangeCalendar;
 
 const NAV_BTN_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-button border border-border-input bg-background text-sm text-foreground transition-colors hover:bg-muted data-[disabled]:opacity-40";
-const DAY_CLASS: &str = "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-button text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground data-[outside-month]:text-muted-foreground/40 data-[range-middle]:bg-muted data-[highlighted]:bg-muted data-[selection-start]:bg-dark data-[selection-start]:text-background data-[selection-end]:bg-dark data-[selection-end]:text-background data-[disabled]:pointer-events-none data-[disabled]:opacity-35";
+const DAY_CLASS: &str = "inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-button text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground data-[outside-month]:text-muted-foreground/40 data-[today]:border data-[today]:border-border-input data-[highlighted]:rounded-none data-[highlighted]:bg-muted data-[range-middle]:rounded-none data-[range-middle]:bg-muted data-[selection-start]:rounded-button data-[selection-start]:bg-dark data-[selection-start]:text-background data-[selection-end]:rounded-button data-[selection-end]:bg-dark data-[selection-end]:text-background data-[disabled]:pointer-events-none data-[disabled]:opacity-35";
 
 #[component]
 pub fn RangeCalendarDemo() -> Element {
@@ -24,12 +24,12 @@ pub fn RangeCalendarDemo() -> Element {
                     class: "mb-3 flex items-center justify-between gap-2",
                     RangeCalendar::PrevButton {
                         class: NAV_BTN_CLASS,
-                        ChevronLeftIcon { class: "h-4 w-4" }
+                        ChevronLeft { class: "h-4 w-4", "aria-hidden": "true" }
                     }
                     RangeCalendar::Heading { class: "text-sm font-medium text-foreground" }
                     RangeCalendar::NextButton {
                         class: NAV_BTN_CLASS,
-                        ChevronRightIcon { class: "h-4 w-4" }
+                        ChevronRight { class: "h-4 w-4", "aria-hidden": "true" }
                     }
                 }
 
@@ -54,13 +54,13 @@ pub fn RangeCalendarDemo() -> Element {
                             for (w_idx, week) in month.weeks.iter().enumerate() {
                                 RangeCalendar::GridRow {
                                     key: "{w_idx}",
-                                    class: "grid grid-cols-7",
+                                    class: "grid grid-cols-7 mt-1",
                                     for date in week {
                                         RangeCalendar::Cell {
                                             key: "{date}",
                                             date: *date,
                                             month: month.value,
-                                            class: "p-0.5 text-center",
+                                            class: "p-0 m-0 text-center",
                                             RangeCalendar::Day { class: DAY_CLASS }
                                         }
                                     }

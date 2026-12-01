@@ -1,14 +1,14 @@
 use std::borrow::Cow;
 
 use dioxus::prelude::*;
+use dioxus_icons::lucide::Check;
 
 use crate::api_schema::{component_to_markdown, find_component_doc, part_display_name};
-use crate::components::icons::CheckIcon;
 use crate::components::{
     ComponentPreview, CssVariablesTable, DataAttributesTable, DocPageHeader, DocPageShell,
     KeyboardTable, PageHead, PropsTable,
 };
-use crate::demos::{DEMO_ICONS_SOURCE, demo_source, demo_uses_icons};
+use crate::demos::demo_source;
 use crate::docs_data::{TocItem, highlighted_anatomy};
 use crate::routes::Route;
 
@@ -83,11 +83,7 @@ pub fn ComponentDocPage(slug: String) -> Element {
         });
     }
 
-    let markdown_content = component_to_markdown(
-        doc,
-        demo_source(doc.slug),
-        demo_uses_icons(doc.slug).then_some(DEMO_ICONS_SOURCE),
-    );
+    let markdown_content = component_to_markdown(doc, demo_source(doc.slug));
     let source_url = format!(
         "https://github.com/techton7/monoxus/blob/main/{}",
         doc.source_path
@@ -134,7 +130,7 @@ pub fn ComponentDocPage(slug: String) -> Element {
                             class: "flex items-start gap-2.5 text-sm leading-6 text-foreground-alt",
                             span {
                                 class: "mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border-card bg-muted text-foreground",
-                                CheckIcon { class: "h-2.5 w-2.5" }
+                                Check { class: "h-2.5 w-2.5", "aria-hidden": "true" }
                             }
                             span { "{feat}" }
                         }
@@ -155,7 +151,7 @@ pub fn ComponentDocPage(slug: String) -> Element {
                     "Import the primitive parts and compose them in your Dioxus component:"
                 }
                 pre {
-                    class: "code-block-scroll mt-4 overflow-x-auto rounded-card-sm border border-border-card bg-zinc-50 p-4 font-mono text-[13px] leading-relaxed text-foreground dark:bg-neutral-900/80",
+                    class: "code-block-scroll mt-4 overflow-x-auto overscroll-x-contain rounded-card-sm border border-border-card bg-zinc-50 p-4 font-mono text-[13px] leading-relaxed text-foreground dark:bg-neutral-900/80",
                     code {
                         dangerous_inner_html: "{highlighted_anatomy}",
                     }

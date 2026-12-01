@@ -1,5 +1,5 @@
-use super::icons::{CheckIcon, ChevronRightIcon, DotIcon};
 use dioxus::prelude::*;
+use dioxus_icons::lucide::{Check, ChevronRight, Circle, Mouse};
 use monoxus::menu::CheckedState;
 use monoxus::ContextMenu;
 
@@ -17,6 +17,7 @@ pub fn ContextMenuDemo() -> Element {
         ContextMenu::Root {
             ContextMenu::Trigger {
                 class: "flex h-36 w-full max-w-md select-none flex-col items-center justify-center rounded-card-sm border border-dashed border-border-input bg-background-alt text-center transition-colors hover:border-foreground/40",
+                Mouse { class: "mb-2 h-7 w-7 text-muted-foreground", "aria-hidden": "true" }
                 p { class: "text-sm font-medium text-foreground", "Right-click anywhere here" }
                 p { class: "mt-1 text-xs text-muted-foreground", "Or long-press on touch devices (700ms)" }
             }
@@ -38,7 +39,7 @@ pub fn ContextMenuDemo() -> Element {
                         ContextMenu::SubTrigger {
                             class: "flex cursor-default select-none items-center justify-between rounded-button px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-muted data-[state=open]:bg-muted",
                             span { "Export as" }
-                            ChevronRightIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
+                            ChevronRight { class: "h-3.5 w-3.5 text-muted-foreground", "aria-hidden": "true" }
                         }
                         ContextMenu::Portal {
                             ContextMenu::SubContent {
@@ -59,7 +60,9 @@ pub fn ContextMenuDemo() -> Element {
                         close_on_select: false,
                         class: CHOICE_CLASS,
                         span { class: "inline-flex w-4 items-center justify-center",
-                            ContextMenu::ItemIndicator { CheckIcon { class: "h-3.5 w-3.5" } }
+                            ContextMenu::ItemIndicator {
+                                Check { class: "h-3.5 w-3.5", "aria-hidden": "true" }
+                            }
                         }
                         "Show pixel grid"
                     }
@@ -75,7 +78,9 @@ pub fn ContextMenuDemo() -> Element {
                                 value: val,
                                 class: CHOICE_CLASS,
                                 span { class: "inline-flex w-4 items-center justify-center",
-                                    ContextMenu::ItemIndicator { DotIcon { class: "h-3 w-3" } }
+                                    ContextMenu::ItemIndicator {
+                                        Circle { class: "h-2 w-2 fill-current", "aria-hidden": "true" }
+                                    }
                                 }
                                 "{label}"
                             }

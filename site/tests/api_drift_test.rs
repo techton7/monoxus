@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use monoxus_site::api_schema::{all_component_docs, component_to_markdown, part_display_name};
 use monoxus_site::docs_data::{
-    HIGHLIGHTED_CSS_TOKENS, HIGHLIGHTED_DEMO_ICONS, all_markdown_docs, find_markdown_doc,
-    highlighted_anatomy, highlighted_demo, prev_next_nav, search_docs, sidebar_groups,
+    HIGHLIGHTED_CSS_TOKENS, all_markdown_docs, find_markdown_doc, highlighted_anatomy,
+    highlighted_demo, prev_next_nav, search_docs, sidebar_groups,
 };
 use syn::{Fields, FnArg, Item, Pat, Type, UseTree};
 
@@ -381,7 +381,7 @@ fn api_schema_matches_monoxus_source() {
             all_undocumented_parts.push(format!("`{}`: {:?}", comp.slug, undocumented_parts));
         }
 
-        let md = component_to_markdown(comp, "", None);
+        let md = component_to_markdown(comp, "");
         assert!(md.contains(comp.title));
         for part in comp.parts {
             let display = part_display_name(comp, part);
@@ -392,16 +392,6 @@ fn api_schema_matches_monoxus_source() {
             );
         }
     }
-
-    let icons_src = fs::read_to_string(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/demos/icons.rs"),
-    )
-    .expect("read src/demos/icons.rs");
-    let with_icons = component_to_markdown(&docs[0], "fn demo() {}", Some(&icons_src));
-    assert!(
-        with_icons.contains("### icons.rs\n\n```rust\n"),
-        "component_to_markdown should append icons.rs block when icons_source is Some"
-    );
 
     assert!(
         all_undocumented_parts.is_empty(),
@@ -503,11 +493,6 @@ fn docs_data_navigation_search_and_highlighting_work() {
     assert!(
         HIGHLIGHTED_CSS_TOKENS.contains("hl-attr") && HIGHLIGHTED_CSS_TOKENS.contains("hl-ty"),
         "pre-highlighted CSS tokens snippet should use CSS highlight rules"
-    );
-
-    assert!(
-        HIGHLIGHTED_DEMO_ICONS.contains("hl-kw") && HIGHLIGHTED_DEMO_ICONS.contains("hl-ty"),
-        "pre-highlighted demo icons snippet should contain Rust highlight spans"
     );
 }
 

@@ -62,13 +62,73 @@ pub fn use_direction_context(override_direction: Option<Direction>) -> Direction
     Direction::Ltr
 }
 
+fn extract_inline_style_prop<'a>(inline_style: &'a str, property: &str) -> Option<&'a str> {
+    let mut found = None;
+    for decl in inline_style.split(';') {
+        if let Some((name, val)) = decl.split_once(':')
+            && name.trim().eq_ignore_ascii_case(property)
+        {
+            let v = val.trim();
+            if !v.is_empty() {
+                found = Some(v);
+            }
+        }
+    }
+    found
+}
+
+/// Imperatively clears the three mount-guard inline CSS properties on `element_id` via `oxidase`
+/// so `dioxus-interpreter-js`'s property-preserving `case "style"` update cannot leave them stuck
+/// after the guard lifts (`radix-ui` `collapsible.tsx:168-196` imperative clear pattern).
+/// User-authored inline declarations with different values are preserved.
+fn clear_mount_animation_guard_inline_styles(element_id: &str) {
+    if element_id.is_empty() {
+        return;
+    }
+    if let Some(doc) = oxidase::dom::Document::current()
+        && let Some(el) = doc.element_by_id(element_id)
+    {
+        let raw_style = el.get_attribute("style");
+        for (prop, guard_val) in [
+            ("animation-name", "none"),
+            ("animation-duration", "0s"),
+            ("transition-duration", "0s"),
+        ] {
+            let should_remove = match raw_style
+                .as_deref()
+                .and_then(|s| extract_inline_style_prop(s, prop))
+            {
+                Some(current) => current.eq_ignore_ascii_case(guard_val),
+                None => true,
+            };
+            if should_remove {
+                let _ = el.remove_style_property(prop);
+            }
+        }
+    }
+}
+
 /// Declarative mount-open animation block cleared after 1 frame or immediate state change
-/// (`bits#2209`), with teardown invalidation so unmounting mid-frame never panics (`bits#2149`).
-pub fn use_mount_animation_guard(current_active: bool) -> Option<&'static str> {
+/// (`bits#2209`), with teardown invalidation so unmounting mid-frame never panics (`bits#2149`)
+/// and post-commit inline property removal so `dioxus-interpreter-js` does not restore cleared
+/// guard declarations when sibling CSS variables keep the `style` attribute present.
+pub fn use_mount_animation_guard_for_id(
+    element_id: &str,
+    current_active: bool,
+) -> Option<&'static str> {
     let initial_active = use_hook(|| current_active);
     let mut guard_active = use_signal(|| initial_active);
+    let mut was_guarded = use_hook(|| CopyValue::new(initial_active));
+    let mut id_slot = use_hook(|| CopyValue::new(element_id.to_owned()));
     let alive = use_hook(|| CopyValue::new(true));
     let mut guard_gen = use_hook(|| CopyValue::new(0_u64));
+
+    if id_slot
+        .try_read()
+        .is_ok_and(|cur| cur.as_str() != element_id)
+    {
+        id_slot.set(element_id.to_owned());
+    }
 
     if *guard_active.peek() && current_active != initial_active {
         guard_active.set(false);
@@ -77,7 +137,8 @@ pub fn use_mount_animation_guard(current_active: bool) -> Option<&'static str> {
     }
 
     use_effect(move || {
-        if guard_active.try_peek().is_ok_and(|g| *g) {
+        let active = *guard_active.read();
+        if active {
             let expected_gen = guard_gen.try_read().map(|g| *g).unwrap_or(0);
             let mut guard_active = guard_active;
             spawn_root_task(async move {
@@ -89,6 +150,11 @@ pub fn use_mount_animation_guard(current_active: bool) -> Option<&'static str> {
                     *guard = false;
                 }
             });
+        } else if was_guarded.try_read().is_ok_and(|w| *w) {
+            was_guarded.set(false);
+            if let Ok(cid) = id_slot.try_read() {
+                clear_mount_animation_guard_inline_styles(cid.as_str());
+            }
         }
     });
 
@@ -104,11 +170,13 @@ pub fn use_mount_animation_guard(current_active: bool) -> Option<&'static str> {
         }
     });
 
-    if *guard_active.read() {
-        Some(MOUNT_ANIMATION_GUARD_STYLE)
-    } else {
-        None
-    }
+    (*guard_active.read()).then_some(MOUNT_ANIMATION_GUARD_STYLE)
+}
+
+/// Declarative mount-open animation block cleared after 1 frame or immediate state change
+/// (`bits#2209`), with teardown invalidation so unmounting mid-frame never panics (`bits#2149`).
+pub fn use_mount_animation_guard(current_active: bool) -> Option<&'static str> {
+    use_mount_animation_guard_for_id("", current_active)
 }
 
 /// Zero-overhead `Copy` disclosure sizing and motion handle unifying `AccordionContent` and
@@ -117,7 +185,7 @@ pub fn use_mount_animation_guard(current_active: bool) -> Option<&'static str> {
 pub struct DisclosureSizeHandle {
     content_size: Signal<Option<ElementSize>>,
     mounted_rev: Signal<u64>,
-    guard_style: CopyValue<Option<&'static str>>,
+    guard_active: CopyValue<bool>,
     element_id: CopyValue<String>,
     is_open: CopyValue<bool>,
     presence: PresenceHandle,
@@ -130,9 +198,15 @@ impl DisclosureSizeHandle {
         *self.content_size.read()
     }
 
+    /// Returns whether the declarative mount-open animation guard is currently active (`bits#2209`).
+    pub fn is_mount_guard_active(&self) -> bool {
+        self.guard_active.try_read().ok().is_some_and(|g| *g)
+    }
+
     /// Returns the declarative mount-open animation block style while active (`bits#2209`).
     pub fn guard_style(&self) -> Option<&'static str> {
-        self.guard_style.try_read().ok().and_then(|g| *g)
+        self.is_mount_guard_active()
+            .then_some(MOUNT_ANIMATION_GUARD_STYLE)
     }
 
     /// Invoked from `onmounted` on the disclosure content element.
@@ -212,9 +286,9 @@ pub fn use_disclosure_size(
     is_open: bool,
     presence: PresenceHandle,
 ) -> DisclosureSizeHandle {
-    let guard_style_val = use_mount_animation_guard(is_open);
-    let mut guard_style = use_hook(|| CopyValue::new(guard_style_val));
-    guard_style.set(guard_style_val);
+    let guard_active_val = use_mount_animation_guard_for_id(element_id, is_open).is_some();
+    let mut guard_active = use_hook(|| CopyValue::new(guard_active_val));
+    guard_active.set(guard_active_val);
 
     let mut content_size = use_signal(|| None::<ElementSize>);
     let mounted_rev = use_signal(|| 0_u64);
@@ -302,7 +376,7 @@ pub fn use_disclosure_size(
     DisclosureSizeHandle {
         content_size,
         mounted_rev,
-        guard_style,
+        guard_active,
         element_id: element_id_slot,
         is_open: is_open_slot,
         presence,
@@ -349,7 +423,7 @@ impl StableIdGenerator {
 
 #[cfg(test)]
 mod tests {
-    use super::StableIdGenerator;
+    use super::{MOUNT_ANIMATION_GUARD_STYLE, StableIdGenerator, extract_inline_style_prop};
 
     #[test]
     fn stable_id_generation_is_deterministic() {
@@ -357,5 +431,22 @@ mod tests {
 
         assert_eq!(generator.next_id(), "monoxus-7");
         assert_eq!(generator.next_id(), "monoxus-8");
+    }
+
+    #[test]
+    fn extract_inline_style_prop_picks_last_declaration_and_preserves_user_override() {
+        assert_eq!(
+            extract_inline_style_prop(MOUNT_ANIMATION_GUARD_STYLE, "animation-name"),
+            Some("none")
+        );
+        assert_eq!(
+            extract_inline_style_prop(MOUNT_ANIMATION_GUARD_STYLE, "transition-duration"),
+            Some("0s")
+        );
+        let merged = format!("{MOUNT_ANIMATION_GUARD_STYLE} transition-duration: 300ms;");
+        assert_eq!(
+            extract_inline_style_prop(&merged, "transition-duration"),
+            Some("300ms")
+        );
     }
 }

@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_icons::lucide::Search;
 use monoxus::Command;
 
 const ITEM_CLASS: &str = "flex cursor-pointer select-none items-center justify-between rounded-button px-2.5 py-2 text-sm text-foreground transition-colors data-[selected]:bg-muted";
@@ -22,7 +23,8 @@ pub fn CommandDemo() -> Element {
             loop_focus: true,
             class: "w-full max-w-md overflow-hidden rounded-card-sm border border-border-card bg-background shadow-popover outline-none",
 
-            div { class: "border-b border-border-card px-3 py-2.5",
+            div { class: "flex items-center gap-2 border-b border-border-card px-3 py-2.5",
+                Search { class: "h-4 w-4 shrink-0 text-muted-foreground", "aria-hidden": "true" }
                 Command::Input {
                     placeholder: "Type a command or search...",
                     class: "w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground",
@@ -30,7 +32,7 @@ pub fn CommandDemo() -> Element {
             }
 
             Command::List {
-                class: "max-h-64 overflow-y-auto p-1.5",
+                class: "max-h-64 overflow-y-auto overscroll-contain p-1.5",
                 Command::Viewport {
                     Command::Empty {
                         class: "py-6 text-center text-xs text-muted-foreground",

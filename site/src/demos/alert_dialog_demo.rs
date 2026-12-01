@@ -1,12 +1,14 @@
 use dioxus::prelude::*;
 use monoxus::AlertDialog;
 
+const FOCUS_RING: &str = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 #[component]
 pub fn AlertDialogDemo() -> Element {
     rsx! {
         AlertDialog::Root {
             AlertDialog::Trigger {
-                class: "inline-flex h-10 items-center justify-center rounded-button bg-dark px-4 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90 active:scale-[0.98]",
+                class: format!("inline-flex h-10 items-center justify-center rounded-button bg-dark px-4 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90 active:scale-[0.98] {FOCUS_RING}"),
                 "Delete Workspace"
             }
 
@@ -30,11 +32,11 @@ pub fn AlertDialogDemo() -> Element {
 
                     div { class: "mt-6 flex items-center justify-end gap-2",
                         AlertDialog::Cancel {
-                            class: "inline-flex h-9 items-center justify-center rounded-button border border-border-input bg-background px-3.5 text-sm font-medium text-foreground shadow-mini transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+                            class: format!("inline-flex h-9 items-center justify-center rounded-button border border-border-input bg-background px-3.5 text-sm font-medium text-foreground shadow-mini transition-colors hover:bg-muted {FOCUS_RING}"),
                             "Cancel"
                         }
                         AlertDialog::Action {
-                            class: "inline-flex h-9 items-center justify-center rounded-button bg-dark px-3.5 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+                            class: format!("inline-flex h-9 items-center justify-center rounded-button bg-dark px-3.5 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90 {FOCUS_RING}"),
                             "Delete permanently"
                         }
                     }

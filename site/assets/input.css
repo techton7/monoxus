@@ -318,7 +318,7 @@
 	}
 
 	.prose-monoxus pre {
-		@apply my-5 overflow-x-auto rounded-card-sm border border-border-card bg-zinc-50 p-4 font-mono text-[13px] leading-relaxed text-foreground dark:bg-neutral-900/80;
+		@apply my-5 overflow-x-auto overscroll-x-contain rounded-card-sm border border-border-card bg-zinc-50 p-4 font-mono text-[13px] leading-relaxed text-foreground dark:bg-neutral-900/80;
 	}
 
 	.prose-monoxus pre code {
@@ -422,5 +422,381 @@
 		.code-block-scroll:hover::-webkit-scrollbar-thumb {
 			background: var(--scrollbar-thumb);
 		}
+	}
+
+	/* Shared Sonner-style stacked Toast viewport contract */
+	.monoxus-toast-viewport {
+		position: fixed;
+		width: var(--width, 356px);
+		max-width: calc(100vw - 32px);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		outline: none;
+		z-index: 60;
+		pointer-events: none;
+		box-sizing: border-box;
+	}
+
+	.monoxus-toast-viewport[data-x-position="right"] {
+		right: var(--offset-right, 24px);
+		left: auto;
+	}
+
+	.monoxus-toast-viewport[data-x-position="left"] {
+		left: var(--offset-left, 24px);
+		right: auto;
+	}
+
+	.monoxus-toast-viewport[data-x-position="center"] {
+		left: 50%;
+		right: auto;
+		transform: translateX(-50%);
+	}
+
+	.monoxus-toast-viewport[data-y-position="top"] {
+		top: var(--offset-top, 24px);
+		bottom: auto;
+	}
+
+	.monoxus-toast-viewport[data-y-position="bottom"] {
+		bottom: var(--offset-bottom, 24px);
+		top: auto;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] {
+		position: absolute;
+		width: 100%;
+		box-sizing: border-box;
+		pointer-events: auto !important;
+		touch-action: none;
+		background-color: var(--background);
+		border: 1px solid var(--border-card);
+		border-radius: var(--radius-card-sm);
+		box-shadow: var(--shadow-popover);
+		padding: 14px 40px 14px 16px;
+		color: var(--foreground);
+		font-family: var(--font-sans);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		transition:
+			transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+			opacity 300ms ease,
+			height 350ms ease;
+		z-index: var(--z-index, 1);
+		outline: none;
+		--y: translateY(calc(var(--lift, -1) * var(--gap, 14px) * var(--toasts-before, 0)))
+			scale(var(--scale, 1));
+		transform: var(--y);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-y-position="bottom"] {
+		bottom: 0;
+		top: auto;
+		--lift: -1;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-y-position="top"] {
+		top: 0;
+		bottom: auto;
+		--lift: 1;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast]:focus-visible {
+		box-shadow:
+			0 0 0 2px var(--background),
+			0 0 0 4px var(--foreground),
+			var(--shadow-popover);
+	}
+
+	/* Semantic toast type accents (light + dark safe) */
+	.monoxus-toast-viewport li[data-sonner-toast][data-type="success"] {
+		border-left: 3px solid #10b981;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-type="info"] {
+		border-left: 3px solid #3b82f6;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-type="warning"] {
+		border-left: 3px solid #f59e0b;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-type="error"] {
+		border-left: 3px solid var(--destructive);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-type="loading"] {
+		border-left: 3px solid var(--muted-foreground);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-title] {
+		font-weight: 600;
+		color: var(--foreground);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-description] {
+		margin-top: 4px;
+		color: var(--foreground-alt);
+		font-size: 0.8125rem;
+		line-height: 1.2rem;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-button] {
+		margin-top: 10px;
+		margin-right: 6px;
+		padding: 5px 10px;
+		border-radius: var(--radius-button);
+		border: 1px solid var(--dark);
+		background-color: var(--dark);
+		color: var(--background);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1rem;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: opacity 150ms ease;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-button]:hover {
+		opacity: 0.9;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-button]:focus-visible {
+		outline: none;
+		box-shadow:
+			0 0 0 2px var(--background),
+			0 0 0 4px var(--foreground);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-cancel] {
+		margin-top: 10px;
+		margin-right: 6px;
+		padding: 5px 10px;
+		border-radius: var(--radius-button);
+		border: 1px solid var(--border-input);
+		background-color: var(--muted);
+		color: var(--foreground);
+		font-size: 0.75rem;
+		font-weight: 600;
+		line-height: 1rem;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: border-color 150ms ease;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-cancel]:hover {
+		border-color: var(--border-input-hover);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-cancel]:focus-visible {
+		outline: none;
+		box-shadow:
+			0 0 0 2px var(--background),
+			0 0 0 4px var(--foreground);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-close-button] {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		margin: 0;
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--radius-button);
+		border: 1px solid var(--border-card);
+		background-color: var(--muted);
+		color: var(--foreground-alt);
+		font-size: 15px;
+		line-height: 1;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-close-button]:hover {
+		background-color: var(--dark-10);
+		color: var(--foreground);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-close-button]:focus-visible {
+		outline: none;
+		box-shadow:
+			0 0 0 2px var(--background),
+			0 0 0 4px var(--foreground);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast] [data-close-button]:empty::before {
+		content: "×";
+	}
+
+	/* Entry mount transition */
+	.monoxus-toast-viewport li[data-sonner-toast][data-mounted="false"][data-y-position="bottom"] {
+		opacity: 0;
+		transform: translateY(100%);
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-mounted="false"][data-y-position="top"] {
+		opacity: 0;
+		transform: translateY(-100%);
+	}
+
+	/* Collapsed stack resting states */
+	.monoxus-toast-viewport li[data-sonner-toast][data-expanded="false"][data-front="true"] {
+		--y: translateY(0px) scale(1);
+		transform: var(--y);
+		height: auto;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-expanded="false"][data-front="false"] {
+		height: var(--front-toast-height, auto);
+		overflow: hidden;
+	}
+
+	.monoxus-toast-viewport
+		li[data-sonner-toast][data-expanded="false"][data-front="false"]
+		> *:not([data-close-button]) {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* Expanded stack with measured offsets */
+	.monoxus-toast-viewport li[data-sonner-toast][data-expanded="true"] {
+		--y: translateY(calc(var(--lift, -1) * var(--offset, 0px)));
+		transform: var(--y);
+		height: var(--height, auto);
+	}
+
+	/* Hover gap bridge between expanded toasts */
+	.monoxus-toast-viewport li[data-sonner-toast][data-expanded="true"]::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		height: calc(var(--gap, 14px) + 2px);
+		width: 100%;
+		pointer-events: auto;
+	}
+
+	.monoxus-toast-viewport
+		li[data-sonner-toast][data-expanded="true"][data-y-position="bottom"]::after {
+		bottom: 100%;
+	}
+
+	.monoxus-toast-viewport
+		li[data-sonner-toast][data-expanded="true"][data-y-position="top"]::after {
+		top: 100%;
+	}
+
+	/* Active swipe gesture */
+	.monoxus-toast-viewport li[data-sonner-toast][data-swiping="true"],
+	.monoxus-toast-viewport li[data-sonner-toast][data-swiped="true"] {
+		transform: var(--y) translateY(var(--swipe-amount-y, 0px))
+			translateX(var(--swipe-amount-x, 0px)) !important;
+		transition: none !important;
+		-webkit-user-select: none !important;
+		user-select: none !important;
+	}
+
+	/* Directional swipe-out exit animations */
+	.monoxus-toast-viewport li[data-sonner-toast][data-swipe-out="true"] {
+		animation-duration: 200ms;
+		animation-timing-function: ease-out;
+		animation-fill-mode: forwards;
+		pointer-events: none;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-swipe-out="true"][data-swipe-direction="left"] {
+		animation-name: swipe-out-left;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-swipe-out="true"][data-swipe-direction="right"] {
+		animation-name: swipe-out-right;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-swipe-out="true"][data-swipe-direction="up"] {
+		animation-name: swipe-out-up;
+	}
+
+	.monoxus-toast-viewport li[data-sonner-toast][data-swipe-out="true"][data-swipe-direction="down"] {
+		animation-name: swipe-out-down;
+	}
+
+	/* Dismissing without swipe */
+	.monoxus-toast-viewport
+		li[data-sonner-toast]:not([data-swipe-out="true"])[data-y-position="bottom"][data-state="closed"] {
+		opacity: 0;
+		transform: translateY(100%) scale(0.95);
+		pointer-events: none;
+	}
+
+	.monoxus-toast-viewport
+		li[data-sonner-toast]:not([data-swipe-out="true"])[data-y-position="top"][data-state="closed"] {
+		opacity: 0;
+		transform: translateY(-100%) scale(0.95);
+		pointer-events: none;
+	}
+
+	/* Hidden beyond visible limit */
+	.monoxus-toast-viewport li[data-sonner-toast][data-visible="false"] {
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+
+@keyframes swipe-out-left {
+	from {
+		transform: var(--y) translateX(var(--swipe-amount-x, 0px));
+		opacity: 1;
+	}
+	to {
+		transform: var(--y) translateX(calc(var(--swipe-amount-x, 0px) - 100%));
+		opacity: 0;
+	}
+}
+
+@keyframes swipe-out-right {
+	from {
+		transform: var(--y) translateX(var(--swipe-amount-x, 0px));
+		opacity: 1;
+	}
+	to {
+		transform: var(--y) translateX(calc(var(--swipe-amount-x, 0px) + 100%));
+		opacity: 0;
+	}
+}
+
+@keyframes swipe-out-up {
+	from {
+		transform: var(--y) translateY(var(--swipe-amount-y, 0px));
+		opacity: 1;
+	}
+	to {
+		transform: var(--y) translateY(calc(var(--swipe-amount-y, 0px) - 100%));
+		opacity: 0;
+	}
+}
+
+@keyframes swipe-out-down {
+	from {
+		transform: var(--y) translateY(var(--swipe-amount-y, 0px));
+		opacity: 1;
+	}
+	to {
+		transform: var(--y) translateY(calc(var(--swipe-amount-y, 0px) + 100%));
+		opacity: 0;
 	}
 }

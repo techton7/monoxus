@@ -4,7 +4,7 @@ use monoxus::time_field::TimeFieldSegmentItem;
 use monoxus::time_range_field::RangeFieldInputKind;
 use monoxus::TimeRangeField;
 
-const SEGMENT_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground";
+const SEGMENT_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none hover:bg-muted focus:bg-dark focus:text-background data-[placeholder]:text-muted-foreground data-[segment=literal]:text-muted-foreground data-[segment=literal]:hover:bg-transparent";
 
 #[component]
 pub fn TimeRangeFieldDemo() -> Element {
@@ -23,7 +23,7 @@ pub fn TimeRangeFieldDemo() -> Element {
                 "Office hours"
             }
 
-            div { class: "inline-flex h-10 items-center gap-1.5 rounded-input border border-border-input bg-background px-3 text-sm text-foreground shadow-mini focus-within:border-foreground",
+            div { class: "inline-flex h-10 items-center gap-1.5 rounded-input border border-border-input bg-background px-3 text-sm text-foreground shadow-mini transition-colors hover:border-border-input-hover focus-within:border-border-input-hover focus-within:shadow-date-field-focus",
                 TimeRangeField::Input {
                     kind: RangeFieldInputKind::Start,
                     class: "inline-flex items-center",
