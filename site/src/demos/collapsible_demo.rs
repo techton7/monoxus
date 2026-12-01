@@ -26,9 +26,11 @@ pub fn CollapsibleDemo() -> Element {
             div { class: ROW_CLASS, "monoxus" }
 
             Collapsible::Content {
-                class: "space-y-2",
-                div { class: ROW_CLASS, "ui-sdk" }
-                div { class: ROW_CLASS, "oxidase" }
+                class: "overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up",
+                div { class: "space-y-2",
+                    div { class: ROW_CLASS, "ui-sdk" }
+                    div { class: ROW_CLASS, "oxidase" }
+                }
             }
         }
     }

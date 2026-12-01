@@ -22,7 +22,7 @@ pub fn HoverCardDemo() -> Element {
                         HoverCard::Content {
                             side: PlacementSide::Bottom,
                             side_offset: 8.0,
-                            class: "relative z-50 w-72 rounded-card-sm border border-border-card bg-background p-4 text-left shadow-popover outline-none",
+                            class: "relative z-50 w-72 rounded-card-sm border border-border-card bg-background p-4 text-left shadow-popover outline-none origin-(--monoxus-hover-card-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                             div { class: "flex items-start justify-between gap-3",
                                 div { class: "flex h-9 w-9 shrink-0 items-center justify-center rounded-button bg-dark text-xs font-semibold text-background",
                                     "MX"

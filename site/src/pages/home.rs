@@ -261,7 +261,7 @@ fn ModalTooltipCard() -> Element {
                         Tooltip::Content {
                             side: PlacementSide::Top,
                             side_offset: 6.0,
-                            class: "relative z-50 rounded-button border border-border-card bg-dark px-2.5 py-1 text-xs font-medium text-background shadow-popover",
+                            class: "relative z-50 origin-(--monoxus-tooltip-content-transform-origin) rounded-button border border-border-card bg-dark px-2.5 py-1 text-xs font-medium text-background shadow-popover transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                             "Keyboard focus & escape dismiss"
                         }
                     }
@@ -271,15 +271,15 @@ fn ModalTooltipCard() -> Element {
                     open: Some(modal_open()),
                     on_open_change: move |next| modal_open.set(next),
                     Dialog::Trigger {
-                        class: "inline-flex h-9 items-center justify-center rounded-button bg-dark px-4 text-xs font-semibold text-background shadow-btn transition-opacity hover:opacity-90",
+                        class: "inline-flex h-9 items-center justify-center rounded-button bg-dark px-4 text-xs font-semibold text-background shadow-btn transition-all hover:opacity-90 active:scale-[0.98]",
                         "Open modal"
                     }
                     Dialog::Portal {
                         Dialog::Overlay {
-                            class: "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] animate-fade-in",
+                            class: "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] transition-opacity duration-150 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
                         }
                         Dialog::Content {
-                            class: "fixed left-1/2 top-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-card border border-border-card bg-background p-6 shadow-popover outline-hidden animate-scale-in",
+                            class: "fixed left-1/2 top-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-card border border-border-card bg-background p-6 shadow-popover outline-hidden transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                             div {
                                 class: "flex items-start justify-between gap-4",
                                 Dialog::Title {

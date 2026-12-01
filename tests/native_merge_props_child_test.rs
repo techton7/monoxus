@@ -484,7 +484,22 @@ fn fm_s1_1_presence_transition_status_and_keep_mounted() {
         Some("")
     );
 
-    // Next rAF frame advances Starting -> Idle and removes data-starting-style
+    // 1st rAF frame keeps Starting (data-starting-style="") so frame 0/1 paints the starting style
+    advance_frame_and_pump(&mut harness, 0.02);
+    assert_eq!(
+        harness
+            .attr("#keep-mounted-panel", "data-transition")
+            .as_deref(),
+        Some("starting")
+    );
+    assert_eq!(
+        harness
+            .attr("#keep-mounted-panel", "data-starting-style")
+            .as_deref(),
+        Some("")
+    );
+
+    // 2nd rAF frame advances Starting -> Idle and removes data-starting-style
     advance_frame_and_pump(&mut harness, 0.02);
     assert_eq!(
         harness

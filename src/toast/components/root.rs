@@ -621,7 +621,6 @@ pub(crate) fn render_toast_root(spec: ToastRootSpec) -> Element {
                 let mounted_evt = evt.map(|d| MountedData::from(d));
                 let mounted_el = oxidase::Element::from_mounted(mounted_evt.data());
                 *root_for_mount.borrow_mut() = Some(mounted_el);
-                is_mounted.set(true);
 
                 if let Some(h) = measure_toast_auto_height(&dom_id_for_mount) {
                     try_record_toast_height(toast_id, h);
@@ -633,6 +632,7 @@ pub(crate) fn render_toast_root(spec: ToastRootSpec) -> Element {
                     if let Some(h) = measure_toast_auto_height(&dom_id_async) {
                         try_record_toast_height(toast_id, h);
                     }
+                    let _ = is_mounted.try_write().map(|mut m| *m = true);
                 });
             })
             .erase(),

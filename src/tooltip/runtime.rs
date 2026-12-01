@@ -1773,13 +1773,18 @@ fn compute_effective_tooltip_floating_layer(
 }
 
 fn tooltip_content_css_variables(geometry: &GeometryVars) -> Vec<(String, String)> {
-    geometry
+    let mut vars: Vec<(String, String)> = geometry
         .css_iter()
         .chain(geometry.compatibility_alias_iter(
             TOOLTIP_RADIX_COMPATIBILITY_PREFIX,
             TOOLTIP_RADIX_ANCHOR_LABEL,
         ))
-        .collect()
+        .collect();
+    vars.push((
+        "--monoxus-tooltip-content-transform-origin".to_string(),
+        geometry.transform_origin_css_value(),
+    ));
+    vars
 }
 
 #[cfg(test)]
@@ -1883,9 +1888,14 @@ mod tests {
                     "--radix-tooltip-trigger-height".to_string(),
                     "16px".to_string(),
                 ),
+                (
+                    "--monoxus-tooltip-content-transform-origin".to_string(),
+                    "26px 0px".to_string(),
+                ),
             ],
         );
         assert!(serialized.contains("--monoxus-tooltip-floating-x: 24px;"));
+        assert!(serialized.contains("--monoxus-tooltip-content-transform-origin: 26px 0px;"));
         assert!(serialized.contains("--radix-tooltip-content-transform-origin: 26px 0px;"));
         assert!(serialized.contains("--radix-tooltip-trigger-height: 16px;"));
     }

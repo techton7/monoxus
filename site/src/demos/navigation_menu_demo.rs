@@ -43,7 +43,7 @@ pub fn NavigationMenuDemo() -> Element {
                             ChevronDownIcon { class: "h-3.5 w-3.5 text-muted-foreground" }
                         }
                         NavigationMenu::Content {
-                            class: "w-72 p-2",
+                            class: "w-72 p-2 transition-opacity duration-150 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
                             ul { class: "grid list-none gap-1",
                                 for (href, title, desc) in *links {
                                     li { key: "{href}",
@@ -79,7 +79,7 @@ pub fn NavigationMenuDemo() -> Element {
 
             div { class: "absolute left-0 top-full flex w-full justify-center pt-2",
                 NavigationMenu::Viewport {
-                    class: "relative overflow-hidden rounded-card-sm border border-border-card bg-background shadow-popover",
+                    class: "relative overflow-hidden rounded-card-sm border border-border-card bg-background shadow-popover origin-top transition-[width,height,scale,opacity] duration-200 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                 }
             }
         }

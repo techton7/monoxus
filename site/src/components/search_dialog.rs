@@ -108,10 +108,10 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
             },
             DialogPortal {
                 DialogOverlay {
-                    class: "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] animate-fade-in",
+                    class: "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] transition-opacity duration-150 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
                 }
                 DialogContent {
-                    class: "fixed left-1/2 top-[12vh] z-50 w-[min(92vw,36rem)] -translate-x-1/2 overflow-hidden rounded-card border border-border-card bg-background shadow-popover outline-hidden animate-scale-in",
+                    class: "fixed left-1/2 top-[12vh] z-50 w-[min(92vw,36rem)] -translate-x-1/2 overflow-hidden rounded-card border border-border-card bg-background shadow-popover outline-hidden transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                     DialogTitle { class: "sr-only", "Search documentation" }
                     DialogDescription {
                         class: "sr-only",

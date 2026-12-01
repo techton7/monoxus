@@ -46,8 +46,8 @@ pub fn AccordionDemo() -> Element {
                     }
 
                     Accordion::Content {
-                        class: "px-4 pb-3.5 text-xs leading-relaxed text-muted-foreground",
-                        "{body}"
+                        class: "overflow-hidden text-xs leading-relaxed text-muted-foreground data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up",
+                        div { class: "px-4 pb-3.5", "{body}" }
                     }
                 }
             }

@@ -118,6 +118,7 @@ pub(super) const TOOLTIP_DOC: ComponentDoc = ComponentDoc {
                 CssVarDoc { name: "--monoxus-tooltip-floating-y", description: "Resolved Y coordinate in pixels." },
                 CssVarDoc { name: "--monoxus-tooltip-transform-origin-x", description: "Transform origin X in pixels." },
                 CssVarDoc { name: "--monoxus-tooltip-transform-origin-y", description: "Transform origin Y in pixels." },
+                CssVarDoc { name: "--monoxus-tooltip-content-transform-origin", description: "Combined CSS transform-origin value derived from placement." },
                 CssVarDoc { name: "--monoxus-tooltip-available-width", description: "Available horizontal space in pixels." },
                 CssVarDoc { name: "--monoxus-tooltip-available-height", description: "Available vertical space in pixels." },
                 CssVarDoc { name: "--monoxus-tooltip-anchor-width", description: "Trigger width in pixels." },

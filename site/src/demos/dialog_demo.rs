@@ -7,16 +7,16 @@ pub fn DialogDemo() -> Element {
     rsx! {
         Dialog::Root {
             Dialog::Trigger {
-                class: "inline-flex h-10 items-center justify-center rounded-button bg-dark px-4 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90",
+                class: "inline-flex h-10 items-center justify-center rounded-button bg-dark px-4 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90 active:scale-[0.98]",
                 "Create API Key"
             }
 
             Dialog::Portal {
                 Dialog::Overlay {
-                    class: "fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]",
+                    class: "fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] transition-opacity duration-150 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
                 }
                 Dialog::Content {
-                    class: "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card-sm border border-border-card bg-background p-6 shadow-popover outline-none",
+                    class: "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card-sm border border-border-card bg-background p-6 shadow-popover outline-none transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     div { class: "flex items-start justify-between gap-4",
                         div { class: "space-y-1",

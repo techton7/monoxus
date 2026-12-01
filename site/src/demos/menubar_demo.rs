@@ -4,7 +4,7 @@ use monoxus::menu::CheckedState;
 use monoxus::Menubar;
 
 const TRIGGER_CLASS: &str = "inline-flex h-8 cursor-default select-none items-center rounded-input px-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-muted data-[highlighted]:bg-muted data-[state=open]:bg-muted";
-const CONTENT_CLASS: &str = "z-50 min-w-[185px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none";
+const CONTENT_CLASS: &str = "z-50 min-w-[185px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none origin-(--monoxus-menubar-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0";
 const ITEM_CLASS: &str = "flex cursor-default select-none items-center justify-between rounded-button px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-muted";
 const CHOICE_CLASS: &str = "flex cursor-default select-none items-center gap-2 rounded-button px-2.5 py-1.5 text-sm outline-none data-[highlighted]:bg-muted";
 const FILE_ITEMS: [(&str, &str); 2] = [("New Tab", "⌘T"), ("Save", "⌘S")];

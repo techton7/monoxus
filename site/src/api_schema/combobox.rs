@@ -138,6 +138,7 @@ pub(super) const COMBOBOX_DOC: ComponentDoc = ComponentDoc {
                 CssVarDoc { name: "--monoxus-combobox-floating-y", description: "Resolved Y coordinate in pixels." },
                 CssVarDoc { name: "--monoxus-combobox-transform-origin-x", description: "Transform origin X in pixels." },
                 CssVarDoc { name: "--monoxus-combobox-transform-origin-y", description: "Transform origin Y in pixels." },
+                CssVarDoc { name: "--monoxus-combobox-content-transform-origin", description: "Combined CSS transform-origin value derived from placement." },
                 CssVarDoc { name: "--monoxus-combobox-available-width", description: "Available horizontal space in pixels." },
                 CssVarDoc { name: "--monoxus-combobox-available-height", description: "Available vertical space in pixels." },
                 CssVarDoc { name: "--monoxus-combobox-anchor-width", description: "Anchor width in pixels." },

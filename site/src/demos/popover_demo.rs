@@ -21,7 +21,7 @@ pub fn PopoverDemo() -> Element {
                 Popover::Content {
                     side: PlacementSide::Bottom,
                     side_offset: 8.0,
-                    class: "relative z-50 w-72 rounded-card-sm border border-border-card bg-background p-4 shadow-popover outline-none",
+                    class: "relative z-50 w-72 rounded-card-sm border border-border-card bg-background p-4 shadow-popover outline-none origin-(--monoxus-popover-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     div { class: "flex items-start justify-between gap-2",
                         div { class: "space-y-1",

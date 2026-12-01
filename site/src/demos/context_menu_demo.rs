@@ -23,7 +23,7 @@ pub fn ContextMenuDemo() -> Element {
 
             ContextMenu::Portal {
                 ContextMenu::Content {
-                    class: "z-50 min-w-[210px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none",
+                    class: "z-50 min-w-[210px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none origin-(--monoxus-context-menu-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     for (label, shortcut) in ACTIONS {
                         ContextMenu::Item {
@@ -43,7 +43,7 @@ pub fn ContextMenuDemo() -> Element {
                         ContextMenu::Portal {
                             ContextMenu::SubContent {
                                 side_offset: 4.0,
-                                class: "z-50 min-w-[160px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none",
+                                class: "z-50 min-w-[160px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none origin-(--monoxus-context-menu-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                                 for format in ["SVG Vector", "PNG @2x"] {
                                     ContextMenu::Item { key: "{format}", class: ITEM_CLASS, "{format}" }
                                 }

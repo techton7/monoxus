@@ -1458,6 +1458,10 @@ pub fn combobox_content_css_variables(geometry: &GeometryVars) -> Vec<(String, S
         format!("{}px", geometry.anchor_height()),
     ));
     vars.push((
+        "--monoxus-combobox-content-transform-origin".to_string(),
+        geometry.transform_origin_css_value(),
+    ));
+    vars.push((
         "--monoxus-combobox-content-available-width".to_string(),
         format!("{}px", geometry.available_width()),
     ));

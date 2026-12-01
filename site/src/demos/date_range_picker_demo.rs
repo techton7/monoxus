@@ -53,7 +53,7 @@ pub fn DateRangePickerDemo() -> Element {
             DateRangePicker::Portal {
                 DateRangePicker::Content {
                     side_offset: 6.0,
-                    class: "z-50 w-72 rounded-card-sm border border-border-card bg-background p-3.5 shadow-popover outline-none",
+                    class: "z-50 w-72 rounded-card-sm border border-border-card bg-background p-3.5 shadow-popover outline-none origin-(--monoxus-popover-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     DateRangePicker::Calendar {
                         render_children: move |snap: RangeCalendarSnapshot| rsx! {

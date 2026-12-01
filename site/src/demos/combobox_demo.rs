@@ -61,7 +61,7 @@ pub fn ComboboxDemo() -> Element {
                 Combobox::Content {
                     side_offset: 6.0,
                     same_width: true,
-                    class: "z-50 overflow-hidden rounded-card-sm border border-border-card bg-background p-1 shadow-popover outline-none",
+                    class: "z-50 overflow-hidden rounded-card-sm border border-border-card bg-background p-1 shadow-popover outline-none origin-(--monoxus-combobox-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     Combobox::Viewport {
                         class: "max-h-56 space-y-0.5",

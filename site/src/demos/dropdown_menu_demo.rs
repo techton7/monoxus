@@ -27,7 +27,7 @@ pub fn DropdownMenuDemo() -> Element {
                     side: PlacementSide::Bottom,
                     align: PlacementAlign::Start,
                     side_offset: 6.0,
-                    class: "z-50 min-w-[220px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none",
+                    class: "z-50 min-w-[220px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none origin-(--monoxus-dropdown-menu-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
 
                     DropdownMenu::Group {
                         DropdownMenu::GroupHeading {
@@ -56,7 +56,7 @@ pub fn DropdownMenuDemo() -> Element {
                         DropdownMenu::Portal {
                             DropdownMenu::SubContent {
                                 side_offset: 4.0,
-                                class: "z-50 min-w-[165px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none",
+                                class: "z-50 min-w-[165px] rounded-card-sm border border-border-card bg-background p-1 text-sm text-foreground shadow-popover outline-none origin-(--monoxus-dropdown-menu-content-transform-origin) transition-[scale,opacity] duration-150 ease-out data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
                                 for item in ["Copy invite link", "Send via email"] {
                                     DropdownMenu::Item { key: "{item}", class: ITEM_CLASS, "{item}" }
                                 }

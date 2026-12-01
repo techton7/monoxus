@@ -439,11 +439,46 @@ impl PresenceHandle {
                 .controller
                 .try_peek()
                 .is_ok_and(|c| c.desired_present());
-            if still_desired {
-                handle.set_transition_status(TransitionStatus::Idle);
+            if !still_desired {
+                let mut done_slot = handle.starting_frame_guard;
+                let _ = done_slot.try_write().map(|mut g| g.take());
+                return;
             }
-            let mut done_slot = handle.starting_frame_guard;
-            let _ = done_slot.try_write().map(|mut g| g.take());
+
+            let inner_handle = handle;
+            match oxidase::frame::request_next_frame(move |_| {
+                if !inner_handle.is_alive() {
+                    return;
+                }
+                let gen_matches = inner_handle
+                    .starting_frame_gen
+                    .try_read()
+                    .is_ok_and(|g| *g == expected_gen);
+                if !gen_matches {
+                    return;
+                }
+                let still_desired = inner_handle
+                    .controller
+                    .try_peek()
+                    .is_ok_and(|c| c.desired_present());
+                if still_desired {
+                    inner_handle.set_transition_status(TransitionStatus::Idle);
+                }
+                let mut done_slot = inner_handle.starting_frame_guard;
+                let _ = done_slot.try_write().map(|mut g| g.take());
+            }) {
+                Ok(inner_guard) => {
+                    let mut inner_guard_slot = handle.starting_frame_guard;
+                    if let Ok(mut g) = inner_guard_slot.try_write() {
+                        *g = Some(inner_guard);
+                    }
+                }
+                Err(_) => {
+                    let mut done_slot = handle.starting_frame_guard;
+                    let _ = done_slot.try_write().map(|mut g| g.take());
+                    handle.set_transition_status(TransitionStatus::Idle);
+                }
+            }
         }) {
             Ok(guard) => {
                 if let Ok(mut g) = guard_slot.try_write() {
