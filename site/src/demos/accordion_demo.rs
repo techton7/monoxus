@@ -36,7 +36,6 @@ pub fn AccordionDemo() -> Element {
                     class: "group",
 
                     Accordion::Header {
-                        level: 3,
                         class: "flex",
                         Accordion::Trigger {
                             class: "flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted/50",

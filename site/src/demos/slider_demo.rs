@@ -21,8 +21,6 @@ pub fn SliderDemo() -> Element {
             Slider::Root {
                 value: Some(SliderValue::Multiple(vals)),
                 on_value_change: move |next: SliderValue| range.set(next.to_vec()),
-                min: 0.0,
-                max: 100.0,
                 step: 5.0,
                 min_steps_between_thumbs: 2,
                 class: "relative flex h-6 w-full touch-none select-none items-center",

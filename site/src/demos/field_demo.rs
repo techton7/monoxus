@@ -8,15 +8,13 @@ pub fn FieldDemo() -> Element {
     let mut email = use_signal(|| String::from("ops@monoxus.dev"));
     let mut touched = use_signal(|| false);
 
-    let trimmed = email().trim().to_string();
-    let mut errors = Vec::new();
-    if touched() {
-        if trimmed.is_empty() {
-            errors.push(String::from("Email address is required."));
-        } else if !trimmed.contains('@') || !trimmed.contains('.') {
-            errors.push(String::from("Enter a valid email address with a domain."));
+    let errors = match (touched(), email().trim()) {
+        (true, "") => vec![String::from("Email address is required.")],
+        (true, s) if !s.contains('@') || !s.contains('.') => {
+            vec![String::from("Enter a valid email address with a domain.")]
         }
-    }
+        _ => Vec::new(),
+    };
     let is_invalid = !errors.is_empty();
 
     rsx! {

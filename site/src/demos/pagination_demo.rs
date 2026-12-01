@@ -7,15 +7,11 @@ const NAV_BTN_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rou
 
 #[component]
 pub fn PaginationDemo() -> Element {
-    let mut page = use_signal(|| 3usize);
-
     rsx! {
         Pagination::Root {
             count: 100,
             per_page: 10,
-            sibling_count: 1,
-            page: Some(page()),
-            on_page_change: move |next| page.set(next),
+            default_page: 3,
             class: "flex items-center gap-1.5",
             render_children: move |snap: PaginationSnapshot| rsx! {
                 Pagination::PrevButton {

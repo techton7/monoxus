@@ -12,7 +12,6 @@ const TARGETS: &[(&str, &str)] = &[
 
 #[component]
 pub fn SelectDemo() -> Element {
-    let mut selected = use_signal(|| Some(String::from("web")));
     let items: Vec<SelectItemData> = TARGETS
         .iter()
         .map(|(value, label)| SelectItemData::new(*value, *label, false))
@@ -20,9 +19,8 @@ pub fn SelectDemo() -> Element {
 
     rsx! {
         Select::Root {
-            value: selected(),
+            default_value: "web",
             items: Some(items),
-            on_value_change: move |next| selected.set(next),
 
             Select::Trigger {
                 class: "inline-flex h-10 w-60 items-center justify-between rounded-input border border-border-input bg-background px-3.5 text-sm text-foreground shadow-mini transition-colors hover:bg-background-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",

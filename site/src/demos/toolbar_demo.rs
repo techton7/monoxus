@@ -13,17 +13,13 @@ const ALIGNS: &[(&str, &str)] = &[("left", "Left"), ("center", "Center"), ("righ
 
 #[component]
 pub fn ToolbarDemo() -> Element {
-    let mut formats = use_signal(|| vec![String::from("bold")]);
-    let mut align = use_signal(|| String::from("left"));
-
     rsx! {
         Toolbar::Root {
             class: "inline-flex flex-wrap items-center gap-1 rounded-card-sm border border-border-card bg-background-alt p-1.5 shadow-mini",
 
             Toolbar::ToggleGroup {
                 r#type: ToolbarToggleGroupMode::Multiple,
-                values: Some(formats()),
-                on_values_change: move |next| formats.set(next),
+                default_values: vec![String::from("bold")],
                 class: "inline-flex items-center gap-1",
                 for (value, label, extra) in FORMATS {
                     Toolbar::ToggleItem {
@@ -38,9 +34,7 @@ pub fn ToolbarDemo() -> Element {
             Toolbar::Separator { class: "mx-1 h-5 w-px bg-border-card" }
 
             Toolbar::ToggleGroup {
-                r#type: ToolbarToggleGroupMode::Single,
-                value: Some(align()),
-                on_value_change: move |next| align.set(next),
+                default_value: "left",
                 class: "inline-flex items-center gap-1",
                 for (value, label) in ALIGNS {
                     Toolbar::ToggleItem {

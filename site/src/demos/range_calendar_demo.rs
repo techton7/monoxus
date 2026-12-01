@@ -10,13 +10,11 @@ const NAV_BTN_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rou
 pub fn RangeCalendarDemo() -> Element {
     let start = CalendarDate::from_ymd_clamped(2026, 5, 10);
     let end = CalendarDate::from_ymd_clamped(2026, 5, 16);
-    let mut range = use_signal(|| DateRange::new(Some(start), Some(end)));
 
     rsx! {
         RangeCalendar::Root {
-            value: Some(range()),
+            default_value: DateRange::new(Some(start), Some(end)),
             default_placeholder: start,
-            on_value_change: move |next: DateRange| range.set(next),
             class: "w-72 rounded-card-sm border border-border-card bg-background p-3.5 shadow-mini",
             render_children: move |snap: RangeCalendarSnapshot| rsx! {
                 RangeCalendar::Header {

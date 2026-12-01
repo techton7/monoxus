@@ -13,6 +13,19 @@ const NAV_BTN_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rou
 pub fn DateRangePickerDemo() -> Element {
     let start = DateValue::Date(CalendarDate::from_ymd_clamped(2026, 5, 10));
     let end = DateValue::Date(CalendarDate::from_ymd_clamped(2026, 5, 16));
+    let render_input = |kind, prefix: &'static str| {
+        rsx! {
+            DateRangePicker::Input {
+                kind,
+                class: "inline-flex items-center",
+                render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
+                    for seg in segments {
+                        DateRangePicker::Segment { key: "{prefix}-{seg.index}", part: seg.kind(), index: Some(seg.index), class: SEG_CLASS }
+                    }
+                }
+            }
+        }
+    };
 
     rsx! {
         DateRangePicker::Root {
@@ -25,25 +38,9 @@ pub fn DateRangePickerDemo() -> Element {
             }
 
             div { class: "inline-flex h-10 items-center gap-1 rounded-input border border-border-input bg-background pl-3 pr-1.5 text-sm text-foreground shadow-mini transition-colors hover:border-border-input-hover focus-within:border-border-input-hover focus-within:shadow-date-field-focus",
-                DateRangePicker::Input {
-                    kind: RangeFieldInputKind::Start,
-                    class: "inline-flex items-center",
-                    render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
-                        for seg in segments {
-                            DateRangePicker::Segment { key: "s-{seg.index}", part: seg.kind(), index: Some(seg.index), class: SEG_CLASS }
-                        }
-                    }
-                }
+                {render_input(RangeFieldInputKind::Start, "s")}
                 span { class: "px-0.5 text-muted-foreground select-none", "–" }
-                DateRangePicker::Input {
-                    kind: RangeFieldInputKind::End,
-                    class: "inline-flex items-center",
-                    render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
-                        for seg in segments {
-                            DateRangePicker::Segment { key: "e-{seg.index}", part: seg.kind(), index: Some(seg.index), class: SEG_CLASS }
-                        }
-                    }
-                }
+                {render_input(RangeFieldInputKind::End, "e")}
                 DateRangePicker::Trigger {
                     class: "ml-1 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
                     ChevronDown { class: "h-4 w-4", "aria-hidden": "true" }

@@ -4,15 +4,24 @@ use monoxus::Command;
 
 const ITEM_CLASS: &str = "flex cursor-pointer select-none items-center justify-between rounded-button px-2.5 py-2 text-sm text-foreground transition-colors data-[selected]:bg-muted";
 
-const NAV_ITEMS: [(&str, &[&str], &str); 3] = [
-    ("Getting Started", &["docs", "install", "setup"], "G S"),
-    ("Styling Guide", &["css", "tailwind", "tokens"], "G T"),
-    ("Accessibility", &["aria", "keyboard", "focus"], "G A"),
-];
-
-const ACTION_ITEMS: [(&str, &[&str], &str); 2] = [
-    ("Toggle Theme", &["dark", "light", "mode"], "⌘ J"),
-    ("Copy Page Link", &["url", "share", "clipboard"], "⌘ C"),
+const GROUPS: [(&str, &str, &[(&str, &[&str], &str)]); 2] = [
+    (
+        "navigation",
+        "Navigation",
+        &[
+            ("Getting Started", &["docs", "install", "setup"], "G S"),
+            ("Styling Guide", &["css", "tailwind", "tokens"], "G T"),
+            ("Accessibility", &["aria", "keyboard", "focus"], "G A"),
+        ],
+    ),
+    (
+        "actions",
+        "Actions",
+        &[
+            ("Toggle Theme", &["dark", "light", "mode"], "⌘ J"),
+            ("Copy Page Link", &["url", "share", "clipboard"], "⌘ C"),
+        ],
+    ),
 ];
 
 #[component]
@@ -32,56 +41,38 @@ pub fn CommandDemo() -> Element {
             }
 
             Command::List {
-                class: "max-h-64 overflow-y-auto overscroll-contain p-1.5",
+                class: "max-h-64 overflow-y-auto p-1.5",
                 Command::Viewport {
                     Command::Empty {
                         class: "py-6 text-center text-xs text-muted-foreground",
                         "No commands found."
                     }
 
-                    Command::Group {
-                        value: "navigation",
-                        class: "space-y-0.5",
-                        Command::GroupHeading {
-                            class: "px-2.5 py-1.5 text-xs font-medium text-muted-foreground",
-                            "Navigation"
-                        }
-                        Command::GroupItems {
+                    for (idx, (group_val, heading, items)) in GROUPS.iter().enumerate() {
+                        Command::Group {
+                            key: "{group_val}",
+                            value: *group_val,
                             class: "space-y-0.5",
-                            for (label, keywords, shortcut) in NAV_ITEMS {
-                                Command::Item {
-                                    key: "{label}",
-                                    value: label,
-                                    keywords: keywords.iter().map(|s| (*s).to_string()).collect::<Vec<_>>(),
-                                    class: ITEM_CLASS,
-                                    span { "{label}" }
-                                    span { class: "text-xs text-muted-foreground", "{shortcut}" }
+                            Command::GroupHeading {
+                                class: "px-2.5 py-1.5 text-xs font-medium text-muted-foreground",
+                                "{heading}"
+                            }
+                            Command::GroupItems {
+                                class: "space-y-0.5",
+                                for (label, keywords, shortcut) in *items {
+                                    Command::Item {
+                                        key: "{label}",
+                                        value: *label,
+                                        keywords: keywords.iter().map(|s| (*s).to_string()).collect::<Vec<_>>(),
+                                        class: ITEM_CLASS,
+                                        span { "{label}" }
+                                        span { class: "text-xs text-muted-foreground", "{shortcut}" }
+                                    }
                                 }
                             }
                         }
-                    }
-
-                    Command::Separator { class: "my-1.5 h-px bg-border-card" }
-
-                    Command::Group {
-                        value: "actions",
-                        class: "space-y-0.5",
-                        Command::GroupHeading {
-                            class: "px-2.5 py-1.5 text-xs font-medium text-muted-foreground",
-                            "Actions"
-                        }
-                        Command::GroupItems {
-                            class: "space-y-0.5",
-                            for (label, keywords, shortcut) in ACTION_ITEMS {
-                                Command::Item {
-                                    key: "{label}",
-                                    value: label,
-                                    keywords: keywords.iter().map(|s| (*s).to_string()).collect::<Vec<_>>(),
-                                    class: ITEM_CLASS,
-                                    span { "{label}" }
-                                    span { class: "text-xs text-muted-foreground", "{shortcut}" }
-                                }
-                            }
+                        if idx + 1 < GROUPS.len() {
+                            Command::Separator { class: "my-1.5 h-px bg-border-card" }
                         }
                     }
                 }

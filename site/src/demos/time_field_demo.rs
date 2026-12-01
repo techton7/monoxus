@@ -6,12 +6,10 @@ use monoxus::TimeField;
 #[component]
 pub fn TimeFieldDemo() -> Element {
     let initial = TimeValue::Time(CalendarTime { hour: 9, minute: 30, second: 0, millisecond: 0 });
-    let mut value = use_signal(|| Some(initial));
 
     rsx! {
         TimeField::Root {
-            value: Some(value()),
-            on_value_change: move |next: Option<TimeValue>| value.set(next),
+            default_value: initial,
 
             div { class: "flex flex-col gap-1.5",
                 TimeField::Label {

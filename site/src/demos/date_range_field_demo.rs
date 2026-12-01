@@ -10,6 +10,24 @@ const SEG_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none hover:b
 pub fn DateRangeFieldDemo() -> Element {
     let start = DateValue::Date(CalendarDate::from_ymd_clamped(2026, 5, 10));
     let end = DateValue::Date(CalendarDate::from_ymd_clamped(2026, 5, 16));
+    let render_input = |kind, prefix: &'static str| {
+        rsx! {
+            DateRangeField::Input {
+                kind,
+                class: "inline-flex items-center",
+                render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
+                    for seg in segments {
+                        DateRangeField::Segment {
+                            key: "{prefix}-{seg.index}",
+                            part: seg.kind(),
+                            index: Some(seg.index),
+                            class: SEG_CLASS,
+                        }
+                    }
+                }
+            }
+        }
+    };
 
     rsx! {
         DateRangeField::Root {
@@ -22,35 +40,9 @@ pub fn DateRangeFieldDemo() -> Element {
             }
 
             div { class: "inline-flex h-10 items-center gap-1.5 rounded-input border border-border-input bg-background px-3 text-sm text-foreground shadow-mini transition-colors hover:border-border-input-hover focus-within:border-border-input-hover focus-within:shadow-date-field-focus",
-                DateRangeField::Input {
-                    kind: RangeFieldInputKind::Start,
-                    class: "inline-flex items-center",
-                    render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
-                        for seg in segments {
-                            DateRangeField::Segment {
-                                key: "s-{seg.index}",
-                                part: seg.kind(),
-                                index: Some(seg.index),
-                                class: SEG_CLASS,
-                            }
-                        }
-                    }
-                }
+                {render_input(RangeFieldInputKind::Start, "s")}
                 span { class: "px-1 text-muted-foreground select-none", "–" }
-                DateRangeField::Input {
-                    kind: RangeFieldInputKind::End,
-                    class: "inline-flex items-center",
-                    render_children: move |segments: Vec<DateFieldSegmentItem>| rsx! {
-                        for seg in segments {
-                            DateRangeField::Segment {
-                                key: "e-{seg.index}",
-                                part: seg.kind(),
-                                index: Some(seg.index),
-                                class: SEG_CLASS,
-                            }
-                        }
-                    }
-                }
+                {render_input(RangeFieldInputKind::End, "e")}
             }
         }
     }

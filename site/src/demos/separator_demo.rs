@@ -14,7 +14,6 @@ pub fn SeparatorDemo() -> Element {
             }
 
             Separator {
-                orientation: SeparatorOrientation::Horizontal,
                 class: "my-3 h-px w-full bg-border-card",
             }
 

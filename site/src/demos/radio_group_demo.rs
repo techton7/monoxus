@@ -12,7 +12,7 @@ const OPTIONS: &[(&str, &str, &str)] = &[
 pub fn RadioGroupDemo() -> Element {
     rsx! {
         RadioGroup::Root {
-            default_value: Some(String::from("pro")),
+            default_value: "pro",
             orientation: Some(RadioGroupOrientation::Vertical),
             class: "flex w-full max-w-sm flex-col gap-2",
 

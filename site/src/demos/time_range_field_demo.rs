@@ -10,12 +10,28 @@ const SEGMENT_CLASS: &str = "rounded px-0.5 py-0.5 tabular-nums outline-none hov
 pub fn TimeRangeFieldDemo() -> Element {
     let start = TimeValue::Time(CalendarTime { hour: 9, minute: 0, second: 0, millisecond: 0 });
     let end = TimeValue::Time(CalendarTime { hour: 17, minute: 30, second: 0, millisecond: 0 });
-    let mut range = use_signal(|| TimeRange::new(Some(start), Some(end)));
+    let render_input = |kind, prefix: &'static str| {
+        rsx! {
+            TimeRangeField::Input {
+                kind,
+                class: "inline-flex items-center",
+                render_children: move |segments: Vec<TimeFieldSegmentItem>| rsx! {
+                    for seg in segments {
+                        TimeRangeField::Segment {
+                            key: "{prefix}-{seg.index}",
+                            part: seg.kind(),
+                            index: Some(seg.index),
+                            class: SEGMENT_CLASS,
+                        }
+                    }
+                }
+            }
+        }
+    };
 
     rsx! {
         TimeRangeField::Root {
-            value: Some(range()),
-            on_value_change: move |next: TimeRange| range.set(next),
+            default_value: TimeRange::new(Some(start), Some(end)),
             class: "flex flex-col gap-1.5",
 
             TimeRangeField::Label {
@@ -24,37 +40,9 @@ pub fn TimeRangeFieldDemo() -> Element {
             }
 
             div { class: "inline-flex h-10 items-center gap-1.5 rounded-input border border-border-input bg-background px-3 text-sm text-foreground shadow-mini transition-colors hover:border-border-input-hover focus-within:border-border-input-hover focus-within:shadow-date-field-focus",
-                TimeRangeField::Input {
-                    kind: RangeFieldInputKind::Start,
-                    class: "inline-flex items-center",
-                    render_children: move |segments: Vec<TimeFieldSegmentItem>| rsx! {
-                        for seg in segments {
-                            TimeRangeField::Segment {
-                                key: "s-{seg.index}",
-                                part: seg.kind(),
-                                index: Some(seg.index),
-                                class: SEGMENT_CLASS,
-                            }
-                        }
-                    }
-                }
-
+                {render_input(RangeFieldInputKind::Start, "s")}
                 span { class: "px-1 text-muted-foreground select-none", "–" }
-
-                TimeRangeField::Input {
-                    kind: RangeFieldInputKind::End,
-                    class: "inline-flex items-center",
-                    render_children: move |segments: Vec<TimeFieldSegmentItem>| rsx! {
-                        for seg in segments {
-                            TimeRangeField::Segment {
-                                key: "e-{seg.index}",
-                                part: seg.kind(),
-                                index: Some(seg.index),
-                                class: SEGMENT_CLASS,
-                            }
-                        }
-                    }
-                }
+                {render_input(RangeFieldInputKind::End, "e")}
             }
         }
     }

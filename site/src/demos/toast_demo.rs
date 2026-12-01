@@ -4,6 +4,14 @@ use monoxus::Toast;
 use std::time::Duration;
 
 const SECONDARY_BTN: &str = "inline-flex h-9 items-center justify-center rounded-button border border-border-input bg-background px-3.5 text-sm font-medium text-foreground shadow-mini transition-colors hover:bg-muted";
+const POS_BTN_BASE: &str = "inline-flex h-7 items-center justify-center rounded-input border px-2 text-xs font-medium";
+
+const VARIANTS: [(&str, &str, fn(&'static str)); 4] = [
+    ("Success", "Build artifacts verified", |m| { toast::success(m, None); }),
+    ("Info", "Schema snapshot synced", |m| { toast::info(m, None); }),
+    ("Warning", "Rate limit approaching", |m| { toast::warning(m, None); }),
+    ("Error", "Edge worker failed to start", |m| { toast::error(m, None); }),
+];
 
 const POSITIONS: [(ToastPosition, &str); 6] = [
     (ToastPosition::TopLeft, "Top Left"),
@@ -45,29 +53,14 @@ pub fn ToastDemo() -> Element {
                         },
                         "Message"
                     }
-                    button {
-                        r#type: "button",
-                        class: SECONDARY_BTN,
-                        onclick: move |_| { toast::success("Build artifacts verified", None); },
-                        "Success"
-                    }
-                    button {
-                        r#type: "button",
-                        class: SECONDARY_BTN,
-                        onclick: move |_| { toast::info("Schema snapshot synced", None); },
-                        "Info"
-                    }
-                    button {
-                        r#type: "button",
-                        class: SECONDARY_BTN,
-                        onclick: move |_| { toast::warning("Rate limit approaching", None); },
-                        "Warning"
-                    }
-                    button {
-                        r#type: "button",
-                        class: SECONDARY_BTN,
-                        onclick: move |_| { toast::error("Edge worker failed to start", None); },
-                        "Error"
+                    for (label, msg, fire) in VARIANTS {
+                        button {
+                            key: "{label}",
+                            r#type: "button",
+                            class: SECONDARY_BTN,
+                            onclick: move |_| fire(msg),
+                            "{label}"
+                        }
                     }
                     button {
                         r#type: "button",
@@ -91,16 +84,6 @@ pub fn ToastDemo() -> Element {
                     button {
                         r#type: "button",
                         class: SECONDARY_BTN,
-                        onclick: move |_| {
-                            toast::message("Queued edge build", None);
-                            toast::success("Assets uploaded to CDN", None);
-                            toast::warning("Hover to expand or swipe to dismiss", None);
-                        },
-                        "Stack 3"
-                    }
-                    button {
-                        r#type: "button",
-                        class: SECONDARY_BTN,
                         onclick: move |_| { toast::dismiss(None); },
                         "Dismiss all"
                     }
@@ -112,9 +95,9 @@ pub fn ToastDemo() -> Element {
                             key: "{next.as_str()}",
                             r#type: "button",
                             class: if pos() == next {
-                                "inline-flex h-7 items-center justify-center rounded-input border border-dark bg-dark px-2 text-xs font-medium text-background shadow-mini"
+                                format!("{POS_BTN_BASE} border-dark bg-dark text-background shadow-mini")
                             } else {
-                                "inline-flex h-7 items-center justify-center rounded-input border border-border-input bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                format!("{POS_BTN_BASE} border-border-input bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground")
                             },
                             onclick: move |_| {
                                 pos.set(next);

@@ -22,7 +22,7 @@ pub fn ScrollAreaDemo() -> Element {
             class: "h-56 w-full max-w-sm overflow-hidden rounded-card-sm border border-border-card bg-background-alt shadow-mini",
 
             ScrollArea::Viewport {
-                class: "h-full w-full overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
+                class: "h-full w-full p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                 div { class: "space-y-2.5 pr-3",
                     p { class: "text-xs font-semibold uppercase tracking-wider text-muted-foreground", "Release Changelog" }
                     for (version, summary) in RELEASES {

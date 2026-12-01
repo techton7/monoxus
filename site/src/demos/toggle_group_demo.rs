@@ -1,5 +1,4 @@
 use dioxus::prelude::*;
-use monoxus::toggle_group::ToggleGroupMode;
 use monoxus::ToggleGroup;
 
 const ALIGNMENTS: &[(&str, &str)] = &[("left", "Left"), ("center", "Center"), ("right", "Right")];
@@ -10,7 +9,6 @@ pub fn ToggleGroupDemo() -> Element {
 
     rsx! {
         ToggleGroup::Root {
-            r#type: ToggleGroupMode::Single,
             value: Some(alignment()),
             on_value_change: move |next: String| {
                 if !next.is_empty() {

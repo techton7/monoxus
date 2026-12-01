@@ -5,12 +5,8 @@ const ROW_CLASS: &str = "rounded-input border border-border-card bg-background-a
 
 #[component]
 pub fn CollapsibleDemo() -> Element {
-    let mut open = use_signal(|| false);
-
     rsx! {
         Collapsible::Root {
-            open: Some(open()),
-            on_open_change: move |next| open.set(next),
             class: "w-full max-w-sm space-y-2 rounded-card-sm border border-border-card bg-background p-3 shadow-mini",
 
             div { class: "flex items-center justify-between gap-2",
@@ -18,8 +14,9 @@ pub fn CollapsibleDemo() -> Element {
                     "@monoxus/primitives (3 crates)"
                 }
                 Collapsible::Trigger {
-                    class: "inline-flex h-8 items-center justify-center rounded-button border border-border-input bg-background-alt px-2.5 text-xs font-medium text-foreground shadow-mini transition-colors hover:bg-muted",
-                    if open() { "Hide" } else { "Show all" }
+                    class: "group inline-flex h-8 items-center justify-center rounded-button border border-border-input bg-background-alt px-2.5 text-xs font-medium text-foreground shadow-mini transition-colors hover:bg-muted",
+                    span { class: "group-data-[state=open]:hidden", "Show all" }
+                    span { class: "hidden group-data-[state=open]:inline", "Hide" }
                 }
             }
 
