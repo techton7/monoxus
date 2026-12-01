@@ -67,13 +67,6 @@ pub(super) const RANGE_CALENDAR_DOC: ComponentDoc = ComponentDoc {
     title: "Range Calendar",
     description: "Accessible contiguous date range selection calendar with live hover/focus preview highlighting, min/max span constraints, Escape cancelation, and shared Calendar grid sub-parts.",
     keywords: "range calendar date range selection start end highlight interval span",
-    features: &[
-        "Contiguous inclusive DateRange selection with independent or aggregate start_value / end_value control",
-        "Live hover and keyboard-focus preview highlighting with data-selection-start, data-selection-end, data-range-middle, and data-highlighted",
-        "Span constraints via min_days, max_days, and exclude_disabled range reconciliation",
-        "Escape cancels an in-progress anchor selection and restores the previous range (integrating with overlay escape guards)",
-        "Re-exports shared header, heading, nav button, grid, and month/year select parts as RangeCalendar* aliases",
-    ],
     anatomy: "use monoxus::RangeCalendar;\n\nrsx! {\n    RangeCalendar::Root {\n        render_children: move |snap| rsx! {\n            RangeCalendar::Header {\n                RangeCalendar::PrevButton {}\n                RangeCalendar::Heading {}\n                RangeCalendar::NextButton {}\n            }\n            for (month_idx, month) in snap.months.iter().enumerate() {\n                RangeCalendar::Grid { month_idx,\n                    RangeCalendar::GridHead {\n                        RangeCalendar::GridRow {\n                            for weekday in &snap.weekdays {\n                                RangeCalendar::HeadCell { \"{weekday}\" }\n                            }\n                        }\n                    }\n                    RangeCalendar::GridBody {\n                        for week in &month.weeks {\n                            RangeCalendar::GridRow {\n                                for date in week {\n                                    RangeCalendar::Cell { date: *date, month: month.value,\n                                        RangeCalendar::Day {}\n                                    }\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/range_calendar/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",

@@ -7,13 +7,6 @@ pub(super) const HOVER_CARD_DOC: ComponentDoc = ComponentDoc {
     title: "Hover Card",
     description: "Rich preview card opened on pointer hover or keyboard focus over a link trigger, with configurable open/close delays, floating collision avoidance, and static rendering.",
     keywords: "hover card preview popover link delay floating arrow static",
-    features: &[
-        "Configurable `open_delay` (default 700ms) and `close_delay` (default 300ms) timers",
-        "Anchor-based `HoverCardTrigger` supporting `href`, `target`, `rel`, and `ignore_non_keyboard_focus`",
-        "Floating (`HoverCardContent`) and inline static (`HoverCardContentStatic`) surfaces with TransitionStatus hooks",
-        "Collision-aware placement with `HoverCardArrow`, `keep_mounted`, `force_mount`, and `child` composition",
-        "Exposes --monoxus-hover-card-* and --radix-hover-card-* CSS custom properties",
-    ],
     anatomy: "use monoxus::foundation::overlay::PlacementSide;\nuse monoxus::HoverCard;\n\nrsx! {\n    HoverCard::Root { open_delay: 300, close_delay: 150,\n        HoverCard::Trigger { href: \"#profile\", \"@monoxus\" }\n        HoverCard::Portal {\n            HoverCard::Content { side: PlacementSide::Bottom, side_offset: 8.0,\n                HoverCard::Arrow {}\n                \"Preview details\"\n            }\n        }\n    }\n}",
     source_path: "src/hover_card/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/",

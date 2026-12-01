@@ -5,13 +5,6 @@ pub(super) const TIME_FIELD_DOC: ComponentDoc = ComponentDoc {
     title: "Time Field",
     description: "Segmented wall-clock time spinbutton input supporting 12/24-hour cycles, configurable hour/minute/second granularity, keyboard stepping, paste parsing, validation, and hidden form input sync.",
     keywords: "time field input segment spinbutton clock hour minute second form",
-    features: &[
-        "Locale-aware segmented wall-clock spinbutton editing (hour, minute, optional second, and AM/PM dayPeriod)",
-        "Configurable TimeGranularity (Hour | Minute | Second) and HourCycle (12h | 24h) overrides",
-        "Keyboard stepping (ArrowUp/Down, PageUp/Down, Home/End), numeric entry with auto-advance, and A/P AM/PM toggle",
-        "Min/max time bounds, custom validate callback, and enclosing FieldRoot integration",
-        "Automatic hidden <input> form synchronization and native form reset support via TimeFieldInput",
-    ],
     anatomy: "use monoxus::TimeField;\n\nrsx! {\n    TimeField::Root {\n        TimeField::Label { \"Meeting time\" }\n        TimeField::Input {\n            render_children: move |segments| rsx! {\n                for seg in segments {\n                    TimeField::Segment {\n                        key: \"{seg.index}\",\n                        part: seg.kind(),\n                        index: Some(seg.index),\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/time_field/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",

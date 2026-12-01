@@ -18,7 +18,7 @@ pub fn SidebarNav() -> Element {
                 r#type: ScrollAreaType::Hover,
                 class: "h-full w-full overflow-hidden border-r border-border-card pr-3",
                 ScrollAreaViewport {
-                    class: "h-full w-full overscroll-contain py-6",
+                    class: "h-full w-full overscroll-contain px-1 py-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                     SidebarNavList {}
                 }
                 ScrollAreaScrollbar {
@@ -61,9 +61,9 @@ pub fn SidebarNavList(#[props(default)] on_navigate: Option<EventHandler<()>>) -
                             {
                                 let is_active = current_path == item.path.trim_end_matches('/');
                                 let link_cls = if is_active {
-                                    "flex items-center justify-between rounded-button bg-muted px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors"
+                                    "flex items-center justify-between rounded-button bg-muted px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
                                 } else {
-                                    "flex items-center justify-between rounded-button px-2.5 py-1.5 text-sm text-foreground-alt transition-colors hover:bg-muted/60 hover:text-foreground aria-[current=page]:text-foreground"
+                                    "flex items-center justify-between rounded-button px-2.5 py-1.5 text-sm text-foreground-alt transition-colors hover:bg-muted/60 hover:text-foreground aria-[current=page]:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
                                 };
                                 let path = item.path;
                                 rsx! {

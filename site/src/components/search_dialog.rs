@@ -163,7 +163,7 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                             },
                         }
                         DialogClose {
-                            class: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-button text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                            class: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-button text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                             span { class: "sr-only", "Close search" }
                             X { class: "h-4 w-4", "aria-hidden": "true" }
                         }
@@ -173,7 +173,7 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                         r#type: ScrollAreaType::Auto,
                         class: "max-h-[360px] w-full overflow-hidden",
                         ScrollAreaViewport {
-                            class: "max-h-[360px] w-full overscroll-contain p-2",
+                            class: "max-h-[360px] w-full overscroll-contain p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                             if results.is_empty() {
                                 div {
                                     class: "py-10 text-center text-sm text-muted-foreground",
@@ -187,9 +187,9 @@ pub fn SearchDialog(open: Signal<bool>) -> Element {
                                         {
                                             let is_active = idx == clamped_idx;
                                             let row_cls = if is_active {
-                                                "flex w-full items-start gap-3 rounded-card-sm bg-muted px-3 py-2.5 text-left transition-colors"
+                                                "flex w-full items-start gap-3 rounded-card-sm bg-muted px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
                                             } else {
-                                                "flex w-full items-start gap-3 rounded-card-sm px-3 py-2.5 text-left transition-colors hover:bg-muted/60"
+                                                "flex w-full items-start gap-3 rounded-card-sm px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
                                             };
                                             let target_path = entry.path;
                                             rsx! {

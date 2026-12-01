@@ -5,13 +5,6 @@ pub(super) const SCROLL_AREA_DOC: ComponentDoc = ComponentDoc {
     title: "Scroll Area",
     description: "Augments native scroll containers with custom, cross-browser styled scrollbars, proportional thumb dragging, wheel forwarding, ResizeObserver metrics, and RTL corner coordination.",
     keywords: "scroll area scrollbar thumb viewport overflow custom scrollbars corner",
-    features: &[
-        "Four scrollbar visibility modes via ScrollAreaType (Hover, Scroll, Auto, Always) with configurable scroll_hide_delay",
-        "Preserves native momentum scrolling and keyboard scrolling while hiding browser-native scrollbars",
-        "Proportional thumb sizing and direct pointer-capture dragging on ScrollAreaThumb and ScrollAreaScrollbar tracks",
-        "Automatic ResizeObserver and scroll metric syncing on ScrollAreaViewport and ScrollAreaContent",
-        "Exposes corner and thumb CSS custom properties for clean two-axis and RTL layouts",
-    ],
     anatomy: "use monoxus::foundation::shared::Orientation;\nuse monoxus::ScrollArea;\nuse monoxus::scroll_area::ScrollAreaType;\n\nrsx! {\n    ScrollArea::Root {\n        r#type: ScrollAreaType::Hover,\n        ScrollArea::Viewport {\n            div { \"Scrollable content\" }\n        }\n        ScrollArea::Scrollbar {\n            orientation: Orientation::Vertical,\n            ScrollArea::Thumb {}\n        }\n        ScrollArea::Corner {}\n    }\n}",
     source_path: "src/scroll_area/mod.rs",
     aria_url: "https://w3c.github.io/aria/#scrollbar",

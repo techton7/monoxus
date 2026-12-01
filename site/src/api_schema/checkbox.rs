@@ -5,13 +5,6 @@ pub(super) const CHECKBOX_DOC: ComponentDoc = ComponentDoc {
     title: "Checkbox",
     description: "Tri-state checkbox control and multi-value checkbox group with WAI-ARIA semantics and native form submission.",
     keywords: "checkbox group indeterminate checked form input role checkbox",
-    features: &[
-        "Supports checked, unchecked, and indeterminate states via CheckedState",
-        "Controlled and uncontrolled modes for standalone CheckboxRoot and multi-value CheckboxGroup",
-        "Suppresses Enter key toggling per WAI-ARIA 1.2 Checkbox Pattern while preserving Space toggling",
-        "Syncs hidden form inputs and native form reset events when name is set",
-        "Retains CheckboxIndicator mount during CSS exit animations via presence tracking",
-    ],
     anatomy: "use monoxus::Checkbox;\nuse monoxus::checkbox::CheckedState;\n\nrsx! {\n    Checkbox::Group { default_values: vec![\"a\".to_string()],\n        Checkbox::GroupLabel { \"Preferences\" }\n        Checkbox::Root { value: \"a\",\n            Checkbox::Indicator { \"✓\" }\n        }\n    }\n    Checkbox::Root { default_checked: CheckedState::Indeterminate,\n        Checkbox::Indicator { \"−\" }\n    }\n}",
     source_path: "src/checkbox/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",

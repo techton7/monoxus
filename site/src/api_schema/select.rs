@@ -5,13 +5,6 @@ pub(super) const SELECT_DOC: ComponentDoc = ComponentDoc {
     title: "Select",
     description: "Single and multiple selection listbox with floating positioning, typeahead search, context-wired groups/indicators, keyboard navigation, and form input.",
     keywords: "select dropdown listbox option combobox floating typeahead multiple",
-    features: &[
-        "Non-DOM fragment SelectRoot with controlled/uncontrolled value, values, and open state",
-        "Floating placement with collision avoidance, same_width, StickyStrategy, and CSS custom properties",
-        "Context-wired SelectGroup/SelectLabel (automatic aria-labelledby) and auto-hiding SelectItemIndicator",
-        "Auto-scrolling SelectScrollUpButton / SelectScrollDownButton with viewport overflow visibility gating",
-        "Keyboard navigation (ArrowUp/Down, Home/End), character typeahead, and hidden form <input> sync",
-    ],
     anatomy: "use monoxus::Select;\n\nrsx! {\n    Select::Root { default_value: \"apple\",\n        Select::Trigger {\n            Select::Value { placeholder: \"Choose a fruit\" }\n        }\n        Select::Portal {\n            Select::Content {\n                Select::Viewport {\n                    Select::Group {\n                        Select::Label { \"Fruits\" }\n                        Select::Item { value: \"apple\",\n                            Select::ItemText { \"Apple\" }\n                            Select::ItemIndicator {}\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/select/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",

@@ -5,13 +5,6 @@ pub(super) const SLIDER_DOC: ComponentDoc = ComponentDoc {
     title: "Slider",
     description: "Accessible single-thumb and multi-thumb range slider with discrete step arrays, configurable thumb collision/order policies, tick marks, dynamic value labels, and form sync.",
     keywords: "slider range input thumb track tick volume scrub multi-thumb form",
-    features: &[
-        "Single (SliderValue::Single(f64)) and multi-thumb range (SliderValue::Multiple(Vec<f64>)) support",
-        "Controlled (value + on_value_change) and uncontrolled (default_value) state with separate on_value_commit callback",
-        "Uniform step or custom non-linear discrete steps: Option<Vec<f64>>, min_steps_between_thumbs, and Swap/Preserve order policies",
-        "Contain or Exact thumb alignment with ResizeObserver track/thumb measurement and optional inverted/vertical/RTL axes",
-        "Optional SliderThumbLabel, SliderTick, and SliderTickLabel parts plus FieldRoot and native <form> hidden input sync",
-    ],
     anatomy: "use monoxus::Slider;\nuse monoxus::slider::SliderValue;\n\nrsx! {\n    Slider::Root {\n        default_value: SliderValue::Single(50.0),\n        min: 0.0,\n        max: 100.0,\n        Slider::Track {\n            Slider::Range {}\n        }\n        Slider::Thumb { index: 0 }\n    }\n}",
     source_path: "src/slider/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/",

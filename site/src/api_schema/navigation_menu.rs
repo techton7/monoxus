@@ -5,13 +5,6 @@ pub(super) const NAVIGATION_MENU_DOC: ComponentDoc = ComponentDoc {
     title: "Navigation Menu",
     description: "Accessible site navigation landmark with hover-delay and skip-delay coordination, shared animated viewport, sliding indicator, nested sub-menus, and roving keyboard navigation.",
     keywords: "navigation menu navbar mega menu dropdown viewport indicator roving focus",
-    features: &[
-        "Semantic <nav> root with hover open delay (200ms), skip-delay window (300ms), and automatic or manual activation modes",
-        "Shared NavigationMenuViewport automatically measuring active panel dimensions into --monoxus-navigation-menu-viewport-* and --radix-navigation-menu-viewport-* CSS variables",
-        "Sliding NavigationMenuIndicator tracking the active trigger's offset and size with ResizeObserver synchronization",
-        "Directional motion attributes (data-motion=\"from-start\" | \"from-end\" | \"to-start\" | \"to-end\") and presence animation hooks",
-        "Nested NavigationMenuSub support, focus proxy tab handoff between triggers and viewport panels, and roving arrow-key navigation",
-    ],
     anatomy: "use monoxus::NavigationMenu;\n\nrsx! {\n    NavigationMenu::Root {\n        NavigationMenu::List {\n            NavigationMenu::Item { value: \"guides\",\n                NavigationMenu::Trigger { \"Guides\" }\n                NavigationMenu::Content {\n                    NavigationMenu::Link { href: \"/docs/overview/getting-started\", \"Getting Started\" }\n                }\n            }\n            NavigationMenu::Indicator {}\n        }\n        NavigationMenu::Viewport {}\n    }\n}",
     source_path: "src/navigation_menu/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",

@@ -5,13 +5,6 @@ pub(super) const COLLAPSIBLE_DOC: ComponentDoc = ComponentDoc {
     title: "Collapsible",
     description: "An interactive disclosure component which expands and collapses a panel of content.",
     keywords: "collapsible disclosure expand collapse panel hidden-until-found",
-    features: &[
-        "Supports controlled (open + on_open_change) and uncontrolled (default_open) state",
-        "Wires aria-expanded and aria-controls automatically between trigger and content",
-        "Supports force_mount and HTML hidden=\"until-found\" for browser find-in-page reveal",
-        "Publishes measured content dimension CSS custom properties (--monoxus-collapsible-content-width/height and --radix-collapsible-content-width/height)",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Collapsible;\n\nrsx! {\n    Collapsible::Root { default_open: false,\n        Collapsible::Trigger { \"Toggle details\" }\n        Collapsible::Content { \"Hidden details\" }\n    }\n}",
     source_path: "src/collapsible/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",

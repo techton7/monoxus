@@ -5,13 +5,6 @@ pub(super) const PIN_INPUT_DOC: ComponentDoc = ComponentDoc {
     title: "Pin Input",
     description: "Single-hidden-input OTP and verification code primitive projecting live character, active selection, and caret state into PinInputCell slots with paste transformation and form reset sync.",
     keywords: "pin input otp verification code 2fa mfa passcode cells paste mask",
-    features: &[
-        "Single overlaid <input> architecture supporting OS SMS autofill (autocomplete=\"one-time-code\"), range selection, and clipboard paste",
-        "Controlled (value: Option<String> + on_value_change) and uncontrolled (default_value) state with edge-triggered on_complete",
-        "Built-in PinInputPattern presets (Any, Digits, Alpha, Alphanumeric) plus Custom(Callback<String, bool>) and paste_transformer",
-        "Optional password masking (mask + mask_char) and fake-caret / active-cell projection via PinInputCell or render_children",
-        "FieldRoot / FieldControl context integration and native <form> submission + reset synchronization",
-    ],
     anatomy: "use monoxus::PinInput;\nuse monoxus::pin_input::PinInputPattern;\n\nrsx! {\n    PinInput::Root {\n        max_length: 6,\n        pattern: PinInputPattern::Digits,\n        for index in 0..6 {\n            PinInput::Cell { key: \"{index}\", index }\n        }\n    }\n}",
     source_path: "src/pin_input/mod.rs",
     aria_url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete#one-time-code",

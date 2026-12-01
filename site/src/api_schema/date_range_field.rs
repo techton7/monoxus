@@ -36,13 +36,6 @@ pub(super) const DATE_RANGE_FIELD_DOC: ComponentDoc = ComponentDoc {
     title: "Date Range Field",
     description: "Dual-endpoint segmented date and date-time range input with seamless arrow-key traversal across start and end inputs, chronological order validation, and per-endpoint hidden form inputs.",
     keywords: "date range field start end input segment spinbutton validation form",
-    features: &[
-        "Dual start/end segmented inputs (RangeFieldInputKind::Start | End) with seamless cross-boundary ArrowLeft/ArrowRight focus traversal",
-        "Aggregate DateValueRange control plus optional independent start_value and end_value bindings",
-        "Automatic chronological order validation (end < start reports invalid) plus min/max, is_date_unavailable, and custom validate callbacks",
-        "Per-endpoint hidden <input> form synchronization and enclosing FieldRoot integration",
-        "Re-exports DateFieldSegment as DateRangeFieldSegment for rendering spinbutton and literal segments",
-    ],
     anatomy: "use monoxus::DateRangeField;\nuse monoxus::date_range_field::RangeFieldInputKind;\n\nrsx! {\n    DateRangeField::Root {\n        DateRangeField::Label { \"Trip dates\" }\n        DateRangeField::Input {\n            kind: RangeFieldInputKind::Start,\n            render_children: move |segments| rsx! {\n                for seg in segments {\n                    DateRangeField::Segment {\n                        key: \"s-{seg.index}\",\n                        part: seg.kind(),\n                        index: Some(seg.index),\n                    }\n                }\n            }\n        }\n        span { \"–\" }\n        DateRangeField::Input {\n            kind: RangeFieldInputKind::End,\n            render_children: move |segments| rsx! {\n                for seg in segments {\n                    DateRangeField::Segment {\n                        key: \"e-{seg.index}\",\n                        part: seg.kind(),\n                        index: Some(seg.index),\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/date_range_field/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",

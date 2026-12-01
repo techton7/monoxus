@@ -16,9 +16,17 @@ use crate::theme::copy_to_clipboard;
 /// Live component preview box paired with an expandable syntax-highlighted code panel.
 #[component]
 pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bool) -> Element {
+    let mut last_slug = use_signal(|| slug.clone());
     let mut code_open = use_signal(|| default_open);
     let mut copied = use_signal(|| false);
     let mut active_tab = use_signal(|| "demo".to_string());
+
+    if *last_slug.peek() != slug {
+        last_slug.set(slug.clone());
+        code_open.set(default_open);
+        copied.set(false);
+        active_tab.set("demo".to_string());
+    }
 
     let source = demo_source(&slug);
     let filename = demo_filename(&slug);
@@ -58,12 +66,12 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                             class: "inline-flex items-center gap-1 rounded-button bg-muted/80 p-0.5",
                             TabsTrigger {
                                 value: "demo",
-                                class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
+                                class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                 "{filename}"
                             }
                             TabsTrigger {
                                 value: "css",
-                                class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
+                                class: "rounded-[4px] px-2.5 py-1 font-mono text-xs font-medium text-foreground-alt transition-colors data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                 "tokens.css"
                             }
                         }
@@ -79,7 +87,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                         schedule_copied_reset(copied);
                                     },
                                     TooltipTrigger {
-                                        class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
+                                        class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                         if copied() {
                                             Check { class: "h-3.5 w-3.5 text-foreground", "aria-hidden": "true" }
                                             span { "Copied" }
@@ -106,7 +114,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                             button {
                                 r#type: "button",
                                 onclick: move |_| code_open.toggle(),
-                                class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
+                                class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                 Code { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                 span {
                                     if code_open() { "Collapse code" } else { "Expand code" }
@@ -138,7 +146,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 r#type: ScrollAreaType::Hover,
                                 class: "w-full",
                                 ScrollAreaViewport {
-                                    class: "w-full overscroll-x-contain",
+                                    class: "w-full overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                                     pre {
                                         class: "p-4 font-mono text-[13px] leading-relaxed text-foreground",
                                         code {
@@ -162,7 +170,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 r#type: ScrollAreaType::Hover,
                                 class: "w-full",
                                 ScrollAreaViewport {
-                                    class: "w-full overscroll-x-contain",
+                                    class: "w-full overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                                     pre {
                                         class: "p-4 font-mono text-[13px] leading-relaxed text-foreground",
                                         code {
@@ -188,7 +196,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                                 button {
                                     r#type: "button",
                                     onclick: move |_| code_open.set(true),
-                                    class: "inline-flex h-8 items-center gap-1.5 rounded-button border border-border-input bg-background/95 px-3 text-xs font-medium text-foreground shadow-mini backdrop-blur-xs transition-colors hover:border-border-input-hover hover:bg-muted",
+                                    class: "inline-flex h-8 items-center gap-1.5 rounded-button border border-border-input bg-background/95 px-3 text-xs font-medium text-foreground shadow-mini backdrop-blur-xs transition-colors hover:border-border-input-hover hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                     span { "Expand code" }
                                     ChevronDown { class: "h-3.5 w-3.5", "aria-hidden": "true" }
                                 }
@@ -202,7 +210,7 @@ pub fn ComponentPreview(slug: String, #[props(default = false)] default_open: bo
                             button {
                                 r#type: "button",
                                 onclick: move |_| code_open.set(false),
-                                class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground",
+                                class: "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-input bg-background px-2.5 text-xs font-medium text-foreground-alt transition-colors hover:border-border-input-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                                 span { "Collapse code" }
                                 ChevronDown { class: "h-3.5 w-3.5 rotate-180", "aria-hidden": "true" }
                             }

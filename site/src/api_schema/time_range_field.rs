@@ -5,13 +5,6 @@ pub(super) const TIME_RANGE_FIELD_DOC: ComponentDoc = ComponentDoc {
     title: "Time Range Field",
     description: "Dual-endpoint segmented wall-clock time range input supporting overnight windows by default, cross-boundary arrow navigation, and per-endpoint hidden form inputs.",
     keywords: "time range field start end clock schedule hours shift overnight spinbutton",
-    features: &[
-        "Dual start/end segmented time inputs (RangeFieldInputKind::Start | End) with seamless cross-boundary ArrowLeft/ArrowRight focus traversal",
-        "Overnight ranges (e.g. 20:00–05:00) allowed by default; opt-in same-day ordering via the validate callback",
-        "Aggregate TimeRange control plus optional independent start_value and end_value bindings",
-        "Configurable TimeGranularity (Hour | Minute | Second), HourCycle (12h | 24h), and per-endpoint hidden <input> form sync",
-        "Re-exports TimeFieldSegment as TimeRangeFieldSegment for rendering spinbutton and literal segments",
-    ],
     anatomy: "use monoxus::TimeRangeField;\nuse monoxus::time_range_field::RangeFieldInputKind;\n\nrsx! {\n    TimeRangeField::Root {\n        TimeRangeField::Label { \"Office hours\" }\n        TimeRangeField::Input {\n            kind: RangeFieldInputKind::Start,\n            render_children: move |segments| rsx! {\n                for seg in segments {\n                    TimeRangeField::Segment {\n                        key: \"s-{seg.index}\",\n                        part: seg.kind(),\n                        index: Some(seg.index),\n                    }\n                }\n            }\n        }\n        span { \"–\" }\n        TimeRangeField::Input {\n            kind: RangeFieldInputKind::End,\n            render_children: move |segments| rsx! {\n                for seg in segments {\n                    TimeRangeField::Segment {\n                        key: \"e-{seg.index}\",\n                        part: seg.kind(),\n                        index: Some(seg.index),\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/time_range_field/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",

@@ -5,13 +5,6 @@ pub(super) const ACCESSIBLE_ICON_DOC: ComponentDoc = ComponentDoc {
     title: "Accessible Icon",
     description: "Makes decorative icons accessible to assistive technology by hiding the visual icon and rendering a visually hidden label.",
     keywords: "accessible icon svg screen reader visually hidden a11y label",
-    features: &[
-        "Hides the visual icon from assistive technology with aria-hidden=\"true\"",
-        "Renders a sibling VisuallyHidden span with the provided accessible label",
-        "Composes directly onto an SVG via the child callback with focusable=\"false\" and aria-hidden=\"true\"",
-        "Falls back to a display:contents wrapper span when using regular children",
-        "Forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::AccessibleIcon;\n\nrsx! {\n    AccessibleIcon {\n        label: \"Close\",\n        svg { /* icon paths */ }\n    }\n}",
     source_path: "src/accessible_icon.rs",
     aria_url: "https://www.w3.org/WAI/tutorials/images/functional/",

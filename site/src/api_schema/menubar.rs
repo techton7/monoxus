@@ -7,13 +7,6 @@ pub(super) const MENUBAR_DOC: ComponentDoc = ComponentDoc {
     title: "Menubar",
     description: "Desktop-style horizontal menubar coordinating multiple named menus with roving trigger focus, pointer hover-swap, cross-menu arrow navigation, and nested submenus.",
     keywords: "menubar desktop menu bar horizontal hover swap roving focus submenu",
-    features: &[
-        "Horizontal `role=\"menubar\"` root managing controlled or uncontrolled active menu value",
-        "Pointer hover-swap switches immediately between top-level menus while any menu is open",
-        "Cross-menu `ArrowLeft`/`ArrowRight` navigation steps seamlessly between top-level menus and submenus",
-        "Full shared menu surface capabilities: checkbox groups, radio groups, typeahead, submenus, and floating/static content",
-        "Exposes --monoxus-menubar-* and --radix-menubar-* CSS custom properties",
-    ],
     anatomy: "use monoxus::Menubar;\n\nrsx! {\n    Menubar::Root {\n        Menubar::Menu { value: \"file\",\n            Menubar::Trigger { \"File\" }\n            Menubar::Portal {\n                Menubar::Content {\n                    Menubar::Item { \"New Tab\" }\n                    Menubar::Separator {}\n                    Menubar::Sub {\n                        Menubar::SubTrigger { \"Share\" }\n                        Menubar::Portal {\n                            Menubar::SubContent {\n                                Menubar::Item { \"Email link\" }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n        Menubar::Menu { value: \"view\",\n            Menubar::Trigger { \"View\" }\n            Menubar::Portal {\n                Menubar::Content {\n                    Menubar::CheckboxItem {\n                        Menubar::ItemIndicator { \"✓\" }\n                        \"Always Show Bookmarks\"\n                    }\n                    Menubar::RadioGroup { default_value: \"100\",\n                        Menubar::RadioItem { value: \"100\",\n                            Menubar::ItemIndicator { \"•\" }\n                            \"100% Zoom\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/menubar/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",

@@ -103,7 +103,6 @@ pub struct ComponentDoc {
     pub title: &'static str,
     pub description: &'static str,
     pub keywords: &'static str,
-    pub features: &'static [&'static str],
     pub anatomy: &'static str,
     pub source_path: &'static str,
     pub aria_url: &'static str,
@@ -253,14 +252,6 @@ pub fn component_to_markdown(doc: &ComponentDoc, demo_source: &str) -> String {
         "- Source: `{}`\n- Accessibility: [{}]({})\n\n",
         doc.source_path, doc.aria_label, doc.aria_url
     ));
-
-    if !doc.features.is_empty() {
-        md.push_str("## Features\n\n");
-        for feat in doc.features {
-            md.push_str(&format!("- {feat}\n"));
-        }
-        md.push('\n');
-    }
 
     if !demo_source.trim().is_empty() {
         md.push_str("## Example\n\n```rust\n");

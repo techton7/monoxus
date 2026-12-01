@@ -5,13 +5,6 @@ pub(super) const TOOLBAR_DOC: ComponentDoc = ComponentDoc {
     title: "Toolbar",
     description: "Accessible container grouping action buttons, links, separators, and single/multiple toggle groups under a single roving-focus tab stop.",
     keywords: "toolbar actions editor formatting toggle group button link separator roving focus",
-    features: &[
-        "Single unified roving tabindex across ToolbarButton, ToolbarLink, and ToolbarToggleItem descendants",
-        "Supports horizontal and vertical orientations with RTL-aware arrow-key navigation and optional loop_focus",
-        "Embedded ToolbarToggleGroup supporting both Single (radio-like) and Multiple (pressed-button) selection modes",
-        "ToolbarLink supports Space activation in addition to native Enter navigation",
-        "ToolbarSeparator automatically resolves orthogonal aria-orientation relative to the toolbar axis",
-    ],
     anatomy: "use monoxus::Toolbar;\nuse monoxus::toolbar::ToolbarToggleGroupMode;\n\nrsx! {\n    Toolbar::Root {\n        Toolbar::ToggleGroup {\n            r#type: ToolbarToggleGroupMode::Multiple,\n            Toolbar::ToggleItem { value: \"bold\", \"B\" }\n            Toolbar::ToggleItem { value: \"italic\", \"I\" }\n        }\n        Toolbar::Separator {}\n        Toolbar::Button { \"Share\" }\n        Toolbar::Link { href: \"#docs\", \"Docs\" }\n    }\n}",
     source_path: "src/toolbar/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",

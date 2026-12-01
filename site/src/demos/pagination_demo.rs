@@ -4,7 +4,6 @@ use monoxus::pagination::{PageData, PageItem, PaginationSnapshot};
 use monoxus::Pagination;
 
 const NAV_BTN_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-button border border-border-input bg-background text-foreground shadow-mini transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40";
-const PAGE_BTN_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-button border border-border-input bg-background text-xs font-medium text-foreground shadow-mini transition-colors hover:bg-muted data-[selected]:border-dark data-[selected]:bg-dark data-[selected]:text-background";
 
 #[component]
 pub fn PaginationDemo() -> Element {
@@ -31,7 +30,7 @@ pub fn PaginationDemo() -> Element {
                             Pagination::Page {
                                 key: "{key}",
                                 page: PageData::new(value),
-                                class: PAGE_BTN_CLASS,
+                                class: "inline-flex h-9 w-9 items-center justify-center rounded-button border border-border-input bg-background text-xs font-medium text-foreground shadow-mini transition-colors hover:bg-muted data-[selected]:border-dark data-[selected]:bg-dark data-[selected]:text-background",
                             }
                         },
                         PageItem::Ellipsis { key } => rsx! {

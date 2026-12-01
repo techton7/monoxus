@@ -5,12 +5,6 @@ pub(super) const LABEL_DOC: ComponentDoc = ComponentDoc {
     title: "Label",
     description: "Accessible form label that associates with controls via `for` or Field context and suppresses text selection on double-click.",
     keywords: "label form input htmlFor accessibility field control",
-    features: &[
-        "Associates with a form control via explicit r#for or automatic Field / FieldControl context",
-        "Suppresses accidental text selection when double-clicking label text while preserving nested interactive controls",
-        "Inherits invalid, disabled, and required state from Field context when not overridden",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Label;\n\nrsx! {\n    Label {\n        r#for: \"email\",\n        \"Email address\"\n    }\n    input { id: \"email\", r#type: \"email\" }\n}",
     source_path: "src/label.rs",
     aria_url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label",

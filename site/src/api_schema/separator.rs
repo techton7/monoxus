@@ -5,12 +5,6 @@ pub(super) const SEPARATOR_DOC: ComponentDoc = ComponentDoc {
     title: "Separator",
     description: "Visually or semantically separates content along a horizontal or vertical axis.",
     keywords: "separator divider hr rule horizontal vertical decorative",
-    features: &[
-        "Supports horizontal and vertical orientations via SeparatorOrientation",
-        "Publishes role=\"separator\" with aria-orientation=\"vertical\" for vertical semantic dividers",
-        "Sets role=\"none\" and omits aria-orientation when decorative is true",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Separator;\nuse monoxus::separator::SeparatorOrientation;\n\nrsx! {\n    Separator { orientation: SeparatorOrientation::Horizontal }\n    Separator { orientation: SeparatorOrientation::Vertical, decorative: true }\n}",
     source_path: "src/separator.rs",
     aria_url: "https://www.w3.org/TR/wai-aria-1.2/#separator",

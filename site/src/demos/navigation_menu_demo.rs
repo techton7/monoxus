@@ -2,9 +2,6 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::ChevronDown;
 use monoxus::NavigationMenu;
 
-const TRIGGER_CLASS: &str = "inline-flex items-center gap-1.5 rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted";
-const LINK_CLASS: &str = "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted";
-
 const MENUS: &[(&str, &str, &[(&str, &str, &str)])] = &[
     (
         "primitives",
@@ -38,7 +35,7 @@ pub fn NavigationMenuDemo() -> Element {
                         key: "{value}",
                         value: *value,
                         NavigationMenu::Trigger {
-                            class: TRIGGER_CLASS,
+                            class: "inline-flex items-center gap-1.5 rounded-button px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted",
                             span { "{label}" }
                             ChevronDown { class: "h-3.5 w-3.5 text-muted-foreground", "aria-hidden": "true" }
                         }
@@ -50,7 +47,7 @@ pub fn NavigationMenuDemo() -> Element {
                                         NavigationMenu::Link {
                                             href: *href,
                                             on_click: move |evt: MouseEvent| evt.prevent_default(),
-                                            class: LINK_CLASS,
+                                            class: "block rounded-button p-2.5 transition-colors hover:bg-muted data-[active]:bg-muted",
                                             div { class: "text-sm font-medium text-foreground", "{title}" }
                                             p { class: "text-xs text-muted-foreground", "{desc}" }
                                         }

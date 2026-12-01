@@ -9,13 +9,6 @@ pub(super) const ALERT_DIALOG_DOC: ComponentDoc = ComponentDoc {
     title: "Alert Dialog",
     description: "Modal confirmation dialog that interrupts the user for a required decision, sharing DialogTrigger, DialogPortal, DialogOverlay, DialogContent, DialogTitle, and DialogDescription while defaulting initial focus to AlertDialogCancel.",
     keywords: "alert dialog alertdialog confirmation modal destructive cancel action focus trap",
-    features: &[
-        "Dedicated AlertDialogRoot with role=\"alertdialog\" and modal confirmation semantics",
-        "Shares DialogTrigger, DialogPortal, DialogOverlay, DialogContent, DialogTitle, and DialogDescription",
-        "Automatically targets AlertDialogCancel for initial open focus to prevent accidental destructive confirmation",
-        "Controlled (open: Option<bool> + on_open_change) and uncontrolled (default_open) state",
-        "AlertDialogAction and AlertDialogCancel close the dialog on click unless prevent_default() is called",
-    ],
     anatomy: "use monoxus::AlertDialog;\n\nrsx! {\n    AlertDialog::Root {\n        AlertDialog::Trigger { \"Delete\" }\n        AlertDialog::Portal {\n            AlertDialog::Overlay {}\n            AlertDialog::Content {\n                AlertDialog::Title { \"Confirm deletion\" }\n                AlertDialog::Description { \"This action cannot be undone.\" }\n                AlertDialog::Cancel { \"Cancel\" }\n                AlertDialog::Action { \"Continue\" }\n            }\n        }\n    }\n}",
     source_path: "src/alert_dialog.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",

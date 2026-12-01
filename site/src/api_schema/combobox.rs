@@ -5,13 +5,6 @@ pub(super) const COMBOBOX_DOC: ComponentDoc = ComponentDoc {
     title: "Combobox",
     description: "Filterable single and multiple selection combobox with floating or static listbox content, IME-safe keyboard navigation, Field integration, and hidden form input synchronization.",
     keywords: "combobox autocomplete search dropdown listbox select filter multiple",
-    features: &[
-        "Non-DOM fragment ComboboxRoot supporting single and multiple selection modes with controlled or uncontrolled value, values, input_value, and open state",
-        "Floating ComboboxContent with collision-aware placement, same_width, arrow positioning, and CSS custom properties, plus inline ComboboxContentStatic",
-        "IME-composition-safe keyboard navigation (ArrowUp/Down, PageUp/Down, Home/End, Alt+ArrowUp, Enter, Tab, Escape) with aria-activedescendant focus management",
-        "Context-wired ComboboxGroup/ComboboxGroupHeading (automatic aria-labelledby) and auto-scrolling ComboboxScrollUpButton / ComboboxScrollDownButton",
-        "Automatic Field context integration (disabled, required, invalid, aria-describedby) and hidden native form <input> synchronization with form reset",
-    ],
     anatomy: "use monoxus::Combobox;\n\nrsx! {\n    Combobox::Root { default_value: \"rust\",\n        Combobox::Input { placeholder: \"Search languages...\" }\n        Combobox::Trigger { \"▾\" }\n        Combobox::Portal {\n            Combobox::Content {\n                Combobox::Viewport {\n                    Combobox::Group {\n                        Combobox::GroupHeading { \"Systems\" }\n                        Combobox::Item { value: \"rust\", label: \"Rust\", \"Rust\" }\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/combobox/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",

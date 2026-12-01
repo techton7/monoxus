@@ -5,13 +5,6 @@ pub(super) const TOGGLE_GROUP_DOC: ComponentDoc = ComponentDoc {
     title: "Toggle Group",
     description: "A set of two-state toggle buttons supporting single or multiple selection with roving tabindex navigation.",
     keywords: "toggle group toolbar buttons single multiple roving focus",
-    features: &[
-        "Supports ToggleGroupMode::Single (radio-like single selection) and ToggleGroupMode::Multiple",
-        "Controlled and uncontrolled APIs for both single (value/default_value) and multiple (values/default_values) modes",
-        "Built-in roving focus with orientation, RTL direction, and loop_focus support",
-        "Integrates with Field context for disabled, invalid, and aria-describedby propagation",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::ToggleGroup;\nuse monoxus::toggle_group::ToggleGroupMode;\n\nrsx! {\n    ToggleGroup::Root { r#type: ToggleGroupMode::Single, default_value: \"center\",\n        ToggleGroup::Item { value: \"left\", \"Left\" }\n        ToggleGroup::Item { value: \"center\", \"Center\" }\n        ToggleGroup::Item { value: \"right\", \"Right\" }\n    }\n}",
     source_path: "src/toggle_group/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",

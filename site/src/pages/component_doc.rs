@@ -1,7 +1,6 @@
 use std::borrow::Cow;
 
 use dioxus::prelude::*;
-use dioxus_icons::lucide::Check;
 
 use crate::api_schema::{component_to_markdown, find_component_doc, part_display_name};
 use crate::components::{
@@ -52,11 +51,6 @@ pub fn ComponentDocPage(slug: String) -> Element {
     };
 
     let mut toc = vec![
-        TocItem {
-            id: "features",
-            title: Cow::Borrowed("Features"),
-            level: 2,
-        },
         TocItem {
             id: "anatomy",
             title: Cow::Borrowed("Anatomy"),
@@ -114,34 +108,10 @@ pub fn ComponentDocPage(slug: String) -> Element {
                 slug: doc.slug.to_string(),
             }
 
-            // Features
-            section {
-                id: "features",
-                class: "mt-10 scroll-mt-24",
-                h2 {
-                    class: "border-b border-border-card pb-2 text-2xl font-semibold tracking-tight text-foreground",
-                    "Features"
-                }
-                ul {
-                    class: "mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-                    for feat in doc.features.iter() {
-                        li {
-                            key: "{feat}",
-                            class: "flex items-start gap-2.5 text-sm leading-6 text-foreground-alt",
-                            span {
-                                class: "mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border-card bg-muted text-foreground",
-                                Check { class: "h-2.5 w-2.5", "aria-hidden": "true" }
-                            }
-                            span { "{feat}" }
-                        }
-                    }
-                }
-            }
-
             // Anatomy
             section {
                 id: "anatomy",
-                class: "mt-12 scroll-mt-24",
+                class: "mt-10 scroll-mt-24",
                 h2 {
                     class: "border-b border-border-card pb-2 text-2xl font-semibold tracking-tight text-foreground",
                     "Anatomy"

@@ -5,13 +5,6 @@ pub(super) const TOGGLE_DOC: ComponentDoc = ComponentDoc {
     title: "Toggle",
     description: "A two-state button that can be either pressed (on) or unpressed (off).",
     keywords: "toggle button pressed aria-pressed state toolbar",
-    features: &[
-        "Supports both controlled (pressed + on_pressed_change) and uncontrolled (default_pressed) modes",
-        "Publishes aria-pressed and data-state=\"on\" | \"off\"",
-        "Integrates with Field and FieldControl context for disabled, invalid, and aria-describedby state",
-        "Defaults button type to ButtonType::Button to prevent accidental form submission",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Toggle;\n\nrsx! {\n    Toggle {\n        default_pressed: false,\n        \"Bold\"\n    }\n}",
     source_path: "src/toggle.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/button/",

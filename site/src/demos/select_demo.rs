@@ -25,7 +25,7 @@ pub fn SelectDemo() -> Element {
             on_value_change: move |next| selected.set(next),
 
             Select::Trigger {
-                class: "inline-flex h-10 w-60 items-center justify-between rounded-input border border-border-input bg-background px-3.5 text-sm text-foreground shadow-mini transition-colors hover:bg-background-alt focus:outline-none",
+                class: "inline-flex h-10 w-60 items-center justify-between rounded-input border border-border-input bg-background px-3.5 text-sm text-foreground shadow-mini transition-colors hover:bg-background-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 Select::Value { placeholder: "Select a runtime", class: "truncate" }
                 Select::Icon {
                     class: "ml-2 text-xs text-muted-foreground",

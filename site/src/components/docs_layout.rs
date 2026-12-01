@@ -53,7 +53,7 @@ pub fn DocPageShell(toc: Vec<TocItem>, current_path: String, children: Element) 
                         r#type: ScrollAreaType::Hover,
                         class: "sticky top-[103px] max-h-[calc(100vh-120px)] w-full overflow-hidden",
                         ScrollAreaViewport {
-                            class: "max-h-[calc(100vh-120px)] w-full overscroll-contain pr-3",
+                            class: "max-h-[calc(100vh-120px)] w-full overscroll-contain px-1 pr-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground",
                             h4 {
                                 class: "mb-3 text-xs font-semibold tracking-wider text-foreground uppercase",
                                 "On this page"
@@ -69,7 +69,7 @@ pub fn DocPageShell(toc: Vec<TocItem>, current_path: String, children: Element) 
                                                 key: "{item.id}",
                                                 a {
                                                     href: "{href}",
-                                                    class: "block py-0.5 text-foreground-alt transition-colors hover:text-foreground {pad}",
+                                                    class: "block rounded-sm py-0.5 text-foreground-alt transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground {pad}",
                                                     "{item.title}"
                                                 }
                                             }
@@ -113,7 +113,7 @@ pub fn DocsPager(current_path: String) -> Element {
                 if let Some(prev_item) = prev {
                     Link {
                         to: prev_item.path,
-                        class: "group flex items-center gap-3 rounded-card-sm border border-border-card bg-background-alt p-4 transition-colors hover:border-border-input-hover hover:bg-muted/40",
+                        class: "group flex items-center gap-3 rounded-card-sm border border-border-card bg-background-alt p-4 transition-colors hover:border-border-input-hover hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         ChevronLeft {
                             class: "h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground",
                             "aria-hidden": "true",
@@ -130,7 +130,7 @@ pub fn DocsPager(current_path: String) -> Element {
                 if let Some(next_item) = next {
                     Link {
                         to: next_item.path,
-                        class: "group flex items-center justify-end gap-3 rounded-card-sm border border-border-card bg-background-alt p-4 text-right transition-colors hover:border-border-input-hover hover:bg-muted/40",
+                        class: "group flex items-center justify-end gap-3 rounded-card-sm border border-border-card bg-background-alt p-4 text-right transition-colors hover:border-border-input-hover hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         div {
                             class: "min-w-0",
                             div { class: "text-xs text-muted-foreground", "Next" }

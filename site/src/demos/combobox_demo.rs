@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Check, ChevronDown};
-use monoxus::combobox::{ComboboxFilterMode, ComboboxItemData, matches_query};
+use monoxus::combobox::ComboboxItemData;
 use monoxus::Combobox;
 
 const FRAMEWORKS: &[(&str, &str)] = &[
@@ -15,44 +15,45 @@ const FRAMEWORKS: &[(&str, &str)] = &[
 #[component]
 pub fn ComboboxDemo() -> Element {
     let mut selected = use_signal(|| Some(String::from("monoxus")));
-    let mut query = use_signal(|| String::from("Monoxus"));
+    let mut search_value = use_signal(String::new);
 
     let items: Vec<ComboboxItemData> = FRAMEWORKS
         .iter()
         .map(|(value, label)| ComboboxItemData::new(*value, *label, false))
         .collect();
 
-    let current_query = query();
-    let selected_label = selected().and_then(|val| {
+    let search_term = search_value().trim().to_ascii_lowercase();
+    let filtered: Vec<(&str, &str)> = if search_term.is_empty() {
+        FRAMEWORKS.to_vec()
+    } else {
         FRAMEWORKS
             .iter()
-            .find(|(v, _)| *v == val)
-            .map(|(_, label)| *label)
-    });
-    let show_all = selected_label.is_some_and(|lbl| lbl.eq_ignore_ascii_case(current_query.trim()));
-    let filtered: Vec<(&str, &str)> = FRAMEWORKS
-        .iter()
-        .copied()
-        .filter(|(_, label)| {
-            show_all || matches_query(label, &current_query, ComboboxFilterMode::Contains)
-        })
-        .collect();
+            .copied()
+            .filter(|(_, label)| label.to_ascii_lowercase().contains(&search_term))
+            .collect()
+    };
 
     rsx! {
         Combobox::Root {
             value: Some(selected()),
-            input_value: current_query.clone(),
+            default_input_value: "Monoxus".to_string(),
             items,
             on_value_change: move |next: Option<String>| selected.set(next),
-            on_input_value_change: move |next: String| query.set(next),
+            on_open_change_complete: move |open: bool| {
+                if !open {
+                    search_value.set(String::new());
+                }
+            },
 
             div { class: "relative inline-flex w-64 items-center",
                 Combobox::Input {
+                    clear_on_deselect: true,
                     placeholder: "Search a crate...",
+                    on_input: move |evt: FormEvent| search_value.set(evt.value()),
                     class: "h-10 w-full rounded-input border border-border-input bg-background pl-3.5 pr-9 text-sm text-foreground shadow-mini outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground",
                 }
                 Combobox::Trigger {
-                    class: "absolute right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                    class: "absolute right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-button text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     ChevronDown { class: "h-4 w-4", "aria-hidden": "true" }
                 }
             }

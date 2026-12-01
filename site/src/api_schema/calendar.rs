@@ -193,13 +193,6 @@ pub(super) const CALENDAR_DOC: ComponentDoc = ComponentDoc {
     title: "Calendar",
     description: "Accessible single and multiple date selection calendar grid with multi-month layouts, localized month/year selects, roving keyboard navigation, and live-region announcements.",
     keywords: "calendar date grid month year picker schedule selection multiple",
-    features: &[
-        "Single and multiple selection modes (CalendarMode::Single | Multiple) with optional max_days and prevent_deselect",
-        "Multi-month views (number_of_months), paged_navigation, fixed_weeks, and configurable week_starts_on",
-        "Built-in accessible heading, polite live-region announcements, and localized MonthSelect / YearSelect controls",
-        "Custom date predicates (is_date_disabled, is_date_unavailable) alongside min_value / max_value bounds",
-        "Full WAI-ARIA grid keyboard navigation (Arrow keys, Home/End, PageUp/PageDown, Shift+PageUp/PageDown, Enter/Space)",
-    ],
     anatomy: "use monoxus::Calendar;\n\nrsx! {\n    Calendar::Root {\n        render_children: move |snap| rsx! {\n            Calendar::Header {\n                Calendar::PrevButton {}\n                Calendar::Heading {}\n                Calendar::NextButton {}\n            }\n            for (month_idx, month) in snap.months.iter().enumerate() {\n                Calendar::Grid { month_idx,\n                    Calendar::GridHead {\n                        Calendar::GridRow {\n                            for weekday in &snap.weekdays {\n                                Calendar::HeadCell { \"{weekday}\" }\n                            }\n                        }\n                    }\n                    Calendar::GridBody {\n                        for week in &month.weeks {\n                            Calendar::GridRow {\n                                for date in week {\n                                    Calendar::Cell { date: *date, month: month.value,\n                                        Calendar::Day {}\n                                    }\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/calendar/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",

@@ -3,10 +3,7 @@ use monoxus::toast::{ToastActionData, ToastOptions, ToastPosition, toast};
 use monoxus::Toast;
 use std::time::Duration;
 
-const PRIMARY_BTN: &str = "inline-flex h-9 items-center justify-center rounded-button bg-dark px-3.5 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90";
 const SECONDARY_BTN: &str = "inline-flex h-9 items-center justify-center rounded-button border border-border-input bg-background px-3.5 text-sm font-medium text-foreground shadow-mini transition-colors hover:bg-muted";
-const POS_BTN: &str = "inline-flex h-7 items-center justify-center rounded-input border border-border-input bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
-const POS_BTN_ACTIVE: &str = "inline-flex h-7 items-center justify-center rounded-input border border-dark bg-dark px-2 text-xs font-medium text-background shadow-mini";
 
 const POSITIONS: [(ToastPosition, &str); 6] = [
     (ToastPosition::TopLeft, "Top Left"),
@@ -29,7 +26,7 @@ pub fn ToastDemo() -> Element {
                 div { class: "flex flex-wrap items-center justify-center gap-2",
                     button {
                         r#type: "button",
-                        class: PRIMARY_BTN,
+                        class: "inline-flex h-9 items-center justify-center rounded-button bg-dark px-3.5 text-sm font-medium text-background shadow-btn transition-colors hover:bg-dark/90",
                         onclick: move |_| {
                             toast::message(
                                 "Deployment scheduled",
@@ -114,7 +111,11 @@ pub fn ToastDemo() -> Element {
                         button {
                             key: "{next.as_str()}",
                             r#type: "button",
-                            class: if pos() == next { POS_BTN_ACTIVE } else { POS_BTN },
+                            class: if pos() == next {
+                                "inline-flex h-7 items-center justify-center rounded-input border border-dark bg-dark px-2 text-xs font-medium text-background shadow-mini"
+                            } else {
+                                "inline-flex h-7 items-center justify-center rounded-input border border-border-input bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            },
                             onclick: move |_| {
                                 pos.set(next);
                                 toast::set_position(next);

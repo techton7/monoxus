@@ -1,8 +1,6 @@
 use dioxus::prelude::*;
 use monoxus::Tabs;
 
-const TRIGGER_CLASS: &str = "rounded-button px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini";
-
 const TABS: &[(&str, &str, &str, &str, &str)] = &[
     ("account", "Account", "Profile", "Manage your public handle and workspace email.", "handle: @monoxus-dev"),
     ("password", "Password", "Security", "Rotate your password or configure passkeys.", "Last rotated 14 days ago"),
@@ -22,7 +20,7 @@ pub fn TabsDemo() -> Element {
                     Tabs::Trigger {
                         key: "{value}",
                         value: value.to_string(),
-                        class: TRIGGER_CLASS,
+                        class: "rounded-button px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-mini",
                         "{label}"
                     }
                 }

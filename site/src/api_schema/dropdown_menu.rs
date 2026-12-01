@@ -7,13 +7,6 @@ pub(super) const DROPDOWN_MENU_DOC: ComponentDoc = ComponentDoc {
     title: "Dropdown Menu",
     description: "Button-triggered floating menu with roving focus, typeahead search, checkbox and radio item groups, nested submenus, and collision-aware positioning.",
     keywords: "dropdown menu trigger button submenu checkbox radio group typeahead floating",
-    features: &[
-        "Button-owned `DropdownMenuTrigger` with `aria-haspopup=\"menu\"`, `aria-expanded`, `aria-controls`, and return-focus management",
-        "Full shared menu engine: roving focus, typeahead, standalone or grouped checkboxes, radio groups, and nested submenus",
-        "Bidirectional safe-corridor pointer grace prevents accidental submenu dismissal while moving diagonally",
-        "Floating (`DropdownMenuContent`) and inline static (`DropdownMenuContentStatic`) surfaces with TransitionStatus hooks",
-        "Exposes --monoxus-dropdown-menu-* and --radix-dropdown-menu-* CSS custom properties",
-    ],
     anatomy: "use monoxus::DropdownMenu;\n\nrsx! {\n    DropdownMenu::Root {\n        DropdownMenu::Trigger { \"Options\" }\n        DropdownMenu::Portal {\n            DropdownMenu::Content {\n                DropdownMenu::Group {\n                    DropdownMenu::GroupHeading { \"Actions\" }\n                    DropdownMenu::Item { \"Duplicate\" }\n                }\n                DropdownMenu::Separator {}\n                DropdownMenu::CheckboxItem {\n                    DropdownMenu::ItemIndicator { \"✓\" }\n                    \"Pinned\"\n                }\n                DropdownMenu::RadioGroup { default_value: \"list\",\n                    DropdownMenu::RadioItem { value: \"list\",\n                        DropdownMenu::ItemIndicator { \"•\" }\n                        \"List view\"\n                    }\n                }\n                DropdownMenu::Sub {\n                    DropdownMenu::SubTrigger { \"Share\" }\n                    DropdownMenu::Portal {\n                        DropdownMenu::SubContent {\n                            DropdownMenu::Item { \"Copy link\" }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/dropdown_menu/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",

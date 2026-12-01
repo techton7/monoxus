@@ -5,12 +5,6 @@ pub(super) const ASPECT_RATIO_DOC: ComponentDoc = ComponentDoc {
     title: "Aspect Ratio",
     description: "Displays content within a fixed width-to-height ratio using a padding-bottom wrapper and an absolutely inset root container.",
     keywords: "aspect ratio media image video container 16:9 4:3 square layout",
-    features: &[
-        "Maintains arbitrary width-to-height ratios (e.g. 16.0 / 9.0, 4.0 / 3.0, 1.0)",
-        "Renders a relative padding wrapper around an absolutely inset root element",
-        "Normalizes non-positive or non-finite ratio inputs safely",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::AspectRatio;\n\nrsx! {\n    AspectRatio {\n        ratio: 16.0 / 9.0,\n        div { \"16:9 content\" }\n    }\n}",
     source_path: "src/aspect_ratio.rs",
     aria_url: "https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio",

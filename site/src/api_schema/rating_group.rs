@@ -5,13 +5,6 @@ pub(super) const RATING_GROUP_DOC: ComponentDoc = ComponentDoc {
     title: "Rating Group",
     description: "Slider-based star rating primitive supporting whole and half-star increments, pointer hover preview, decimal keyboard input, RTL/vertical axes, and native form submission.",
     keywords: "rating group stars score half-star slider review feedback form",
-    features: &[
-        "Accessible role=\"slider\" root with aria-valuenow, aria-valuemin, aria-valuemax, and customizable aria-valuetext",
-        "Whole-step and half-step (allow_half) ratings with live pointer hover preview",
-        "Supports arrow keys, Home/End, PageUp/PageDown, and direct digit/decimal typing (e.g. 3.5)",
-        "First-item click-to-clear when min == 0.0 and clicking the currently selected first star",
-        "Hidden form input sync, form reset restoration, and FieldRoot context inheritance",
-    ],
     anatomy: "use monoxus::RatingGroup;\nuse monoxus::rating_group::RatingGroupItemData;\n\nrsx! {\n    RatingGroup::Root {\n        max: 5,\n        allow_half: true,\n        default_value: 3.5,\n        render_items: move |items: Vec<RatingGroupItemData>| rsx! {\n            for item in items {\n                RatingGroup::Item { key: \"{item.index}\", index: item.index, \"★\" }\n            }\n        },\n    }\n}",
     source_path: "src/rating_group/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",

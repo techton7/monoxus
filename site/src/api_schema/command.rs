@@ -5,13 +5,6 @@ pub(super) const COMMAND_DOC: ComponentDoc = ComponentDoc {
     title: "Command",
     description: "Composable command palette with fuzzy scoring and ranked visual ordering, modal CommandDialog wrapper, optional grid navigation, and Vim key bindings.",
     keywords: "command palette cmdk search menu fuzzy filter dialog keyboard vim",
-    features: &[
-        "Built-in fuzzy scoring (compute_command_score) with keyword aliases, custom filter callbacks, and automatic CSS order ranking",
-        "Pre-composed CommandDialog wrapping DialogRoot/DialogPortal/DialogOverlay/DialogContent with screen-reader title/description and auto-focused input",
-        "List and multi-column grid keyboard navigation (Arrow keys, Home/End, Alt/Meta group jumps, and optional Ctrl+N/P/J/K/H/L Vim bindings)",
-        "Automatic CommandGroup visibility pruning, CommandEmpty settled-mount rendering, CommandSeparator search gating, and CommandLoading progressbar",
-        "CommandLinkItem rendering semantic <a> elements activated via Enter or click alongside standard CommandItem actions",
-    ],
     anatomy: "use monoxus::Command;\n\nrsx! {\n    Command::Root { label: \"Command Menu\",\n        Command::Input { placeholder: \"Type a command or search...\" }\n        Command::List {\n            Command::Viewport {\n                Command::Empty { \"No results found.\" }\n                Command::Group { value: \"suggestions\",\n                    Command::GroupHeading { \"Suggestions\" }\n                    Command::GroupItems {\n                        Command::Item { value: \"calendar\", \"Calendar\" }\n                    }\n                }\n                Command::Separator {}\n            }\n        }\n    }\n}",
     source_path: "src/command/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",

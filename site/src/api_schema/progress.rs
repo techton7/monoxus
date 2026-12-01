@@ -5,13 +5,6 @@ pub(super) const PROGRESS_DOC: ComponentDoc = ComponentDoc {
     title: "Progress",
     description: "Displays an indicator showing the completion progress of a task, supporting determinate and indeterminate states.",
     keywords: "progress progressbar loading indicator indeterminate determinate aria-valuenow",
-    features: &[
-        "Publishes role=\"progressbar\" with aria-valuemin, aria-valuemax, aria-valuenow, and optional aria-valuetext",
-        "Supports indeterminate state when value is None (omits aria-valuenow and sets data-indeterminate)",
-        "Formats custom accessible value text via get_value_label callback",
-        "Supports optional loaded_state_alias to emit data-state=\"loaded\" instead of \"complete\"",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Progress;\n\nrsx! {\n    Progress::Root { value: Some(66.0), max: 100.0,\n        Progress::Indicator { style: \"width: 66%\" }\n    }\n}",
     source_path: "src/progress/mod.rs",
     aria_url: "https://www.w3.org/TR/wai-aria-1.2/#progressbar",

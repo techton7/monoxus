@@ -5,13 +5,6 @@ pub(super) const SWITCH_DOC: ComponentDoc = ComponentDoc {
     title: "Switch",
     description: "A control that allows the user to toggle between checked (on) and unchecked (off) states using the WAI-ARIA `switch` role.",
     keywords: "switch toggle boolean role switch form input thumb",
-    features: &[
-        "Publishes role=\"switch\" with aria-checked=\"true\" | \"false\" and data-state=\"checked\" | \"unchecked\"",
-        "Supports controlled (checked + on_checked_change) and uncontrolled (default_checked) modes",
-        "Syncs hidden form inputs and native form reset events when name is provided",
-        "Integrates with Field and FieldControl context for disabled, required, read_only, invalid, and aria-describedby",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Switch;\n\nrsx! {\n    Switch::Root { default_checked: false,\n        Switch::Thumb {}\n    }\n}",
     source_path: "src/switch/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",

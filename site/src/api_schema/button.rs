@@ -5,13 +5,6 @@ pub(super) const BUTTON_DOC: ComponentDoc = ComponentDoc {
     title: "Button",
     description: "Polymorphic headless button rendering a native <button> or <a> element with disabled link semantics and child prop composition.",
     keywords: "button link anchor polymorphic disabled submit reset child merge_props",
-    features: &[
-        "Renders <button> by default or <a> when href is provided",
-        "Defaults button type to ButtonType::Button to prevent accidental form submission",
-        "Suppresses click and Enter/Space activation when disabled",
-        "Omits href and sets role=\"link\", aria-disabled=\"true\", tabindex=\"-1\" on disabled links",
-        "Supports single child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Button;\nuse monoxus::button::ButtonType;\n\nrsx! {\n    Button { r#type: ButtonType::Button, \"Click me\" }\n    Button { href: \"/docs\", \"Anchor link\" }\n}",
     source_path: "src/button.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/button/",

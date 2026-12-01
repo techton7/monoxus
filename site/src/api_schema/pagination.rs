@@ -5,13 +5,6 @@ pub(super) const PAGINATION_DOC: ComponentDoc = ComponentDoc {
     title: "Pagination",
     description: "Accessible navigation primitive for multi-page datasets with automatic ellipsis computation, roving focus, RTL/vertical orientation support, and render_children snapshot projection.",
     keywords: "pagination pages navigation ellipsis roving focus prev next table list",
-    features: &[
-        "Controlled (page: Option<usize> + on_page_change) and uncontrolled (default_page) pagination state",
-        "Automatic page window and ellipsis calculation from count, per_page, and sibling_count",
-        "render_children callback delivering PaginationSnapshot (pages, range, current_page, total_pages, has_prev_page, has_next_page)",
-        "Roving focus across PaginationPrevButton, PaginationPage, and PaginationNextButton with optional loop_focus",
-        "Automatic aria-current=\"page\" on the active page and boundary disabling on prev/next buttons",
-    ],
     anatomy: "use monoxus::Pagination;\nuse monoxus::pagination::{PageItem, PaginationSnapshot};\n\nrsx! {\n    Pagination::Root {\n        count: 100,\n        per_page: 10,\n        render_children: move |snap: PaginationSnapshot| rsx! {\n            Pagination::PrevButton { \"Prev\" }\n            for item in snap.pages {\n                match item {\n                    PageItem::Page { value, key } => rsx! {\n                        Pagination::Page { key: \"{key}\", page: monoxus::pagination::PageData::new(value) }\n                    },\n                    PageItem::Ellipsis { key } => rsx! { span { key: \"{key}\", \"...\" } },\n                }\n            }\n            Pagination::NextButton { \"Next\" }\n        },\n    }\n}",
     source_path: "src/pagination/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/navigation.html",

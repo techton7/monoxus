@@ -55,13 +55,6 @@ pub(super) const DATE_FIELD_DOC: ComponentDoc = ComponentDoc {
     title: "Date Field",
     description: "Segmented date and date-time spinbutton input with locale-aware formatting, keyboard stepping, clipboard paste parsing, validation, Field context integration, and hidden form input sync.",
     keywords: "date field input segment spinbutton datetime form validation locale",
-    features: &[
-        "Locale-aware segmented spinbutton editing (year, month, day, and optional hour/minute/second/dayPeriod)",
-        "Controlled and uncontrolled DateValue state with placeholder management and automatic granularity inference",
-        "Keyboard stepping (ArrowUp/Down, PageUp/Down, Home/End), numeric entry with auto-advance, and ISO paste support",
-        "Min/max bounds, is_date_unavailable, custom validate callback, and enclosing FieldRoot integration",
-        "Automatic hidden <input> form synchronization and native form reset support via DateFieldInput",
-    ],
     anatomy: "use monoxus::DateField;\n\nrsx! {\n    DateField::Root {\n        DateField::Label { \"Event date\" }\n        DateField::Input {\n            render_children: move |segments| rsx! {\n                for seg in segments {\n                    DateField::Segment {\n                        key: \"{seg.index}\",\n                        part: seg.kind(),\n                        index: Some(seg.index),\n                    }\n                }\n            }\n        }\n    }\n}",
     source_path: "src/date_field/mod.rs",
     aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",

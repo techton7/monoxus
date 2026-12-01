@@ -5,12 +5,6 @@ pub(super) const AVATAR_DOC: ComponentDoc = ComponentDoc {
     title: "Avatar",
     description: "Image element with an automatic fallback for representing a user or entity.",
     keywords: "avatar image fallback user profile initials loading status",
-    features: &[
-        "Probes image load lifecycle (Idle, Loading, Loaded, Error) and mounts AvatarImage only once loaded",
-        "Automatically renders AvatarFallback while loading or on error, with optional delay_ms to avoid flash",
-        "Supports controlled loading_status on AvatarRoot and on_loading_status_change on AvatarImage",
-        "Supports child prop composition and forwards GlobalAttributes via merge_props",
-    ],
     anatomy: "use monoxus::Avatar;\n\nrsx! {\n    Avatar::Root {\n        Avatar::Image { src: \"/avatar.png\", alt: \"User avatar\" }\n        Avatar::Fallback { delay_ms: 200, \"MX\" }\n    }\n}",
     source_path: "src/avatar/mod.rs",
     aria_url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img",
