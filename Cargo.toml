@@ -24,7 +24,7 @@ exclude = [
 autotests = false
 
 [dependencies]
-ui-sdk = { version = "0.2.2", default-features = false, features = ["std", "serde", "full"] }
+ui-sdk = { version = "0.2.3", default-features = false, features = ["std", "serde", "full"] }
 dioxus = { version = "0.8.0-alpha.4", default-features = false, features = ["devtools", "document", "hooks", "html", "mounted", "signals", "macro", "asset"] }
 # Upstream FFI / host abstraction engine.
 # For local development against ../../util/oxidase, use workspace/local patch config.
