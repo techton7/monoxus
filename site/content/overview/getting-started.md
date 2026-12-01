@@ -20,7 +20,7 @@ Configure a single `Cargo.toml` with `web` and `native` features so you can swit
 ```toml
 [dependencies]
 dioxus = "0.8.0-alpha.4"
-monoxus = "0.2.2"
+monoxus = "0.2.3"
 
 [features]
 default = ["web"]

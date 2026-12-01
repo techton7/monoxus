@@ -6,12 +6,16 @@ exclude = ["site"]
 
 [package]
 name = "monoxus"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 description = "Headless Dioxus primitives and shared foundations for accessible, composable component systems."
 readme = "README.md"
 license = "MIT"
 repository = "https://github.com/techton7/monoxus"
+homepage = "https://github.com/techton7/monoxus"
+documentation = "https://docs.rs/monoxus"
+keywords = ["dioxus", "ui", "headless", "accessibility", "components"]
+categories = ["gui", "accessibility", "web-programming"]
 exclude = [
     "tests/gui/**",
     "site/**",
@@ -27,8 +31,6 @@ autotests = false
 ui-sdk = { version = "0.2.3", default-features = false, features = ["std", "serde", "full"] }
 dioxus = { version = "0.8.0-alpha.4", default-features = false, features = ["devtools", "document", "hooks", "html", "mounted", "signals", "macro", "asset"] }
 # Upstream FFI / host abstraction engine.
-# For local development against ../../util/oxidase, use workspace/local patch config.
-# Do NOT reintroduce inline `path = "..."` here as it breaks downstream packaging and CI.
 oxidase = "0.4.11"
 oxidase-floating-ui = "0.4.11"
 serde = { version = "1.0", features = ["derive"] }

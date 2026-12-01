@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3](https://github.com/techton7/monoxus/compare/v0.2.2...v0.2.3) - 2026-12-02
+
+### Added
+
+- *(api)* add PascalCase compound namespace modules (`Dialog::Root`, `Select::Trigger`, etc.) and root atomic exports (`Button`, `Toggle`, `AccessibleIcon`, etc.)
+- *(deps)* upgrade `ui-sdk` to `0.2.3` and wire `FocusScope` / `FocusReturnCandidates` into `use_focus_scope` (including id-less `Element` trigger restoration)
+- *(scroll-area)* add direction-aware `forward_wheel_to_viewport_with_dir` helper for LTR/RTL horizontal wheel bounds
+
+### Fixed
+
+- *(focus)* release modal DOM shielding synchronously at render time when `!active` and remove menu `previously_focused_id` fallback hacks
+- *(avatar)* reset `Avatar::Image` status to `Idle` on unmount for Radix parity
+- *(presence)* harden presence enter transition frame timing, `--monoxus-*-transform-origin` variables, and `ToastRoot` deferred mount
+- *(combobox)* fix controlled selection, cancel veto, and registry fallback
+- *(scroll-area)* restore wheel scroll chaining at viewport boundaries in `ScrollArea::Scrollbar` (removing unconditional `overflowing` `prevent_default`)
+
+### Changed
+
+- *(site)* migrate all 45 component docs/demos to PascalCase namespace APIs and `dioxus-icons::lucide`, simplify hero demos, unify monochrome focus-visible rings, and remove the `Features` section
+
 ## [0.2.1](https://github.com/techton7/monoxus/compare/monoxus-v0.2.0...monoxus-v0.2.1) - 2026-11-28
 
 ### Added
