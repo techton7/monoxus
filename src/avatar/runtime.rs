@@ -63,8 +63,14 @@ impl AvatarContext {
 
     pub(crate) fn unregister_image(&self) {
         let mut image_count = self.image_count;
-        if let Ok(mut count) = image_count.try_write() {
+        let is_empty = if let Ok(mut count) = image_count.try_write() {
             *count = count.saturating_sub(1);
+            *count == 0
+        } else {
+            false
+        };
+        if is_empty {
+            self.publish(AvatarImageLoadingStatus::Idle);
         }
     }
 }

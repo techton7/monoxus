@@ -439,6 +439,8 @@ fn use_popover_runtime_inner(
         PopoverCloseFocusPolicy::Target(target) => Some(target.clone()),
         PopoverCloseFocusPolicy::None => None,
     };
+    focus_config.explicit_restore_target =
+        matches!(close_focus_policy, PopoverCloseFocusPolicy::Target(_));
 
     let on_open_focus_bridge = use_hook(move || {
         EventHandler::new(move |evt: OpenAutoFocusEvent| {

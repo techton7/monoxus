@@ -328,11 +328,12 @@ pub fn use_dialog_runtime(dialog: Dialog) -> DialogRuntime {
         .read()
         .clone()
         .unwrap_or_else(|| dialog.lifecycle().close_focus_policy().clone());
-    let (restore_focus_on_close, restore_target_id) = match effective_close_policy {
-        DialogCloseFocusPolicy::Trigger => (true, Some(effective_trigger_id.clone())),
-        DialogCloseFocusPolicy::Target(target) => (true, Some(target)),
-        DialogCloseFocusPolicy::None => (false, None),
-    };
+    let (restore_focus_on_close, restore_target_id, explicit_restore_target) =
+        match effective_close_policy {
+            DialogCloseFocusPolicy::Trigger => (true, Some(effective_trigger_id.clone()), false),
+            DialogCloseFocusPolicy::Target(target) => (true, Some(target), true),
+            DialogCloseFocusPolicy::None => (false, None, false),
+        };
     let on_open_focus_bridge = use_hook(move || {
         EventHandler::new(move |evt: OpenAutoFocusEvent| {
             if let Some(handler) = on_open_auto_focus.try_read().ok().and_then(|s| *s) {
@@ -352,6 +353,7 @@ pub fn use_dialog_runtime(dialog: Dialog) -> DialogRuntime {
         FocusScopeConfig {
             container_id: effective_content_id,
             restore_target_id,
+            explicit_restore_target,
             open_focus_target_id,
             focusable_selector: Some(DIALOG_FOCUSABLE_SELECTOR.to_string()),
             trap_focus: dialog.lifecycle().focus_scope().traps_focus(),

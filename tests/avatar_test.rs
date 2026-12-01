@@ -285,3 +285,56 @@ fn test_native_avatar_fallback_delay_does_not_restart_on_status_transition() {
         "FM-W2-AVA: AvatarFallback must hide when status becomes Loaded"
     );
 }
+
+#[cfg(feature = "native")]
+#[test]
+fn native_avatar_unmounting_image_resets_status_to_idle_and_restores_fallback() {
+    use crate::common::native_fixture::{NATIVE_TEST_LOCK, click_and_pump, mount_native_scenario};
+
+    #[component]
+    fn UnmountImageScenario() -> Element {
+        let mut show_image = use_signal(|| true);
+        rsx! {
+            div {
+                button {
+                    id: "ava-toggle-img",
+                    onclick: move |_| show_image.toggle(),
+                    "toggle"
+                }
+                AvatarRoot {
+                    id: "ava-unmount-root",
+                    if show_image() {
+                        AvatarImage {
+                            id: "ava-unmount-img",
+                            src: "",
+                            alt: "demo",
+                        }
+                    }
+                    AvatarFallback {
+                        id: "ava-unmount-fb",
+                        delay_ms: 0,
+                        "MX"
+                    }
+                }
+            }
+        }
+    }
+
+    let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut harness = mount_native_scenario(UnmountImageScenario);
+
+    // Empty src transitions root to "error" while image is mounted.
+    assert_eq!(
+        harness.attr("#ava-unmount-root", "data-status").as_deref(),
+        Some("error")
+    );
+    assert!(harness.query("#ava-unmount-fb").is_some());
+
+    // Unmounting AvatarImage resets root status back to "idle" and keeps Fallback visible.
+    click_and_pump(&mut harness, "#ava-toggle-img");
+    assert_eq!(
+        harness.attr("#ava-unmount-root", "data-status").as_deref(),
+        Some("idle")
+    );
+    assert!(harness.query("#ava-unmount-fb").is_some());
+}

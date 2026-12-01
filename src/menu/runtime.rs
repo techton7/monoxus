@@ -9,7 +9,7 @@ pub(crate) use crate::foundation::browser::focus_element_reliable;
 use crate::foundation::{
     browser::{
         FocusOptions, get_element_client_rect, get_element_scroll_metrics,
-        is_element_tabbable_by_id, query_descendant_order,
+        query_descendant_order,
         restore_focus_element_by_id_with_options, scroll_element_into_view_nearest,
         spawn_root_task, start_window_blur_monitor, use_is_using_keyboard,
     },
@@ -80,7 +80,6 @@ pub struct MenuRootContext {
     pub anchor_id: Signal<Option<String>>,
     pub virtual_anchor: Signal<Option<(f64, f64)>>,
     pub open_focus_target: Signal<MenuOpenFocusTarget>,
-    pub previously_focused_id: Signal<Option<String>>,
     pub ignore_close_auto_focus: Signal<bool>,
     pub skip_exit_animation: Signal<bool>,
     pub using_keyboard: Signal<bool>,
@@ -144,7 +143,6 @@ impl MenuRootContext {
             anchor_id: use_signal(|| None),
             virtual_anchor: use_signal(|| None),
             open_focus_target: use_signal(|| MenuOpenFocusTarget::ContentContainer),
-            previously_focused_id: use_signal(|| None),
             ignore_close_auto_focus: use_signal(|| false),
             skip_exit_animation: use_signal(|| false),
             using_keyboard,
@@ -1455,9 +1453,16 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
     // 5. Focus scope (`use_focus_scope` for close focus restoration + custom open-item focus)
     let oa_slot = surface.on_open_auto_focus;
     let ca_slot = surface.on_close_auto_focus;
+    let trig_id = root
+        .trigger_id
+        .try_read()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| root.relationships.trigger_id().to_owned());
     let mut focus_cfg = FocusScopeConfig::new(content_id);
     focus_cfg.auto_focus_on_open = false;
     focus_cfg.restore_focus_on_close = !surface.is_submenu;
+    focus_cfg.restore_target_id =
+        (!surface.is_submenu && root.variant != MenuVariant::ContextMenu).then_some(trig_id);
     let focus_scope = use_focus_scope(
         is_open,
         focus_cfg,
@@ -1502,8 +1507,7 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
     {
         let focus_surface = surface.clone();
         let focus_root = root.clone();
-        use_effect(move || {
-            let open_now = (focus_surface.open)();
+        use_effect(use_reactive((&is_open,), move |(open_now,)| {
             if !open_now {
                 let next_gen = focus_surface.open_focus_gen.get().wrapping_add(1);
                 focus_surface.open_focus_gen.set(next_gen);
@@ -1518,9 +1522,6 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
                     let _ = arm_sig.try_write().map(|mut w| *w = false);
 
                     if !focus_surface.is_submenu {
-                        let mut prev_sig = focus_root.previously_focused_id;
-                        let prev_focus_id = prev_sig.try_write().ok().and_then(|mut w| w.take());
-
                         let ignore = focus_root
                             .ignore_close_auto_focus
                             .try_read()
@@ -1528,29 +1529,6 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
                             .unwrap_or(false);
 
                         if !ignore {
-                            let restore_target = if focus_root.variant == MenuVariant::ContextMenu {
-                                let trig = focus_root
-                                    .trigger_id
-                                    .try_read()
-                                    .map(|g| g.clone())
-                                    .unwrap_or_else(|_| {
-                                        focus_root.relationships.trigger_id().to_owned()
-                                    });
-                                prev_focus_id
-                                    .filter(|pid| pid != &trig || is_element_tabbable_by_id(&trig))
-                            } else {
-                                Some(
-                                    focus_root
-                                        .trigger_id
-                                        .try_read()
-                                        .map(|g| g.clone())
-                                        .unwrap_or_else(|_| {
-                                            focus_root.relationships.trigger_id().to_owned()
-                                        }),
-                                )
-                            };
-
-                            focus_scope.set_restore_target(restore_target);
                             let using_kb = focus_root
                                 .using_keyboard
                                 .try_read()
@@ -1571,19 +1549,12 @@ pub fn use_menu_surface_lifecycle(surface: MenuSurfaceRuntime, root: MenuRootCon
             if !was_armed {
                 let _ = arm_sig.try_write().map(|mut w| *w = true);
                 if !focus_surface.is_submenu {
-                    let prev_focus = oxidase::dom::Document::current()
-                        .and_then(|d| d.active_element())
-                        .filter(|e| !matches!(e.tag_name().as_deref(), Some("body" | "html")))
-                        .and_then(|e| e.id())
-                        .filter(|id| !id.is_empty());
-                    let mut prev_sig = focus_root.previously_focused_id;
-                    let _ = prev_sig.try_write().map(|mut w| *w = prev_focus);
                     let mut ig = focus_root.ignore_close_auto_focus;
                     let _ = ig.try_write().map(|mut w| *w = false);
                 }
                 focus_surface.apply_open_focus(&focus_root);
             }
-        });
+        }));
     }
 
     let cleanup_surface = surface;

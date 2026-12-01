@@ -86,6 +86,64 @@ pub(crate) fn restore_focus_element_by_id_with_options(target_id: &str, options:
     focus_element_by_id_with_options(target_id, options);
 }
 
+/// Focuses `el` synchronously with `options` when connected, falling back to a bounded 5-frame
+/// `next_frame()` retry loop if the element does not immediately accept focus.
+pub(crate) fn focus_element_with_options(el: &oxidase::dom::Element, options: FocusOptions) {
+    if el.is_connected() && el.focus_sync_with_options(options).is_ok() && el.has_focus() {
+        return;
+    }
+    let target = el.clone();
+    spawn_root_task(async move {
+        for _ in 0..5 {
+            let _ = oxidase::frame::next_frame().await;
+            if !target.is_connected() {
+                break;
+            }
+            if target.focus_with_options(options).await.is_ok() && target.has_focus() {
+                break;
+            }
+        }
+    });
+}
+
+/// Returns `true` if `el` is connected, not disabled/hidden/inert, and can receive programmatic
+/// focus (natively focusable control or valid integer `tabindex`, including `tabindex="-1"`).
+pub fn is_element_focusable(el: &oxidase::dom::Element) -> bool {
+    if !el.is_connected() {
+        return false;
+    }
+    if el.has_attribute("disabled")
+        || el.has_attribute("hidden")
+        || el.has_attribute("inert")
+        || el.get_attribute("aria-hidden").as_deref() == Some("true")
+        || el
+            .closest("[hidden],[inert],[aria-hidden='true']")
+            .is_some()
+    {
+        return false;
+    }
+    let tag = el.tag_name();
+    if tag.as_deref() == Some("input")
+        && el
+            .get_attribute("type")
+            .is_some_and(|t| t.eq_ignore_ascii_case("hidden"))
+    {
+        return false;
+    }
+    if let Some(raw_tabindex) = el.get_attribute("tabindex")
+        && raw_tabindex.trim().parse::<i32>().is_ok()
+    {
+        return true;
+    }
+    matches!(
+        tag.as_deref(),
+        Some("button" | "input" | "select" | "textarea" | "summary" | "iframe")
+    ) || (matches!(tag.as_deref(), Some("a" | "area")) && el.has_attribute("href"))
+        || el
+            .get_attribute("contenteditable")
+            .is_some_and(|v| !v.eq_ignore_ascii_case("false"))
+}
+
 pub(crate) fn is_element_focus_visible_by_id(target_id: &str) -> Option<bool> {
     let doc = oxidase::dom::Document::current()?;
     let el = doc.element_by_id(target_id)?;

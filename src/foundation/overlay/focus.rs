@@ -5,10 +5,11 @@ pub use ui_sdk::foundation::overlay::focus::*;
 use crate::foundation::{
     browser::{
         DEFAULT_FOCUSABLE_SELECTOR, FocusOptions, ModalShieldGuard, ModalShieldMode,
-        acquire_scroll_lock_with_options, focus_element_sync_or_defer, get_tabbable_candidates,
-        is_element_focused_by_id, is_focus_within_element, release_scroll_lock,
-        remove_from_tab_order, restore_focus_element_by_id_with_options, restore_tab_order,
-        shield_external_dom, spawn_root_task,
+        acquire_scroll_lock_with_options, focus_element_sync_or_defer, focus_element_with_options,
+        get_tabbable_candidates, is_element_focusable, is_element_focused_by_id,
+        is_focus_within_element, release_scroll_lock, remove_from_tab_order,
+        restore_focus_element_by_id_with_options, restore_tab_order, shield_external_dom,
+        spawn_root_task,
     },
     keyboard::{NavKey, is_ime_composing_key, translate_nav_key},
     shared::{CloseAutoFocusEvent, OpenAutoFocusEvent, PreventableEvent},
@@ -118,7 +119,7 @@ impl ModalLayerHandle {
 /// Shared modal layer hook coordinating external DOM shielding via `browser::shield_external_dom`,
 /// body scroll lock, and render-time `MODAL_POINTER_LOCK_COUNT` (`radix#4105`).
 pub fn use_modal_layer(active: bool, config: ModalLayerConfig) -> ModalLayerHandle {
-    let shield_guard = use_hook(|| CopyValue::new(Option::<ModalShieldGuard>::None));
+    let mut shield_guard = use_hook(|| CopyValue::new(Option::<ModalShieldGuard>::None));
     let scroll_lock_held = use_hook(|| CopyValue::new(false));
     let mut pointer_lock_held = use_hook(|| CopyValue::new(false));
     let mut lock_id_slot = use_hook(|| CopyValue::new(config.lock_id.clone()));
@@ -128,6 +129,13 @@ pub fn use_modal_layer(active: bool, config: ModalLayerConfig) -> ModalLayerHand
         .is_ok_and(|cur| cur.as_str() != config.lock_id.as_str())
     {
         lock_id_slot.set(config.lock_id.clone());
+    }
+
+    // Release external DOM shield synchronously when deactivating so close-focus
+    // eligibility checks in downstream effects never see stale `inert` / `aria-hidden`.
+    if !active {
+        let old = shield_guard.try_write().ok().and_then(|mut w| w.take());
+        drop(old);
     }
 
     let wants_pointer_lock = active && config.prevent_scroll && config.prevent_body_pointer_events;
@@ -219,11 +227,75 @@ pub fn use_modal_layer(active: bool, config: ModalLayerConfig) -> ModalLayerHand
     handle
 }
 
+/// Concrete DOM focus target passed into `ui_sdk`'s [`FocusReturnCandidates`] policy.
+#[derive(Clone, Debug)]
+pub enum FocusTarget {
+    Element(oxidase::dom::Element),
+    Id(String),
+}
+
+impl FocusTarget {
+    /// Returns `true` when this target is currently connected and eligible to receive programmatic focus.
+    pub fn is_eligible(&self) -> bool {
+        match self {
+            Self::Element(el) => is_element_focusable(el),
+            Self::Id(id) => {
+                !id.is_empty()
+                    && oxidase::dom::Document::current()
+                        .and_then(|doc| doc.element_by_id(id))
+                        .is_some_and(|el| is_element_focusable(&el))
+            }
+        }
+    }
+
+    /// Returns `true` when `self` refers to the same DOM element as `other`.
+    pub fn matches_element(&self, other: &oxidase::dom::Element) -> bool {
+        match self {
+            Self::Element(el) => {
+                if let (Some(a), Some(b)) = (el.id(), other.id())
+                    && !a.is_empty()
+                    && !b.is_empty()
+                {
+                    return a == b;
+                }
+                el.contains(other) && other.contains(el)
+            }
+            Self::Id(id) => {
+                if id.is_empty() {
+                    return false;
+                }
+                if other.id().as_deref() == Some(id.as_str()) {
+                    return true;
+                }
+                oxidase::dom::Document::current()
+                    .and_then(|doc| doc.element_by_id(id))
+                    .is_some_and(|el| el.contains(other) && other.contains(&el))
+            }
+        }
+    }
+
+    /// Focuses this target with `options`, focusing `Element` directly without mutating DOM `id`s.
+    pub fn focus_with_options(&self, options: FocusOptions) {
+        match self {
+            Self::Element(el) => focus_element_with_options(el, options),
+            Self::Id(id) => {
+                if !id.is_empty() {
+                    restore_focus_element_by_id_with_options(id, options);
+                }
+            }
+        }
+    }
+}
+
 /// Configuration for [`use_focus_scope`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FocusScopeConfig {
     pub container_id: String,
     pub restore_target_id: Option<String>,
+    /// When `true`, `restore_target_id` is an explicit caller-specified return target
+    /// (e.g. `DialogCloseFocusPolicy::Target(id)` / `PopoverCloseFocusPolicy::Target(id)`)
+    /// rather than a default trigger ID, mapping to [`FocusReturnCandidates::explicit`].
+    pub explicit_restore_target: bool,
     pub open_focus_target_id: Option<String>,
     pub focusable_selector: Option<String>,
     pub trap_focus: bool,
@@ -240,6 +312,7 @@ impl FocusScopeConfig {
         Self {
             container_id: container_id.into(),
             restore_target_id: None,
+            explicit_restore_target: false,
             open_focus_target_id: None,
             focusable_selector: None,
             trap_focus: false,
@@ -257,7 +330,11 @@ pub struct FocusScopeHandle {
     alive: CopyValue<bool>,
     open_gen: CopyValue<u64>,
     was_active: CopyValue<bool>,
+    prev_active_render: CopyValue<bool>,
     restore_target: CopyValue<Option<String>>,
+    explicit_return_target: CopyValue<Option<FocusTarget>>,
+    captured_before: CopyValue<Option<FocusTarget>>,
+    opened_without_trigger: CopyValue<bool>,
     config: CopyValue<FocusScopeConfig>,
     on_open_auto_focus: CopyValue<Option<EventHandler<OpenAutoFocusEvent>>>,
     on_close_auto_focus: CopyValue<Option<EventHandler<CloseAutoFocusEvent>>>,
@@ -268,11 +345,26 @@ impl FocusScopeHandle {
         self.alive.try_read().map(|g| *g).unwrap_or(false)
     }
 
-    /// Captures or overrides the element ID that should receive restored focus on close.
+    /// Captures or overrides the trigger element ID that should receive restored focus on close.
     pub fn set_restore_target(&self, target_id: Option<String>) {
+        let has_target = target_id.as_deref().is_some_and(|id| !id.is_empty());
         let mut slot = self.restore_target;
         if let Ok(mut w) = slot.try_write() {
             *w = target_id;
+        }
+        let mut owt = self.opened_without_trigger;
+        if let Ok(mut w) = owt.try_write() {
+            *w = !has_target;
+        }
+    }
+
+    /// Sets or clears an explicit caller-specified return target (takes precedence over
+    /// ambient focus location and `before`/`return_trigger` candidates).
+    pub fn set_explicit_restore_target(&self, target_id: Option<String>) {
+        let target = target_id.filter(|id| !id.is_empty()).map(FocusTarget::Id);
+        let mut slot = self.explicit_return_target;
+        if let Ok(mut w) = slot.try_write() {
+            *w = target;
         }
     }
 
@@ -373,7 +465,8 @@ impl FocusScopeHandle {
         });
     }
 
-    /// Fires `on_close_auto_focus` and, unless prevented, restores focus using
+    /// Fires `on_close_auto_focus` and, unless prevented, resolves and restores focus via
+    /// `ui_sdk`'s [`FocusReturnCandidates`] using [`CloseFocusLocation`] and
     /// `FocusOptions::with_focus_visible(true, Some(!was_pointer_dismiss))`.
     pub fn apply_close_focus(&self, was_pointer_dismiss: bool) {
         let mut gen_slot = self.open_gen;
@@ -394,16 +487,50 @@ impl FocusScopeHandle {
             return;
         }
 
-        let target = self
-            .restore_target
+        let location = classify_close_focus_location(&cfg.container_id);
+        let explicit = self
+            .explicit_return_target
             .try_read()
             .ok()
             .and_then(|g| g.clone())
-            .or(cfg.restore_target_id)
-            .filter(|id| !id.is_empty());
-        if let Some(target_id) = target {
+            .or_else(|| {
+                cfg.explicit_restore_target
+                    .then(|| cfg.restore_target_id.clone())
+                    .flatten()
+                    .filter(|id| !id.is_empty())
+                    .map(FocusTarget::Id)
+            });
+        let before = self.captured_before.try_read().ok().and_then(|g| g.clone());
+        let return_trigger = if cfg.explicit_restore_target {
+            None
+        } else {
+            self.restore_target
+                .try_read()
+                .ok()
+                .and_then(|g| g.clone())
+                .or(cfg.restore_target_id)
+                .filter(|id| !id.is_empty())
+                .map(FocusTarget::Id)
+        };
+        let opened_without_trigger = self
+            .opened_without_trigger
+            .try_read()
+            .map(|g| *g)
+            .unwrap_or(false);
+
+        let candidates = FocusReturnCandidates::new()
+            .with_explicit(explicit)
+            .with_before(before)
+            .with_return_trigger(return_trigger)
+            .with_opened_without_trigger(opened_without_trigger);
+
+        if let Some(target) =
+            candidates.resolve(location, FocusReturnMode::Immediate, None, |t| {
+                t.is_eligible()
+            })
+        {
             let options = FocusOptions::with_focus_visible(true, Some(!was_pointer_dismiss));
-            restore_focus_element_by_id_with_options(&target_id, options);
+            target.focus_with_options(options);
         }
     }
 
@@ -491,6 +618,46 @@ fn try_focus_scope_target_sync(
     target.has_focus() || is_focus_within_element(container_id)
 }
 
+fn is_document_root_tag(el: &oxidase::dom::Element) -> bool {
+    matches!(el.tag_name().as_deref(), Some("body" | "html"))
+}
+
+fn capture_pre_open_active_element(container_id: &str) -> Option<oxidase::dom::Element> {
+    let doc = oxidase::dom::Document::current()?;
+    let active = doc.active_element()?;
+    if !active.is_connected() || is_document_root_tag(&active) {
+        return None;
+    }
+    if !container_id.is_empty()
+        && let Some(container) = doc.element_by_id(container_id)
+        && container.contains(&active)
+    {
+        return None;
+    }
+    Some(active)
+}
+
+fn classify_close_focus_location(container_id: &str) -> CloseFocusLocation {
+    let Some(doc) = oxidase::dom::Document::current() else {
+        return CloseFocusLocation::LostToBody;
+    };
+    let Some(active) = doc.active_element() else {
+        return CloseFocusLocation::LostToBody;
+    };
+    if !active.is_connected() || is_document_root_tag(&active) {
+        return CloseFocusLocation::LostToBody;
+    }
+    if !container_id.is_empty()
+        && (is_focus_within_element(container_id)
+            || doc
+                .element_by_id(container_id)
+                .is_some_and(|container| container.contains(&active)))
+    {
+        return CloseFocusLocation::Inside;
+    }
+    CloseFocusLocation::Outside
+}
+
 /// Shared zero-overhead focus scope hook with bounded 5-frame `next_frame()` open-focus retry,
 /// `on_open_auto_focus` `defaultPrevented` gating (`bits#2219`), close-focus restoration with
 /// `FocusOptions::with_focus_visible`, and optional tab-order suppression (for `HoverCard`).
@@ -503,7 +670,27 @@ pub fn use_focus_scope(
     let mut alive = use_hook(|| CopyValue::new(true));
     let open_gen = use_hook(|| CopyValue::new(0_u64));
     let was_active = use_hook(|| CopyValue::new(false));
-    let restore_target = use_hook(|| CopyValue::new(config.restore_target_id.clone()));
+    let mut prev_active_render = use_hook(|| CopyValue::new(false));
+    let mut restore_target = use_hook(|| {
+        CopyValue::new(if config.explicit_restore_target {
+            None
+        } else {
+            config.restore_target_id.clone()
+        })
+    });
+    let mut explicit_return_target = use_hook(|| {
+        CopyValue::new(if config.explicit_restore_target {
+            config
+                .restore_target_id
+                .clone()
+                .filter(|id| !id.is_empty())
+                .map(FocusTarget::Id)
+        } else {
+            None
+        })
+    });
+    let mut captured_before = use_hook(|| CopyValue::new(Option::<FocusTarget>::None));
+    let mut opened_without_trigger = use_hook(|| CopyValue::new(false));
     let mut config_slot = use_hook(|| CopyValue::new(config.clone()));
     let mut on_open_slot = use_hook(|| CopyValue::new(on_open_auto_focus));
     let mut on_close_slot = use_hook(|| CopyValue::new(on_close_auto_focus));
@@ -512,11 +699,84 @@ pub fn use_focus_scope(
     on_open_slot.set(on_open_auto_focus);
     on_close_slot.set(on_close_auto_focus);
 
+    // Synchronously capture pre-open active element and trigger ownership in the render body
+    // BEFORE `use_effect` and child `*Content` mount/autofocus can relocate DOM focus.
+    let prev_render = prev_active_render.try_read().map(|g| *g).unwrap_or(false);
+    if active && !prev_render {
+        if let Ok(mut w) = prev_active_render.try_write() {
+            *w = true;
+        }
+
+        let before_el = capture_pre_open_active_element(&config.container_id);
+        if let Ok(mut w) = captured_before.try_write() {
+            *w = before_el.clone().map(FocusTarget::Element);
+        }
+
+        let trigger_id = config
+            .restore_target_id
+            .as_deref()
+            .filter(|id| !id.is_empty());
+        let trigger_el = trigger_id
+            .and_then(|tid| oxidase::dom::Document::current().and_then(|d| d.element_by_id(tid)));
+        let is_without_trigger = if config.explicit_restore_target {
+            false
+        } else {
+            match (&trigger_el, &before_el) {
+                (None, _) => true,
+                (Some(trig), Some(before)) => !trig.contains(before),
+                (Some(_), None) => false,
+            }
+        };
+        if let Ok(mut w) = opened_without_trigger.try_write() {
+            *w = is_without_trigger;
+        }
+
+        if config.explicit_restore_target {
+            if let Ok(mut w) = explicit_return_target.try_write() {
+                *w = config
+                    .restore_target_id
+                    .clone()
+                    .filter(|id| !id.is_empty())
+                    .map(FocusTarget::Id);
+            }
+        } else {
+            if let Ok(mut w) = explicit_return_target.try_write() {
+                *w = None;
+            }
+            if let Ok(mut w) = restore_target.try_write() {
+                *w = config.restore_target_id.clone();
+            }
+        }
+    } else if !active && prev_render {
+        if let Ok(mut w) = prev_active_render.try_write() {
+            *w = false;
+        }
+    } else if active {
+        if config.explicit_restore_target {
+            let next_explicit = config
+                .restore_target_id
+                .clone()
+                .filter(|id| !id.is_empty())
+                .map(FocusTarget::Id);
+            if let Ok(mut w) = explicit_return_target.try_write() {
+                *w = next_explicit;
+            }
+        } else if let Ok(mut w) = explicit_return_target.try_write()
+            && w.is_some()
+        {
+            *w = None;
+        }
+    }
+
     let handle = FocusScopeHandle {
         alive,
         open_gen,
         was_active,
+        prev_active_render,
         restore_target,
+        explicit_return_target,
+        captured_before,
+        opened_without_trigger,
         config: config_slot,
         on_open_auto_focus: on_open_slot,
         on_close_auto_focus: on_close_slot,
@@ -530,9 +790,6 @@ pub fn use_focus_scope(
                 let mut wa = handle.was_active;
                 if let Ok(mut w) = wa.try_write() {
                     *w = true;
-                }
-                if cur_cfg.restore_target_id.is_some() {
-                    handle.set_restore_target(cur_cfg.restore_target_id.clone());
                 }
                 if cur_cfg.suppress_tab_order && !cur_cfg.container_id.is_empty() {
                     remove_from_tab_order(&cur_cfg.container_id);
