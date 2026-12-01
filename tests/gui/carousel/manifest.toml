@@ -1,0 +1,10 @@
+[[scenarios]]
+name = "carousel-initial"
+description = "Verify Carousel default horizontal layout, slide navigation, and transform offset"
+viewports = ["desktop"]
+
+[[scenarios.targets]]
+id = "carousel-root"
+selector = "[data-slot='carousel']"
+part = "root"
+state = "default"

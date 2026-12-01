@@ -12,6 +12,7 @@ pub(crate) mod collapsible;
 pub(crate) mod command;
 pub(crate) mod context_menu;
 pub(crate) mod dialog;
+pub(crate) mod drawer;
 pub(crate) mod dropdown_menu;
 pub(crate) mod field;
 pub(crate) mod hover_card;

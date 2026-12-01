@@ -6586,8 +6586,6 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 [[package]]
 name = "ui-sdk"
 version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ad8fa689bdcabc7f7bb3a2059d674ac15bf73ae9abec854b1fc6f3a7b6cae00"
 dependencies = [
  "serde",
 ]
@@ -8382,3 +8380,19 @@ checksum = "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
 dependencies = [
  "zune-core",
 ]
+
+[[patch.unused]]
+name = "dioxus-asset-resolver"
+version = "0.8.0-alpha.3"
+
+[[patch.unused]]
+name = "manganis"
+version = "0.8.0-alpha.3"
+
+[[patch.unused]]
+name = "manganis-core"
+version = "0.8.0-alpha.3"
+
+[[patch.unused]]
+name = "manganis-macro"
+version = "0.8.0-alpha.3"

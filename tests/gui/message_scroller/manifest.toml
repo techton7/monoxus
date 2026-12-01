@@ -1,0 +1,10 @@
+[[scenarios]]
+name = "message-scroller-initial"
+description = "Verify MessageScroller stick-to-bottom anchor, log role, and jump button visibility"
+viewports = ["desktop"]
+
+[[scenarios.targets]]
+id = "message-scroller-root"
+selector = "[data-slot='message-scroller']"
+part = "root"
+state = "default"

@@ -1,0 +1,10 @@
+[[scenarios]]
+name = "drawer-initial"
+description = "Verify Drawer trigger, overlay, direction attribute, and snap drag physics"
+viewports = ["desktop"]
+
+[[scenarios.targets]]
+id = "drawer-content"
+selector = "[data-slot='drawer-content']"
+part = "content"
+state = "open"

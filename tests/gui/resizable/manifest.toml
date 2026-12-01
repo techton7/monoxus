@@ -1,0 +1,10 @@
+[[scenarios]]
+name = "resizable-initial"
+description = "Verify Resizable panel group sizing, perpendicular separator ARIA, and keyboard/pointer resize"
+viewports = ["desktop"]
+
+[[scenarios.targets]]
+id = "resizable-group"
+selector = "[data-slot='resizable-panel-group']"
+part = "group"
+state = "default"

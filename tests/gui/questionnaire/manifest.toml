@@ -1,0 +1,10 @@
+[[scenarios]]
+name = "questionnaire-initial"
+description = "Verify Questionnaire multi-step progress, shortcut selection, validation, and submit"
+viewports = ["desktop"]
+
+[[scenarios.targets]]
+id = "questionnaire-root"
+selector = "[data-slot='questionnaire']"
+part = "root"
+state = "default"

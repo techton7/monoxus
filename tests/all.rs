@@ -53,6 +53,7 @@ mod auto_id_test;
 mod avatar_test;
 mod button_test;
 mod calendar_test;
+mod carousel_test;
 mod collapsible_test;
 mod combobox_test;
 mod command_test;
@@ -62,6 +63,7 @@ mod date_picker_test;
 mod date_range_field_test;
 mod date_range_picker_test;
 mod disclosure_dimensions_test;
+mod drawer_test;
 mod dropdown_menu_test;
 mod field_test;
 mod form_hidden_input_test;
@@ -70,6 +72,7 @@ mod foundation_phase_3_7_handoff;
 mod hover_card_test;
 mod label_test;
 mod menubar_test;
+mod message_scroller_test;
 mod meter_test;
 mod namespace_api_test;
 mod navigation_menu_test;
@@ -80,8 +83,10 @@ mod pin_input_test;
 mod popover_test;
 mod portal_parity_test;
 mod progress_test;
+mod questionnaire_test;
 mod range_calendar_test;
 mod rating_group_test;
+mod resizable_test;
 mod roving_focus_test;
 mod scroll_area_test;
 mod separator_test;
@@ -130,6 +135,7 @@ fn all_test_files_are_included() {
         "avatar_test.rs",
         "button_test.rs",
         "calendar_test.rs",
+        "carousel_test.rs",
         "collapsible_test.rs",
         "combobox_test.rs",
         "command_test.rs",
@@ -139,6 +145,7 @@ fn all_test_files_are_included() {
         "date_range_field_test.rs",
         "date_range_picker_test.rs",
         "disclosure_dimensions_test.rs",
+        "drawer_test.rs",
         "dropdown_menu_test.rs",
         "field_test.rs",
         "form_hidden_input_test.rs",
@@ -147,6 +154,7 @@ fn all_test_files_are_included() {
         "hover_card_test.rs",
         "label_test.rs",
         "menubar_test.rs",
+        "message_scroller_test.rs",
         "meter_test.rs",
         "namespace_api_test.rs",
         "navigation_menu_test.rs",
@@ -166,8 +174,10 @@ fn all_test_files_are_included() {
         "popover_test.rs",
         "portal_parity_test.rs",
         "progress_test.rs",
+        "questionnaire_test.rs",
         "range_calendar_test.rs",
         "rating_group_test.rs",
+        "resizable_test.rs",
         "roving_focus_test.rs",
         "scroll_area_test.rs",
         "separator_test.rs",
@@ -253,6 +263,7 @@ fn all_primitives_have_gui_test_manifests() {
         "avatar",
         "button",
         "calendar",
+        "carousel",
         "checkbox",
         "collapsible",
         "combobox",
@@ -263,20 +274,24 @@ fn all_primitives_have_gui_test_manifests() {
         "date_range_field",
         "date_range_picker",
         "dialog",
+        "drawer",
         "dropdown_menu",
         "field",
         "hover_card",
         "label",
         "menubar",
+        "message_scroller",
         "meter",
         "navigation_menu",
         "pagination",
         "pin_input",
         "popover",
         "progress",
+        "questionnaire",
         "radio_group",
         "range_calendar",
         "rating_group",
+        "resizable",
         "scroll_area",
         "select",
         "separator",
@@ -296,8 +311,8 @@ fn all_primitives_have_gui_test_manifests() {
     let expected_primitives: BTreeSet<_> = PRIMITIVES.iter().map(PathBuf::from).collect();
     assert_eq!(
         expected_primitives.len(),
-        45,
-        "the primitive coverage guard must enumerate all 45 standalone primitives"
+        50,
+        "the primitive coverage guard must enumerate all 50 standalone primitives"
     );
 
     let src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");

@@ -323,3 +323,48 @@ pub mod Tooltip {
         Root, RootProps, Trigger, TriggerProps,
     };
 }
+
+#[allow(non_snake_case)]
+pub mod Carousel {
+    pub use crate::carousel::{
+        Content, ContentProps, Indicator, IndicatorGroup, IndicatorGroupProps, IndicatorProps,
+        Item, ItemProps, Next, NextProps, Previous, PreviousProps, Root, RootProps, Viewport,
+        ViewportProps,
+    };
+}
+
+#[allow(non_snake_case)]
+pub mod Drawer {
+    pub use crate::drawer::{
+        Close, CloseProps, Content, ContentProps, Description, DescriptionProps, Handle,
+        HandleProps, NestedRoot, NestedRootProps, Overlay, OverlayProps, Portal, PortalProps, Root,
+        RootProps, Title, TitleProps, Trigger, TriggerProps,
+    };
+}
+
+#[allow(non_snake_case)]
+pub mod MessageScroller {
+    pub use crate::message_scroller::{
+        Button, ButtonProps, Content, ContentProps, Item, ItemProps, Provider, ProviderProps, Root,
+        RootProps, Viewport, ViewportProps,
+    };
+}
+
+#[allow(non_snake_case)]
+pub mod Questionnaire {
+    pub use crate::questionnaire::{
+        Choice, ChoiceInput, ChoiceInputProps, ChoiceLabel, ChoiceLabelProps, ChoiceProps,
+        ChoiceShortcut, ChoiceShortcutProps, Choices, ChoicesProps, Description, DescriptionProps,
+        Error, ErrorProps, Input, InputProps, Item, ItemProps, Next, NextProps, Previous,
+        PreviousProps, Progress, ProgressProps, Root, RootProps, Skip, SkipProps, Submit,
+        SubmitProps, Title, TitleProps,
+    };
+}
+
+#[allow(non_snake_case)]
+pub mod Resizable {
+    pub use crate::resizable::{
+        Group, GroupProps, Handle, HandleProps, Panel, PanelGroup, PanelGroupProps, PanelProps,
+        Root, RootProps, Separator, SeparatorProps,
+    };
+}
