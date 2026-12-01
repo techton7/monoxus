@@ -17,7 +17,7 @@ use crate::foundation::{
 };
 
 use super::{
-    state::{get_thumb_offset_from_scroll, is_scrolling_within_scrollbar_bounds},
+    state::get_thumb_offset_from_scroll,
     types::{ScrollAreaSizes, ScrollAreaVisibilityState},
 };
 
@@ -183,11 +183,31 @@ pub fn try_release_pointer_capture(
     foundation_release_pointer_capture(evt_opt, mounted_el, captured_pid)
 }
 
-pub fn forward_wheel_to_viewport(
+pub(crate) fn should_consume_scrollbar_wheel(
+    scroll_value: f64,
+    max_scroll: f64,
+    delta: f64,
+    is_rtl_horizontal: bool,
+) -> bool {
+    if delta == 0.0 || max_scroll <= 0.0 {
+        return false;
+    }
+    let min_scroll = if is_rtl_horizontal { -max_scroll } else { 0.0 };
+    let max_scroll_val = if is_rtl_horizontal { 0.0 } else { max_scroll };
+    if (scroll_value <= min_scroll + 0.5 && delta < 0.0)
+        || (scroll_value >= max_scroll_val - 0.5 && delta > 0.0)
+    {
+        return false;
+    }
+    true
+}
+
+pub fn forward_wheel_to_viewport_with_dir(
     viewport_id: &str,
     delta_x: f64,
     delta_y: f64,
     orientation: Orientation,
+    dir: Direction,
 ) -> bool {
     let Some(metrics) = get_element_scroll_metrics(viewport_id) else {
         return false;
@@ -195,43 +215,36 @@ pub fn forward_wheel_to_viewport(
 
     match orientation {
         Orientation::Horizontal => {
-            if delta_x == 0.0 {
-                return false;
-            }
             let max_scroll = (metrics.scroll_width - metrics.client_width).max(0.0);
-            if max_scroll <= 0.0 {
+            let is_rtl = dir == Direction::Rtl;
+            if !should_consume_scrollbar_wheel(metrics.scroll_left, max_scroll, delta_x, is_rtl) {
                 return false;
             }
-            let next_scroll = metrics.scroll_left + delta_x;
+            let min_scroll = if is_rtl { -max_scroll } else { 0.0 };
+            let max_scroll_val = if is_rtl { 0.0 } else { max_scroll };
+            let next_scroll = (metrics.scroll_left + delta_x).clamp(min_scroll, max_scroll_val);
             set_element_scroll_position(viewport_id, next_scroll, metrics.scroll_top);
-            let did_scroll = get_element_scroll_metrics(viewport_id)
-                .map(|after| (after.scroll_left - metrics.scroll_left).abs() > 0.1)
-                .unwrap_or(false);
-            let within_bounds = is_scrolling_within_scrollbar_bounds(next_scroll.abs(), max_scroll)
-                || (delta_x > 0.0 && metrics.scroll_left < max_scroll - 0.5)
-                || (delta_x < 0.0 && metrics.scroll_left > 0.5)
-                || (delta_x < 0.0 && metrics.scroll_left > -max_scroll + 0.5);
-            did_scroll || within_bounds
+            true
         }
         Orientation::Vertical | Orientation::Both => {
-            if delta_y == 0.0 {
-                return false;
-            }
             let max_scroll = (metrics.scroll_height - metrics.client_height).max(0.0);
-            if max_scroll <= 0.0 {
+            if !should_consume_scrollbar_wheel(metrics.scroll_top, max_scroll, delta_y, false) {
                 return false;
             }
-            let next_scroll = metrics.scroll_top + delta_y;
+            let next_scroll = (metrics.scroll_top + delta_y).clamp(0.0, max_scroll);
             set_element_scroll_position(viewport_id, metrics.scroll_left, next_scroll);
-            let did_scroll = get_element_scroll_metrics(viewport_id)
-                .map(|after| (after.scroll_top - metrics.scroll_top).abs() > 0.1)
-                .unwrap_or(false);
-            let within_bounds = is_scrolling_within_scrollbar_bounds(next_scroll, max_scroll)
-                || (delta_y > 0.0 && metrics.scroll_top < max_scroll - 0.5)
-                || (delta_y < 0.0 && metrics.scroll_top > 0.5);
-            did_scroll || within_bounds
+            true
         }
     }
+}
+
+pub fn forward_wheel_to_viewport(
+    viewport_id: &str,
+    delta_x: f64,
+    delta_y: f64,
+    orientation: Orientation,
+) -> bool {
+    forward_wheel_to_viewport_with_dir(viewport_id, delta_x, delta_y, orientation, Direction::Ltr)
 }
 
 fn format_thumb_transform(
@@ -340,5 +353,79 @@ mod tests {
             assert_eq!(rt.corner_width(), 0.0);
             assert_eq!(rt.corner_height(), 0.0);
         });
+    }
+
+    #[test]
+    fn should_consume_scrollbar_wheel_vertical_boundaries() {
+        // Top edge: upward wheel chains (false), downward wheel consumes (true).
+        assert!(!should_consume_scrollbar_wheel(0.0, 200.0, -10.0, false));
+        assert!(should_consume_scrollbar_wheel(0.0, 200.0, 10.0, false));
+
+        // Mid-scroll: both directions consume.
+        assert!(should_consume_scrollbar_wheel(100.0, 200.0, -10.0, false));
+        assert!(should_consume_scrollbar_wheel(100.0, 200.0, 10.0, false));
+
+        // Bottom edge: downward wheel chains (false), upward wheel consumes (true).
+        assert!(!should_consume_scrollbar_wheel(200.0, 200.0, 10.0, false));
+        assert!(should_consume_scrollbar_wheel(200.0, 200.0, -10.0, false));
+    }
+
+    #[test]
+    fn should_consume_scrollbar_wheel_horizontal_ltr_boundaries() {
+        // Left edge: leftward wheel chains (false), rightward wheel consumes (true).
+        assert!(!should_consume_scrollbar_wheel(0.0, 200.0, -10.0, false));
+        assert!(should_consume_scrollbar_wheel(0.0, 200.0, 10.0, false));
+
+        // Mid-scroll: both directions consume.
+        assert!(should_consume_scrollbar_wheel(80.0, 200.0, -10.0, false));
+        assert!(should_consume_scrollbar_wheel(80.0, 200.0, 10.0, false));
+
+        // Right edge: rightward wheel chains (false), leftward wheel consumes (true).
+        assert!(!should_consume_scrollbar_wheel(200.0, 200.0, 10.0, false));
+        assert!(should_consume_scrollbar_wheel(200.0, 200.0, -10.0, false));
+    }
+
+    #[test]
+    fn should_consume_scrollbar_wheel_horizontal_rtl_boundaries() {
+        // RTL start (0.0, rightmost): rightward wheel (+delta) chains (false), leftward (-delta) consumes (true).
+        assert!(!should_consume_scrollbar_wheel(0.0, 200.0, 10.0, true));
+        assert!(should_consume_scrollbar_wheel(0.0, 200.0, -10.0, true));
+
+        // RTL mid (-100.0): both directions consume.
+        assert!(should_consume_scrollbar_wheel(-100.0, 200.0, -10.0, true));
+        assert!(should_consume_scrollbar_wheel(-100.0, 200.0, 10.0, true));
+
+        // RTL end (-max_scroll, leftmost): leftward wheel (-delta) chains (false), rightward (+delta) consumes (true).
+        assert!(!should_consume_scrollbar_wheel(-200.0, 200.0, -10.0, true));
+        assert!(should_consume_scrollbar_wheel(-200.0, 200.0, 10.0, true));
+    }
+
+    #[test]
+    fn should_consume_scrollbar_wheel_zero_delta_and_no_overflow() {
+        // Zero delta never consumes.
+        assert!(!should_consume_scrollbar_wheel(100.0, 200.0, 0.0, false));
+        assert!(!should_consume_scrollbar_wheel(-100.0, 200.0, 0.0, true));
+
+        // Zero or negative overflow never consumes.
+        assert!(!should_consume_scrollbar_wheel(0.0, 0.0, 10.0, false));
+        assert!(!should_consume_scrollbar_wheel(0.0, 0.0, -10.0, false));
+        assert!(!should_consume_scrollbar_wheel(0.0, 0.0, 10.0, true));
+        assert!(!should_consume_scrollbar_wheel(0.0, 0.0, -10.0, true));
+        assert!(!should_consume_scrollbar_wheel(0.0, -5.0, 10.0, false));
+    }
+
+    #[test]
+    fn should_consume_scrollbar_wheel_subpixel_edge_tolerance() {
+        // LTR / vertical 0.5px tolerance at min (0.0) and max (200.0).
+        assert!(!should_consume_scrollbar_wheel(0.5, 200.0, -1.0, false));
+        assert!(should_consume_scrollbar_wheel(0.51, 200.0, -1.0, false));
+        assert!(!should_consume_scrollbar_wheel(199.5, 200.0, 1.0, false));
+        assert!(should_consume_scrollbar_wheel(199.49, 200.0, 1.0, false));
+
+        // RTL 0.5px tolerance at min (-200.0) and max (0.0).
+        assert!(!should_consume_scrollbar_wheel(-0.5, 200.0, 1.0, true));
+        assert!(should_consume_scrollbar_wheel(-0.51, 200.0, 1.0, true));
+        assert!(!should_consume_scrollbar_wheel(-199.5, 200.0, -1.0, true));
+        assert!(should_consume_scrollbar_wheel(-199.49, 200.0, -1.0, true));
     }
 }

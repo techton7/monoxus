@@ -22,7 +22,7 @@ use super::{
     super::{
         attrs::ScrollAreaScrollbarAttributes,
         runtime::{
-            ScrollAreaRuntime, forward_wheel_to_viewport, try_release_pointer_capture,
+            ScrollAreaRuntime, forward_wheel_to_viewport_with_dir, try_release_pointer_capture,
             try_set_pointer_capture,
         },
         state::{
@@ -620,6 +620,7 @@ pub fn ScrollAreaScrollbar(props: ScrollAreaScrollbarProps) -> Element {
             ListenerCallback::<PlatformEventData>::new({
                 let rels = ctx.relationships;
                 let mut runtime = ctx.runtime;
+                let dir_sig = ctx.dir;
                 move |evt: Event<PlatformEventData>| {
                     let evt: WheelEvent = evt.map(|d| WheelData::from(d));
                     let vid = rels.peek().viewport_id().to_string();
@@ -629,21 +630,17 @@ pub fn ScrollAreaScrollbar(props: ScrollAreaScrollbarProps) -> Element {
                         WheelDelta::Lines(l) => (l.x * 16.0, l.y * 16.0),
                         WheelDelta::Pages(pg) => (pg.x * 100.0, pg.y * 100.0),
                     };
-                    let within_bounds = forward_wheel_to_viewport(&vid, dx, dy, orientation);
-                    let overflowing = if let Some(m) = get_element_scroll_metrics(&vid) {
+                    let within_bounds = forward_wheel_to_viewport_with_dir(
+                        &vid,
+                        dx,
+                        dy,
+                        orientation,
+                        *dir_sig.peek(),
+                    );
+                    if let Some(m) = get_element_scroll_metrics(&vid) {
                         runtime.viewport_metrics.set(Some(m));
-                        match orientation {
-                            Orientation::Horizontal => (m.scroll_width - m.client_width) > 0.0,
-                            Orientation::Vertical => (m.scroll_height - m.client_height) > 0.0,
-                            Orientation::Both => {
-                                (m.scroll_width - m.client_width) > 0.0
-                                    || (m.scroll_height - m.client_height) > 0.0
-                            }
-                        }
-                    } else {
-                        false
-                    };
-                    if within_bounds || overflowing {
+                    }
+                    if within_bounds {
                         evt.prevent_default();
                     }
                 }
