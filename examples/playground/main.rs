@@ -9,6 +9,7 @@ pub mod aspect_ratio;
 pub mod avatar;
 pub mod button;
 pub mod calendar;
+pub mod carousel;
 pub mod checkbox;
 #[path = "../../tests/fixtures/scenarios/collapsible.rs"]
 pub mod collapsible;
@@ -21,6 +22,7 @@ pub mod date_range_field;
 pub mod date_range_picker;
 #[path = "../../tests/fixtures/scenarios/dialog.rs"]
 pub mod dialog;
+pub mod drawer;
 pub mod dropdown_menu;
 pub mod field;
 pub mod hover_card;
@@ -37,6 +39,7 @@ pub mod progress;
 pub mod radio_group;
 pub mod range_calendar;
 pub mod rating_group;
+pub mod resizable;
 pub mod scenarios;
 pub mod scroll_area;
 pub mod separator;
@@ -58,6 +61,7 @@ use aspect_ratio::AspectRatioPlayground;
 use avatar::AvatarPlayground;
 use button::ButtonPlayground;
 use calendar::CalendarPlayground;
+use carousel::CarouselPlayground;
 use checkbox::CheckboxPlayground;
 use collapsible::CollapsiblePlayground;
 use combobox::ComboboxShowcase;
@@ -68,6 +72,7 @@ use date_picker::DatePickerShowcase;
 use date_range_field::DateRangeFieldShowcase;
 use date_range_picker::DateRangePickerShowcase;
 use dioxus::prelude::*;
+use drawer::DrawerPlayground;
 use dropdown_menu::DropdownMenuPlayground;
 use field::FieldPlayground;
 use hover_card::HoverCardPlayground;
@@ -85,6 +90,7 @@ use progress::ProgressPlayground;
 use radio_group::RadioGroupPlayground;
 use range_calendar::RangeCalendarPlayground;
 use rating_group::RatingGroupPlayground;
+use resizable::ResizablePlayground;
 use scroll_area::ScrollAreaPlayground;
 use separator::SeparatorPlayground;
 use slider::SliderPlayground;
@@ -216,6 +222,9 @@ pub enum ComponentPage {
     Popover,
     Tooltip,
     Toast,
+    Drawer,
+    Resizable,
+    Carousel,
 }
 
 impl ComponentPage {
@@ -266,6 +275,9 @@ impl ComponentPage {
             Self::Popover => "Popover",
             Self::Tooltip => "Tooltip",
             Self::Toast => "Toast",
+            Self::Drawer => "Drawer",
+            Self::Resizable => "Resizable",
+            Self::Carousel => "Carousel",
         }
     }
 
@@ -316,6 +328,9 @@ impl ComponentPage {
             Self::Popover => "⌖",
             Self::Tooltip => "ℹ",
             Self::Toast => "💬",
+            Self::Drawer => "⬓",
+            Self::Resizable => "◫",
+            Self::Carousel => "◧",
         }
     }
 
@@ -366,6 +381,9 @@ impl ComponentPage {
             Self::Popover => "Anchored",
             Self::Tooltip => "Hover/Focus",
             Self::Toast => "Sonner Stacking",
+            Self::Drawer => "Snap Sheet",
+            Self::Resizable => "Split Pane",
+            Self::Carousel => "Slides/Autoplay",
         }
     }
 }
@@ -382,6 +400,7 @@ pub fn App() -> Element {
         ComponentPage::Avatar,
         ComponentPage::Button,
         ComponentPage::Calendar,
+        ComponentPage::Carousel,
         ComponentPage::Checkbox,
         ComponentPage::Collapsible,
         ComponentPage::Combobox,
@@ -392,6 +411,7 @@ pub fn App() -> Element {
         ComponentPage::DateRangeField,
         ComponentPage::DateRangePicker,
         ComponentPage::Dialog,
+        ComponentPage::Drawer,
         ComponentPage::DropdownMenu,
         ComponentPage::Field,
         ComponentPage::HoverCard,
@@ -406,6 +426,7 @@ pub fn App() -> Element {
         ComponentPage::RadioGroup,
         ComponentPage::RangeCalendar,
         ComponentPage::RatingGroup,
+        ComponentPage::Resizable,
         ComponentPage::ScrollArea,
         ComponentPage::Select,
         ComponentPage::Separator,
@@ -577,6 +598,9 @@ pub fn App() -> Element {
                     ComponentPage::Popover => rsx! { PopoverPage {} },
                     ComponentPage::Tooltip => rsx! { TooltipPage {} },
                     ComponentPage::Toast => rsx! { ToastPage {} },
+                    ComponentPage::Drawer => rsx! { DrawerPlayground {} },
+                    ComponentPage::Resizable => rsx! { ResizablePlayground {} },
+                    ComponentPage::Carousel => rsx! { CarouselPlayground {} },
                 }
             }
         }

@@ -11,6 +11,7 @@ mod aspect_ratio;
 mod avatar;
 mod button;
 mod calendar;
+mod carousel;
 mod checkbox;
 mod collapsible;
 mod combobox;
@@ -21,6 +22,7 @@ mod date_picker;
 mod date_range_field;
 mod date_range_picker;
 mod dialog;
+mod drawer;
 mod dropdown_menu;
 mod field;
 mod hover_card;
@@ -35,6 +37,7 @@ mod progress;
 mod radio_group;
 mod range_calendar;
 mod rating_group;
+mod resizable;
 mod scroll_area;
 mod select;
 mod separator;
@@ -119,6 +122,7 @@ static ALL_COMPONENT_DOCS: &[ComponentDoc] = &[
     avatar::AVATAR_DOC,
     button::BUTTON_DOC,
     calendar::CALENDAR_DOC,
+    carousel::CAROUSEL_DOC,
     checkbox::CHECKBOX_DOC,
     collapsible::COLLAPSIBLE_DOC,
     combobox::COMBOBOX_DOC,
@@ -129,6 +133,7 @@ static ALL_COMPONENT_DOCS: &[ComponentDoc] = &[
     date_range_field::DATE_RANGE_FIELD_DOC,
     date_range_picker::DATE_RANGE_PICKER_DOC,
     dialog::DIALOG_DOC,
+    drawer::DRAWER_DOC,
     dropdown_menu::DROPDOWN_MENU_DOC,
     field::FIELD_DOC,
     hover_card::HOVER_CARD_DOC,
@@ -143,6 +148,7 @@ static ALL_COMPONENT_DOCS: &[ComponentDoc] = &[
     radio_group::RADIO_GROUP_DOC,
     range_calendar::RANGE_CALENDAR_DOC,
     rating_group::RATING_GROUP_DOC,
+    resizable::RESIZABLE_DOC,
     scroll_area::SCROLL_AREA_DOC,
     select::SELECT_DOC,
     separator::SEPARATOR_DOC,
@@ -171,6 +177,8 @@ pub fn is_fragment_part(part_name: &str) -> bool {
     matches!(
         part_name,
         "DialogRoot"
+            | "DrawerRoot"
+            | "DrawerNestedRoot"
             | "AlertDialogRoot"
             | "PopoverRoot"
             | "TooltipRoot"

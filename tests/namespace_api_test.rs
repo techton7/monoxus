@@ -2,12 +2,12 @@
 
 use dioxus::prelude::*;
 use monoxus::{
-    AccessibleIcon, Accordion, Agent, AlertDialog, AspectRatio, Avatar, Button, Calendar, Checkbox,
-    Collapsible, Combobox, Command, ContextMenu, DateField, DatePicker, DateRangeField,
-    DateRangePicker, Dialog, DropdownMenu, Field, HoverCard, Label, Menubar, Meter, NavigationMenu,
-    Pagination, PinInput, Popover, Progress, RadioGroup, RangeCalendar, RatingGroup, ScrollArea,
-    Select, Separator, Slider, Switch, Tabs, TimeField, TimeRangeField, Toast, Toggle, ToggleGroup,
-    Toolbar, Tooltip, VisuallyHidden,
+    AccessibleIcon, Accordion, Agent, AlertDialog, AspectRatio, Avatar, Button, Calendar, Carousel,
+    Checkbox, Collapsible, Combobox, Command, ContextMenu, DateField, DatePicker, DateRangeField,
+    DateRangePicker, Dialog, Drawer, DropdownMenu, Field, HoverCard, Label, Menubar, Meter,
+    NavigationMenu, Pagination, PinInput, Popover, Progress, RadioGroup, RangeCalendar,
+    RatingGroup, Resizable, ScrollArea, Select, Separator, Slider, Switch, Tabs, TimeField,
+    TimeRangeField, Toast, Toggle, ToggleGroup, Toolbar, Tooltip, VisuallyHidden,
 };
 
 use crate::common::vdom::mount_vdom;
@@ -216,9 +216,11 @@ fn tooltip_props_and_all_compound_namespaces_resolve() {
         std::any::type_name_of_val(&monoxus::label::Label)
     );
 
-    // Touch remaining compound namespaces to confirm all 38 resolve
+    // Touch remaining compound namespaces to confirm all 41 resolve
     let _ = Accordion::Root as fn(Accordion::RootProps) -> Element;
     let _ = Avatar::Root as fn(Avatar::RootProps) -> Element;
+    let _ = Carousel::Root as fn(Carousel::RootProps) -> Element;
+    let _ = Carousel::PlayToggle as fn(Carousel::PlayToggleProps) -> Element;
     let _ = Checkbox::Root as fn(Checkbox::RootProps) -> Element;
     let _ = Collapsible::Root as fn(Collapsible::RootProps) -> Element;
     let _ = Combobox::Root as fn(Combobox::RootProps) -> Element;
@@ -228,6 +230,8 @@ fn tooltip_props_and_all_compound_namespaces_resolve() {
     let _ = DatePicker::Root as fn(DatePicker::RootProps) -> Element;
     let _ = DateRangeField::Root as fn(DateRangeField::RootProps) -> Element;
     let _ = DateRangePicker::Root as fn(DateRangePicker::RootProps) -> Element;
+    let _ = Drawer::Root as fn(Drawer::RootProps) -> Element;
+    let _ = Drawer::Outlet as fn(Drawer::OutletProps) -> Element;
     let _ = HoverCard::Root as fn(HoverCard::RootProps) -> Element;
     let _ = Menubar::Root as fn(Menubar::RootProps) -> Element;
     let _ = NavigationMenu::Root as fn(NavigationMenu::RootProps) -> Element;
@@ -238,6 +242,7 @@ fn tooltip_props_and_all_compound_namespaces_resolve() {
     let _ = RadioGroup::Root as fn(RadioGroup::RootProps) -> Element;
     let _ = RangeCalendar::Root as fn(RangeCalendar::RootProps) -> Element;
     let _ = RatingGroup::Root as fn(RatingGroup::RootProps) -> Element;
+    let _ = Resizable::Root as fn(Resizable::RootProps) -> Element;
     let _ = ScrollArea::Root as fn(ScrollArea::RootProps) -> Element;
     let _ = Slider::Root as fn(Slider::RootProps) -> Element;
     let _ = Switch::Root as fn(Switch::RootProps) -> Element;

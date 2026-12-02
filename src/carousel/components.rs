@@ -1,16 +1,27 @@
 use std::borrow::Cow;
+use std::rc::Rc;
+use std::time::Duration;
 
 use dioxus::core::{AttributeValue, Event, ListenerCallback};
 use dioxus::html::PlatformEventData;
 use dioxus::html::input_data::MouseButton;
+use dioxus::prelude::keyboard_types::Modifiers;
 use dioxus::prelude::*;
+use oxidase::WatcherGuard;
 use ui_sdk::carousel::{
     CarouselChangeReason, CarouselKeyIntent, CarouselOptions, CarouselOrientation,
+    CarouselPauseCause,
 };
+use ui_sdk::kernel::KeyModifiers;
 
+use crate::agent::{
+    ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, DispatchExecResult,
+    SnapshotValue, SurfaceMetaDefaults, use_agent_surface,
+};
 use crate::foundation::{
+    browser::is_focus_within_element,
     compose::{collect_user_attrs, merge_props, push_attr_opt, push_event_handler},
-    keyboard::{NavKey, is_ime_composing_key, translate_nav_key},
+    keyboard::{is_ime_composing_key, translate_nav_key},
     shared::{Direction, ScopeHandle, use_direction_context, use_stable_id},
 };
 
@@ -19,21 +30,213 @@ use super::runtime::{CarouselApi, use_carousel, use_carousel_runtime};
 #[derive(Clone, Copy)]
 struct CarouselViewportPresent;
 
-fn nav_key_to_dom_str(key: NavKey) -> Option<&'static str> {
-    match key {
-        NavKey::ArrowLeft => Some("ArrowLeft"),
-        NavKey::ArrowRight => Some("ArrowRight"),
-        NavKey::ArrowUp => Some("ArrowUp"),
-        NavKey::ArrowDown => Some("ArrowDown"),
-        NavKey::Home => Some("Home"),
-        NavKey::End => Some("End"),
-        _ => None,
+const KEEPS_ARROWS_SELECTOR: &str = concat!(
+    "input, textarea, select, [contenteditable], ",
+    r#"[role="slider"], [role="spinbutton"], [role="listbox"], [role="grid"], "#,
+    r#"[role="tablist"], [role="menu"], [role="menubar"], [role="radiogroup"], "#,
+    r#"[role="tree"], [role="toolbar"]"#,
+);
+
+fn translate_key_modifiers(modifiers: Modifiers) -> KeyModifiers {
+    KeyModifiers {
+        shift: modifiers.contains(Modifiers::SHIFT),
+        ctrl: modifiers.contains(Modifiers::CONTROL),
+        alt: modifiers.contains(Modifiers::ALT),
+        meta: modifiers.contains(Modifiers::META),
     }
+}
+
+fn active_element_keeps_arrows() -> bool {
+    oxidase::dom::Document::current()
+        .and_then(|doc| doc.active_element())
+        .is_some_and(|el| el.closest(KEEPS_ARROWS_SELECTOR).is_some())
+}
+
+fn is_focus_within_play_toggle(api: CarouselApi) -> bool {
+    let toggle_id = api.play_toggle_id();
+    if toggle_id.is_empty() {
+        return false;
+    }
+    is_focus_within_element(&toggle_id)
+}
+
+fn use_carousel_autoplay(api: CarouselApi, root_id: &str) {
+    let mut autoplay_gen = use_hook(|| CopyValue::new(0u64));
+    let mut remaining_ms = use_hook(|| CopyValue::new(None::<f64>));
+    let mut started_at_ms = use_hook(|| CopyValue::new(None::<f64>));
+    let mut last_active_index = use_hook(|| CopyValue::new(api.peek_snapshot_values().0));
+    let mut last_interval_ms = use_hook(|| CopyValue::new(5000u32));
+
+    // Cross-host document visibility observer -> CarouselPauseCause::Hidden.
+    let mut visibility_guard: CopyValue<Option<WatcherGuard>> = use_hook(|| {
+        let runtime_weak =
+            dioxus::core::Runtime::try_current().map(|rt| Rc::downgrade(&rt));
+        let scope_id = dioxus::core::Runtime::try_current()
+            .as_ref()
+            .and_then(|rt| rt.try_current_scope_id());
+        let guard = oxidase::dom::observer::observe_visibility_change(move |visibility| {
+            let hidden = !visibility.is_visible();
+            let apply = || {
+                api.set_pause_cause(CarouselPauseCause::Hidden, hidden);
+            };
+            if let Some(rt) = runtime_weak.as_ref().and_then(|w| w.upgrade()) {
+                let scope = scope_id.unwrap_or(dioxus::core::ScopeId::ROOT);
+                rt.in_scope(scope, apply);
+            } else if runtime_weak.is_none() {
+                apply();
+            }
+        })
+        .ok();
+        CopyValue::new(guard)
+    });
+
+    // Progressive enhancement on wasm32: prefers-reduced-motion & IntersectionObserver.
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut reduced_checked = use_hook(|| CopyValue::new(false));
+        use_effect(move || {
+            if *reduced_checked.peek() {
+                return;
+            }
+            reduced_checked.set(true);
+            spawn(async move {
+                let mut eval = dioxus::document::eval(
+                    r#"dioxus.send(Boolean(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));"#,
+                );
+                if let Ok(true) = eval.recv::<bool>().await {
+                    api.set_reduced_motion(true);
+                }
+            });
+        });
+
+        let mut intersection_eval: CopyValue<Option<dioxus::document::Eval>> =
+            use_hook(|| CopyValue::new(None));
+        let observed_root_id = root_id.to_owned();
+        use_effect(use_reactive((&observed_root_id,), move |(target_id,)| {
+            if let Some(prev) = intersection_eval
+                .try_write()
+                .ok()
+                .and_then(|mut slot| slot.take())
+            {
+                let _ = prev.send(true);
+            }
+            let Ok(encoded_id) = oxidase::serde_json::to_string(&target_id) else {
+                return;
+            };
+            let script = format!(
+                r#"(async () => {{
+                    if (typeof document === "undefined" || typeof IntersectionObserver === "undefined") return;
+                    const el = document.getElementById({encoded_id});
+                    if (!el) return;
+                    const obs = new IntersectionObserver((entries) => {{
+                        const entry = entries[entries.length - 1];
+                        if (entry) dioxus.send(Boolean(entry.isIntersecting));
+                    }}, {{ threshold: 0 }});
+                    obs.observe(el);
+                    try {{
+                        await dioxus.recv();
+                    }} finally {{
+                        obs.disconnect();
+                    }}
+                }})();"#
+            );
+            let eval_handle = dioxus::document::eval(&script);
+            intersection_eval.set(Some(eval_handle));
+            let mut recv_eval = eval_handle;
+            spawn(async move {
+                while let Ok(is_intersecting) = recv_eval.recv::<bool>().await {
+                    api.set_pause_cause(CarouselPauseCause::Offscreen, !is_intersecting);
+                }
+            });
+        }));
+
+        use_drop(move || {
+            if let Some(prev) = intersection_eval
+                .try_write()
+                .ok()
+                .and_then(|mut slot| slot.take())
+            {
+                let _ = prev.send(true);
+            }
+        });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = root_id;
+
+    // Generation-guarded autoplay timer loop with remaining-time pause tracking.
+    use_effect(move || {
+        let playing = api.is_playing();
+        let paused = api.is_paused();
+        let disabled = api.is_disabled();
+        let active_index = api.active_index();
+        let snap_count = api.snap_count();
+        let interval_ms = api.options().interval_ms;
+
+        let next_gen = autoplay_gen.peek().wrapping_add(1);
+        autoplay_gen.set(next_gen);
+
+        if disabled || !playing || snap_count <= 1 {
+            remaining_ms.set(None);
+            started_at_ms.set(None);
+            last_active_index.set(active_index);
+            last_interval_ms.set(interval_ms);
+            return;
+        }
+
+        if active_index != *last_active_index.peek() || interval_ms != *last_interval_ms.peek() {
+            remaining_ms.set(None);
+            started_at_ms.set(None);
+            last_active_index.set(active_index);
+            last_interval_ms.set(interval_ms);
+        }
+
+        if paused {
+            let prev_started = *started_at_ms.peek();
+            if let Some(started) = prev_started {
+                started_at_ms.set(None);
+                let elapsed = (oxidase::time::monotonic_now_ms() - started).max(0.0);
+                let base = remaining_ms.peek().unwrap_or(interval_ms as f64);
+                remaining_ms.set(Some((base - elapsed).max(0.0)));
+            }
+            return;
+        }
+
+        let wait_ms = remaining_ms.peek().unwrap_or(interval_ms as f64).max(0.0);
+        remaining_ms.set(Some(wait_ms));
+        started_at_ms.set(Some(oxidase::time::monotonic_now_ms()));
+
+        let delay_dur = Duration::from_millis(wait_ms.ceil() as u64);
+        spawn(async move {
+            futures_timer::Delay::new(delay_dur).await;
+            if *autoplay_gen.peek() != next_gen {
+                return;
+            }
+            let (_, _, snaps, playing_now, paused_now) = api.peek_snapshot_values();
+            if !playing_now || paused_now || api.is_disabled() || snaps <= 1 {
+                return;
+            }
+            remaining_ms.set(None);
+            started_at_ms.set(None);
+            let _ = api.scroll_next_with_reason(CarouselChangeReason::Timeout);
+        });
+    });
+
+    use_drop(move || {
+        let next_gen = autoplay_gen.peek().wrapping_add(1);
+        autoplay_gen.set(next_gen);
+        api.stop_drag_guards();
+        if let Ok(mut slot) = visibility_guard.try_write()
+            && let Some(guard) = slot.take()
+        {
+            guard.stop();
+        }
+    });
 }
 
 fn build_viewport_base_attrs(api: CarouselApi, custom_id: Option<String>) -> Vec<Attribute> {
     let viewport_attrs = api.viewport_attrs();
     let viewport_id = custom_id.unwrap_or(viewport_attrs.id);
+    let disabled = api.is_disabled();
 
     let mut base = Vec::with_capacity(8);
     base.push(Attribute::new("id", viewport_id, None, false));
@@ -45,7 +248,9 @@ fn build_viewport_base_attrs(api: CarouselApi, custom_id: Option<String>) -> Vec
     ));
     push_attr_opt(&mut base, "data-dragging", viewport_attrs.data_dragging);
     push_attr_opt(&mut base, "data-disabled", viewport_attrs.data_disabled);
-    base.push(Attribute::new("style", "overflow: hidden;", None, false));
+    if !disabled {
+        base.push(Attribute::new("style", "overflow: hidden;", None, false));
+    }
     base.push(Attribute::new(
         "onpointerdown",
         AttributeValue::Listener(
@@ -99,6 +304,31 @@ fn build_viewport_base_attrs(api: CarouselApi, custom_id: Option<String>) -> Vec
     base
 }
 
+fn format_track_transform_with_drag(api: CarouselApi, drag_offset_px: f64) -> String {
+    if !api.is_dragging() || drag_offset_px == 0.0 || !drag_offset_px.is_finite() {
+        return api.track_transform_css();
+    }
+    if let Some((tx, ty)) = api.track_translate_px() {
+        return match api.orientation() {
+            CarouselOrientation::Horizontal => {
+                format!("translate3d({}px, {ty}px, 0)", tx + drag_offset_px)
+            }
+            CarouselOrientation::Vertical => {
+                format!("translate3d({tx}px, {}px, 0)", ty + drag_offset_px)
+            }
+        };
+    }
+    let (x, y) = api.track_translate_percent();
+    match api.orientation() {
+        CarouselOrientation::Horizontal => {
+            format!("translate3d(calc({x}% + {drag_offset_px}px), {y}%, 0)")
+        }
+        CarouselOrientation::Vertical => {
+            format!("translate3d({x}%, calc({y}% + {drag_offset_px}px), 0)")
+        }
+    }
+}
+
 #[derive(Clone, PartialEq, Props)]
 pub struct CarouselRootProps {
     #[props(default, into)]
@@ -119,6 +349,8 @@ pub struct CarouselRootProps {
     pub disabled: Option<bool>,
     #[props(default)]
     pub slide_count: Option<usize>,
+    #[props(default)]
+    pub agent: Option<AgentHints>,
     #[props(default)]
     pub set_api: Option<EventHandler<CarouselApi>>,
     #[props(default)]
@@ -145,6 +377,7 @@ pub fn CarouselRoot(props: CarouselRootProps) -> Element {
         loop_slides,
         disabled,
         slide_count,
+        agent,
         set_api,
         on_select,
         on_key_down,
@@ -157,9 +390,7 @@ pub fn CarouselRoot(props: CarouselRootProps) -> Element {
     if let Some(o) = orientation {
         resolved_opts.orientation = o;
     }
-    let dir_override = dir.or_else(|| {
-        opts.and_then(|o| (o.direction == Direction::Rtl).then_some(Direction::Rtl))
-    });
+    let dir_override = dir.or_else(|| opts.map(|o| o.direction));
     resolved_opts.direction = use_direction_context(dir_override);
     if let Some(loop_val) = loop_slides {
         resolved_opts.loop_slides = loop_val;
@@ -187,7 +418,88 @@ pub fn CarouselRoot(props: CarouselRootProps) -> Element {
     let root_attrs = api.root_attrs();
     let root_id = id.unwrap_or(root_attrs.id);
 
-    let mut base = Vec::with_capacity(9);
+    use_carousel_autoplay(api, &root_id);
+
+    let active_now = api.active_index();
+    let slide_count_now = api.slide_count();
+    let snap_count_now = api.snap_count();
+    let playing_now = api.is_playing();
+    let paused_now = api.is_paused();
+    let is_disabled = api.is_disabled();
+    let agent_label = root_id.clone();
+    use_agent_surface(
+        agent.as_ref(),
+        SurfaceMetaDefaults::new(),
+        || {
+            AgentSurface::new("carousel", agent_label)
+                .with_disabled(is_disabled)
+                .with_snapshot(
+                    ComponentSnapshot::new()
+                        .with_field("active_index", SnapshotValue::Int(active_now as i64))
+                        .with_field("slide_count", SnapshotValue::Int(slide_count_now as i64))
+                        .with_field("snap_count", SnapshotValue::Int(snap_count_now as i64))
+                        .with_field("playing", SnapshotValue::Bool(playing_now))
+                        .with_field("paused", SnapshotValue::Bool(paused_now)),
+                )
+                .with_actions(vec![
+                    ActionDescriptor::new("next", "Advance to the next carousel page", false),
+                    ActionDescriptor::new("prev", "Move to the previous carousel page", false),
+                    ActionDescriptor::new("scroll_to", "Scroll to a specific page index", true),
+                    ActionDescriptor::new("toggle_playing", "Toggle carousel autoplay", false),
+                ])
+        },
+        || {
+            Rc::new(move |dispatch| match dispatch.action.as_str() {
+                "next" | "scroll_next" => {
+                    let tr = api.scroll_next_with_reason(CarouselChangeReason::NextPress);
+                    DispatchExecResult::ok()
+                        .with_expected("active_index", SnapshotValue::Int(tr.active_index as i64))
+                }
+                "prev" | "scroll_prev" => {
+                    let tr = api.scroll_prev_with_reason(CarouselChangeReason::PreviousPress);
+                    DispatchExecResult::ok()
+                        .with_expected("active_index", SnapshotValue::Int(tr.active_index as i64))
+                }
+                "scroll_to" => {
+                    let Some(SnapshotValue::Int(idx)) = dispatch.args.get("index") else {
+                        return DispatchExecResult::ok()
+                            .with_host_error("missing or invalid integer argument 'index'");
+                    };
+                    if *idx < 0 {
+                        return DispatchExecResult::ok()
+                            .with_host_error("argument 'index' must be non-negative");
+                    }
+                    let tr = api.scroll_to_with_reason(
+                        *idx as usize,
+                        false,
+                        CarouselChangeReason::Imperative,
+                    );
+                    DispatchExecResult::ok()
+                        .with_expected("active_index", SnapshotValue::Int(tr.active_index as i64))
+                }
+                "toggle_playing" => {
+                    let _ = api.toggle_playing();
+                    let (_, _, _, playing, _) = api.peek_snapshot_values();
+                    DispatchExecResult::ok().with_expected("playing", SnapshotValue::Bool(playing))
+                }
+                other => DispatchExecResult::ok()
+                    .with_host_error(format!("unknown carousel action '{other}'")),
+            })
+        },
+        || {
+            Rc::new(move || {
+                let (active, slides, snaps, playing, paused) = api.peek_snapshot_values();
+                ComponentSnapshot::new()
+                    .with_field("active_index", SnapshotValue::Int(active as i64))
+                    .with_field("slide_count", SnapshotValue::Int(slides as i64))
+                    .with_field("snap_count", SnapshotValue::Int(snaps as i64))
+                    .with_field("playing", SnapshotValue::Bool(playing))
+                    .with_field("paused", SnapshotValue::Bool(paused))
+            })
+        },
+    );
+
+    let mut base = Vec::with_capacity(12);
     base.push(Attribute::new("id", root_id, None, false));
     push_attr_opt(&mut base, "role", root_attrs.role);
     push_attr_opt(
@@ -216,17 +528,64 @@ pub fn CarouselRoot(props: CarouselRootProps) -> Element {
                 if !kb_evt.default_action_enabled() || is_ime_composing_key(&kb_evt) {
                     return;
                 }
-                let Some(key_str) =
-                    translate_nav_key(&kb_evt.key()).and_then(nav_key_to_dom_str)
-                else {
+                if active_element_keeps_arrows() {
+                    return;
+                }
+                let Some(nav_key) = translate_nav_key(&kb_evt.key()) else {
                     return;
                 };
-                if let Some(intent) =
-                    CarouselKeyIntent::from_key(key_str, api.orientation(), api.direction())
-                {
+                let modifiers = translate_key_modifiers(kb_evt.modifiers());
+                if let Some(intent) = CarouselKeyIntent::from_nav_key(
+                    nav_key.into(),
+                    modifiers,
+                    api.orientation(),
+                    api.direction(),
+                ) {
                     kb_evt.prevent_default();
                     let _ = api.handle_key_intent(intent);
                 }
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "onpointerenter",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |evt: Event<PlatformEventData>| {
+                let ptr_evt: PointerEvent = evt.map(|d| PointerData::from(d));
+                if ptr_evt.pointer_type() == "mouse" {
+                    api.add_pause_cause(CarouselPauseCause::Hover);
+                }
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "onpointerleave",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |evt: Event<PlatformEventData>| {
+                let ptr_evt: PointerEvent = evt.map(|d| PointerData::from(d));
+                if ptr_evt.pointer_type() == "mouse" || ptr_evt.pointer_type().is_empty() {
+                    api.remove_pause_cause(CarouselPauseCause::Hover);
+                }
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "onfocusin",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |_: Event<PlatformEventData>| {
+                if api.is_disabled() || is_focus_within_play_toggle(api) {
+                    return;
+                }
+                let _ = api.handle_focus_in();
             })
             .erase(),
         ),
@@ -334,19 +693,7 @@ pub fn CarouselContent(props: CarouselContentProps) -> Element {
 
     let content_attrs = api.content_attrs();
     let content_id = id.unwrap_or(content_attrs.id);
-    let (x, y) = api.track_translate_percent();
-    let flex_dir = match api.orientation() {
-        CarouselOrientation::Horizontal => "row",
-        CarouselOrientation::Vertical => "column",
-    };
-    let transition = if api.is_jump_transition() {
-        "none"
-    } else {
-        "transform 300ms ease"
-    };
-    let track_style = format!(
-        "display: flex; flex-direction: {flex_dir}; transform: translate3d({x}%, {y}%, 0); transition: {transition};"
-    );
+    let disabled = api.is_disabled();
 
     let mut track_base = Vec::with_capacity(5);
     track_base.push(Attribute::new("id", content_id, None, false));
@@ -358,7 +705,24 @@ pub fn CarouselContent(props: CarouselContentProps) -> Element {
         None,
         false,
     ));
-    track_base.push(Attribute::new("style", track_style, None, false));
+
+    if !disabled {
+        let drag_offset_px = api.drag_offset_px();
+        let transform = format_track_transform_with_drag(api, drag_offset_px);
+        let flex_dir = match api.orientation() {
+            CarouselOrientation::Horizontal => "row",
+            CarouselOrientation::Vertical => "column",
+        };
+        let transition = if api.is_jump_transition() || api.is_dragging() {
+            "none"
+        } else {
+            "transform 300ms ease"
+        };
+        let track_style = format!(
+            "display: flex; flex-direction: {flex_dir}; transform: {transform}; transition: {transition};"
+        );
+        track_base.push(Attribute::new("style", track_style, None, false));
+    }
 
     let user = collect_user_attrs(class, style, attributes);
     let track_merged = merge_props(track_base, user);
@@ -425,16 +789,21 @@ pub fn CarouselItem(props: CarouselItemProps) -> Element {
 
     let api = use_carousel();
     let slide_token = use_hook(|| api.register_slide());
+    let mut tracked_index = use_hook(|| CopyValue::new(index.unwrap_or(0)));
+
+    let slide_index = index.unwrap_or_else(|| api.slide_index_for_token(slide_token).unwrap_or(0));
+    tracked_index.set(slide_index);
+
     use_drop(move || {
+        api.clear_focused_slide(*tracked_index.peek());
         api.unregister_slide(slide_token);
     });
 
-    let slide_index = index.unwrap_or_else(|| api.slide_index_for_token(slide_token).unwrap_or(0));
-    let effective_in_view = in_view.unwrap_or_else(|| api.is_slide_active(slide_index));
+    let effective_in_view = in_view.unwrap_or_else(|| api.is_slide_in_view(slide_index));
     let item_attrs = api.item_attrs(slide_index, effective_in_view);
     let item_id = id.unwrap_or(item_attrs.id);
 
-    let mut base = Vec::with_capacity(10);
+    let mut base = Vec::with_capacity(12);
     base.push(Attribute::new("id", item_id, None, false));
     push_attr_opt(&mut base, "role", item_attrs.role);
     push_attr_opt(
@@ -442,7 +811,7 @@ pub fn CarouselItem(props: CarouselItemProps) -> Element {
         "aria-roledescription",
         item_attrs.aria_roledescription,
     );
-    base.push(Attribute::new("aria-label", item_attrs.aria_label, None, false));
+    push_attr_opt(&mut base, "aria-label", item_attrs.aria_label);
     push_attr_opt(&mut base, "aria-hidden", item_attrs.aria_hidden);
     if item_attrs.inert {
         base.push(Attribute::new("inert", true, None, false));
@@ -455,6 +824,28 @@ pub fn CarouselItem(props: CarouselItemProps) -> Element {
     ));
     push_attr_opt(&mut base, "data-active", item_attrs.data_active);
     push_attr_opt(&mut base, "data-in-view", item_attrs.data_in_view);
+    base.push(Attribute::new(
+        "onfocusin",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |_: Event<PlatformEventData>| {
+                api.set_focused_slide(Some(slide_index));
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
+    base.push(Attribute::new(
+        "onfocusout",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |_: Event<PlatformEventData>| {
+                api.clear_focused_slide(slide_index);
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
 
     let user = collect_user_attrs(class, style, attributes);
     let merged = merge_props(base, user);
@@ -506,10 +897,10 @@ pub fn CarouselPrevious(props: CarouselPreviousProps) -> Element {
 
     let api = use_carousel();
     let step_attrs = api.previous_attrs();
+    let effective_disabled = step_attrs.is_disabled() || disabled;
     let step_id = id.unwrap_or(step_attrs.id);
-    let effective_disabled = step_attrs.disabled || disabled;
 
-    let mut base = Vec::with_capacity(9);
+    let mut base = Vec::with_capacity(8);
     base.push(Attribute::new("id", step_id, None, false));
     base.push(Attribute::new("type", step_attrs.button_type, None, false));
     base.push(Attribute::new(
@@ -525,7 +916,6 @@ pub fn CarouselPrevious(props: CarouselPreviousProps) -> Element {
         false,
     ));
     if effective_disabled {
-        base.push(Attribute::new("disabled", true, None, false));
         base.push(Attribute::new("aria-disabled", "true", None, false));
         base.push(Attribute::new("data-disabled", "", None, false));
     }
@@ -552,7 +942,9 @@ pub fn CarouselPrevious(props: CarouselPreviousProps) -> Element {
     ));
 
     let mut user = collect_user_attrs(class, style, attributes);
-    push_event_handler::<MouseData>(&mut user, "onclick", on_click);
+    if !effective_disabled {
+        push_event_handler::<MouseData>(&mut user, "onclick", on_click);
+    }
     let merged = merge_props(base, user);
 
     if let Some(child) = child {
@@ -602,10 +994,10 @@ pub fn CarouselNext(props: CarouselNextProps) -> Element {
 
     let api = use_carousel();
     let step_attrs = api.next_attrs();
+    let effective_disabled = step_attrs.is_disabled() || disabled;
     let step_id = id.unwrap_or(step_attrs.id);
-    let effective_disabled = step_attrs.disabled || disabled;
 
-    let mut base = Vec::with_capacity(9);
+    let mut base = Vec::with_capacity(8);
     base.push(Attribute::new("id", step_id, None, false));
     base.push(Attribute::new("type", step_attrs.button_type, None, false));
     base.push(Attribute::new(
@@ -621,7 +1013,6 @@ pub fn CarouselNext(props: CarouselNextProps) -> Element {
         false,
     ));
     if effective_disabled {
-        base.push(Attribute::new("disabled", true, None, false));
         base.push(Attribute::new("aria-disabled", "true", None, false));
         base.push(Attribute::new("data-disabled", "", None, false));
     }
@@ -648,7 +1039,99 @@ pub fn CarouselNext(props: CarouselNextProps) -> Element {
     ));
 
     let mut user = collect_user_attrs(class, style, attributes);
-    push_event_handler::<MouseData>(&mut user, "onclick", on_click);
+    if !effective_disabled {
+        push_event_handler::<MouseData>(&mut user, "onclick", on_click);
+    }
+    let merged = merge_props(base, user);
+
+    if let Some(child) = child {
+        return child.call(merged);
+    }
+
+    rsx! {
+        button {
+            ..merged,
+            {children}
+        }
+    }
+}
+
+#[derive(Clone, PartialEq, Props)]
+pub struct CarouselPlayToggleProps {
+    #[props(default, into)]
+    pub id: Option<String>,
+    #[props(default, into)]
+    pub class: Option<String>,
+    #[props(default, into)]
+    pub style: Option<String>,
+    #[props(default)]
+    pub on_click: Option<EventHandler<MouseEvent>>,
+    #[props(default)]
+    pub child: Option<Callback<Vec<Attribute>, Element>>,
+    #[props(extends = GlobalAttributes)]
+    pub attributes: Vec<Attribute>,
+    #[props(default)]
+    pub children: Element,
+}
+
+#[component]
+pub fn CarouselPlayToggle(props: CarouselPlayToggleProps) -> Element {
+    let CarouselPlayToggleProps {
+        id,
+        class,
+        style,
+        on_click,
+        child,
+        attributes,
+        children,
+    } = props;
+
+    let api = use_carousel();
+    let toggle_attrs = api.play_toggle_attrs();
+    let toggle_id = id.unwrap_or(toggle_attrs.id);
+    api.set_play_toggle_id(Some(toggle_id.clone()));
+
+    use_drop(move || {
+        api.set_play_toggle_id(None);
+    });
+
+    let mut base = Vec::with_capacity(7);
+    base.push(Attribute::new("id", toggle_id, None, false));
+    base.push(Attribute::new("type", toggle_attrs.button_type, None, false));
+    base.push(Attribute::new(
+        "aria-controls",
+        toggle_attrs.aria_controls,
+        None,
+        false,
+    ));
+    push_attr_opt(&mut base, "data-playing", toggle_attrs.data_playing);
+    push_attr_opt(&mut base, "data-paused", toggle_attrs.data_paused);
+    if toggle_attrs.hidden {
+        base.push(Attribute::new("hidden", true, None, false));
+    }
+    base.push(Attribute::new(
+        "onclick",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |evt: Event<PlatformEventData>| {
+                if api.is_disabled() {
+                    return;
+                }
+                let mouse_evt: MouseEvent = evt.map(|d| MouseData::from(d));
+                if !mouse_evt.default_action_enabled() {
+                    return;
+                }
+                let _ = api.toggle_playing();
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
+
+    let mut user = collect_user_attrs(class, style, attributes);
+    if !api.is_disabled() {
+        push_event_handler::<MouseData>(&mut user, "onclick", on_click);
+    }
     let merged = merge_props(base, user);
 
     if let Some(child) = child {
@@ -726,17 +1209,19 @@ pub fn CarouselIndicatorGroup(props: CarouselIndicatorGroupProps) -> Element {
                 if !kb_evt.default_action_enabled() || is_ime_composing_key(&kb_evt) {
                     return;
                 }
-                let Some(key_str) =
-                    translate_nav_key(&kb_evt.key()).and_then(nav_key_to_dom_str)
-                else {
+                let Some(nav_key) = translate_nav_key(&kb_evt.key()) else {
                     return;
                 };
-                if let Some(intent) =
-                    CarouselKeyIntent::from_indicator_key(key_str, api.direction())
-                {
+                let modifiers = translate_key_modifiers(kb_evt.modifiers());
+                if let Some(intent) = CarouselKeyIntent::from_indicator_nav_key(
+                    nav_key.into(),
+                    modifiers,
+                    api.direction(),
+                ) {
                     kb_evt.prevent_default();
                     kb_evt.stop_propagation();
-                    let _ = api.handle_key_intent(intent);
+                    let transition = api.handle_indicator_key_intent(intent);
+                    api.focus_indicator(transition.active_index);
                 }
             })
             .erase(),
@@ -799,8 +1284,14 @@ pub fn CarouselIndicator(props: CarouselIndicatorProps) -> Element {
     let api = use_carousel();
     let indicator_attrs = api.indicator_attrs(index);
     let indicator_id = id.unwrap_or(indicator_attrs.id);
+    api.register_indicator_id(index, indicator_id.clone());
 
-    let mut base = Vec::with_capacity(10);
+    use_drop(move || {
+        api.unregister_indicator_mount(index);
+        api.unregister_indicator_id(index);
+    });
+
+    let mut base = Vec::with_capacity(11);
     base.push(Attribute::new("id", indicator_id, None, false));
     base.push(Attribute::new("role", indicator_attrs.role, None, false));
     base.push(Attribute::new(
@@ -837,6 +1328,18 @@ pub fn CarouselIndicator(props: CarouselIndicatorProps) -> Element {
     if indicator_attrs.hidden {
         base.push(Attribute::new("hidden", true, None, false));
     }
+    base.push(Attribute::new(
+        "onmounted",
+        AttributeValue::Listener(
+            ListenerCallback::<PlatformEventData>::new(move |evt: Event<PlatformEventData>| {
+                let mounted_evt: MountedEvent = evt.map(|d| MountedData::from(d));
+                api.register_indicator_mount(index, mounted_evt.data());
+            })
+            .erase(),
+        ),
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "onclick",
         AttributeValue::Listener(

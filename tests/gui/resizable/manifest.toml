@@ -1,10 +1,32 @@
 [[scenarios]]
 name = "resizable-initial"
-description = "Verify Resizable panel group sizing, perpendicular separator ARIA, and keyboard/pointer resize"
+description = "Verify Resizable panel group layout, flex sizing, perpendicular separator ARIA, and compat attributes in playground"
 viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-resizable"
 
 [[scenarios.targets]]
 id = "resizable-group"
-selector = "[data-slot='resizable-panel-group']"
+selector = "#resizable-group"
 part = "group"
+state = "default"
+
+[[scenarios.targets]]
+id = "resizable-panel-a"
+selector = "#resizable-panel-a"
+part = "panel"
+state = "default"
+
+[[scenarios.targets]]
+id = "resizable-handle-0"
+selector = "#resizable-handle-0"
+part = "handle"
+state = "default"
+
+[[scenarios.targets]]
+id = "resizable-panel-b"
+selector = "#resizable-panel-b"
+part = "panel"
 state = "default"

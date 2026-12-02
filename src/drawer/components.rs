@@ -1,24 +1,35 @@
 use std::{
     borrow::Cow,
+    cell::RefCell,
     collections::HashMap,
+    rc::Rc,
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use dioxus::prelude::*;
 use dioxus::prelude::keyboard_types::{Key, NamedKey};
+use dioxus::prelude::*;
 use ui_sdk::{
+    agent::{ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, SnapshotValue},
     drawer::{
         DrawerDef, DrawerDirection, DrawerDragPhysics, DrawerHandleAction, DrawerHandleKeyIntent,
         DrawerMode, DrawerOpenChangeReason, DrawerReleaseDecision, DrawerSnapPoint,
         DrawerSnapPointChangeReason, DrawerState,
     },
-    kernel::{ChangeContext, ChangeEvent, ChangeReason, ChangeSource},
+    kernel::{ChangeContext, ChangeEvent, ChangeReason, ChangeSource, KeyModifiers, NavKey},
 };
 
 use crate::{
-    compat::drawer::push_vaul_drawer_direction_attr,
+    agent::{
+        ActionDispatcher, DispatchExecResult, SnapshotReader, SurfaceMetaDefaults,
+        current_change_context, use_agent_surface,
+    },
+    compat::drawer::{push_drawer_nested_var, push_vaul_drawer_direction_attr},
     foundation::{
-        browser::pointer::{try_release_pointer_capture, try_set_pointer_capture},
+        browser::{
+            DocumentPointerStreamGuard, ResizeObserverBox, WatcherGuard, get_viewport_size,
+            start_document_pointer_stream, start_document_pointer_up_observer,
+            start_resize_monitor, try_release_pointer_capture, try_set_pointer_capture,
+        },
         compose::{
             MergePropsConfig, collect_user_attrs, merge_props, merge_props_with_config,
             push_attr_opt, push_bool_data_attr, push_event_handler,
@@ -29,7 +40,7 @@ use crate::{
             DismissEvent, OverlayBranchContext, OverlayPortalSpec, PortalHost,
             render_overlay_portal, use_register_parent_overlay_branches,
         },
-        shared::{ScopeHandle, use_stable_id},
+        shared::{Direction, ScopeHandle, use_direction_context, use_stable_id},
         state::{
             ControllableConfig, ControllableSignal, DataState, sync_signal,
             use_controllable_signal_config,
@@ -37,9 +48,184 @@ use crate::{
     },
 };
 
-use super::runtime::{DrawerRuntime, use_drawer_runtime};
+use super::runtime::{DrawerDragMoveOutcome, DrawerRuntime, use_drawer_runtime};
 
 static NEXT_DRAWER_NESTING_ID: AtomicU64 = AtomicU64::new(1);
+
+const DRAWER_NO_DRAG_SELECTOR: &str =
+    "input, textarea, select, [contenteditable]:not([contenteditable=\"false\"]), [data-drawer-no-drag]";
+const DRAWER_INTERACTIVE_SELECTOR: &str =
+    "a[href], button, label, summary, [role=\"button\"], [role=\"link\"], [role=\"slider\"], [tabindex]:not([tabindex=\"-1\"])";
+const DRAWER_HANDLE_SELECTOR: &str = "[data-slot=\"drawer-handle\"], [data-drawer-handle]";
+const DRAWER_SCROLLABLE_SELECTOR: &str = "[data-scroll-area-viewport], [data-drawer-scrollable]";
+
+fn is_element_scrolled_away_from_dismiss_edge(
+    el: &oxidase::dom::Element,
+    direction: DrawerDirection,
+) -> bool {
+    if direction.is_vertical() {
+        let Ok(scroll_h) = el.scroll_height_sync() else {
+            return false;
+        };
+        let Ok(client_h) = el.client_height_sync() else {
+            return false;
+        };
+        if !scroll_h.is_finite() || !client_h.is_finite() || scroll_h <= client_h + 1.0 {
+            return false;
+        }
+        let scroll_y = el.scroll_y_sync().unwrap_or(0.0);
+        match direction {
+            DrawerDirection::Bottom => scroll_y > 0.5,
+            DrawerDirection::Top => scroll_y + client_h < scroll_h - 0.5,
+            _ => false,
+        }
+    } else {
+        let Ok(scroll_w) = el.scroll_width_sync() else {
+            return false;
+        };
+        let Ok(client_w) = el.client_width_sync() else {
+            return false;
+        };
+        if !scroll_w.is_finite() || !client_w.is_finite() || scroll_w <= client_w + 1.0 {
+            return false;
+        }
+        let scroll_x = el.scroll_x_sync().unwrap_or(0.0);
+        match direction {
+            DrawerDirection::Right => scroll_x > 0.5,
+            DrawerDirection::Left => scroll_x + client_w < scroll_w - 0.5,
+            _ => false,
+        }
+    }
+}
+
+fn should_ignore_drag_target(evt: &PointerData, direction: DrawerDirection) -> bool {
+    let Some(target) = oxidase::dom::pointer_event_target(evt) else {
+        return false;
+    };
+    if target.closest(DRAWER_NO_DRAG_SELECTOR).is_some() {
+        return true;
+    }
+    let is_handle = target.closest(DRAWER_HANDLE_SELECTOR).is_some();
+    if !is_handle && target.closest(DRAWER_INTERACTIVE_SELECTOR).is_some() {
+        return true;
+    }
+    if !is_handle {
+        if is_element_scrolled_away_from_dismiss_edge(&target, direction) {
+            return true;
+        }
+        if let Some(scroll_host) = target.closest(DRAWER_SCROLLABLE_SELECTOR)
+            && is_element_scrolled_away_from_dismiss_edge(&scroll_host, direction)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn apply_release_decision(
+    decision: DrawerReleaseDecision,
+    runtime: &DrawerRuntime,
+    open_ctl: ControllableSignal<bool>,
+    snap_ctl: ControllableSignal<Option<DrawerSnapPoint>>,
+    on_dismiss_attempt: CopyValue<Option<EventHandler<()>>>,
+) {
+    match decision {
+        DrawerReleaseDecision::Dismiss => {
+            runtime.mark_pointer_dismiss();
+            let outcome = open_ctl.set_with_context(
+                false,
+                ChangeContext::new(ChangeReason::Swipe, ChangeSource::Mouse),
+            );
+            if outcome.is_canceled() {
+                runtime.clear_pointer_dismiss();
+            }
+        }
+        DrawerReleaseDecision::AttemptDismiss => {
+            if let Some(handler) = on_dismiss_attempt.try_read().ok().and_then(|g| *g) {
+                handler.call(());
+            }
+            if let Some(first_point) = runtime.first_snap_point() {
+                let _ = snap_ctl.set_with_context(
+                    Some(first_point),
+                    ChangeContext::new(ChangeReason::Swipe, ChangeSource::Mouse),
+                );
+            }
+        }
+        DrawerReleaseDecision::SnapTo { point, .. } => {
+            let _ = snap_ctl.set_with_context(
+                Some(point),
+                ChangeContext::new(ChangeReason::Swipe, ChangeSource::Mouse),
+            );
+        }
+        DrawerReleaseDecision::SpringBack => {}
+    }
+}
+
+fn use_drawer_agent_surface(
+    default_label: String,
+    agent: Option<&AgentHints>,
+    open_signal: Signal<bool>,
+    snap_signal: Signal<Option<DrawerSnapPoint>>,
+    open_ctl: ControllableSignal<bool>,
+) {
+    let is_open = open_signal.try_peek().map(|v| *v).unwrap_or(false);
+    let snap_str = snap_signal
+        .try_peek()
+        .ok()
+        .and_then(|v| *v)
+        .map(|p| p.id());
+    use_agent_surface(
+        agent,
+        SurfaceMetaDefaults::default(),
+        || {
+            let mut snapshot =
+                ComponentSnapshot::new().with_field("open", SnapshotValue::Bool(is_open));
+            if let Some(snap_id) = snap_str {
+                snapshot = snapshot.with_field("snap_point", SnapshotValue::text(snap_id));
+            }
+            AgentSurface::new("drawer", default_label)
+                .with_snapshot(snapshot)
+                .with_action(ActionDescriptor::new("open", "Open drawer", false))
+                .with_action(ActionDescriptor::new("close", "Close drawer", false))
+        },
+        || {
+            let dispatcher: ActionDispatcher =
+                Rc::new(move |dispatch| match dispatch.action.as_str() {
+                    "open" => {
+                        let ctx = current_change_context()
+                            .unwrap_or_else(|| ChangeContext::agent(ChangeReason::Open));
+                        let outcome = open_ctl.set_with_context(true, ctx);
+                        DispatchExecResult::ok()
+                            .with_canceled(outcome.is_canceled())
+                            .with_expected("open", SnapshotValue::Bool(true))
+                    }
+                    "close" => {
+                        let ctx = current_change_context()
+                            .unwrap_or_else(|| ChangeContext::agent(ChangeReason::Close));
+                        let outcome = open_ctl.set_with_context(false, ctx);
+                        DispatchExecResult::ok()
+                            .with_canceled(outcome.is_canceled())
+                            .with_expected("open", SnapshotValue::Bool(false))
+                    }
+                    other => DispatchExecResult::ok()
+                        .with_host_error(format!("unsupported action `{other}`")),
+                });
+            dispatcher
+        },
+        || {
+            let reader: SnapshotReader = Rc::new(move || {
+                let open_now = open_signal.try_peek().map(|v| *v).unwrap_or(false);
+                let mut snapshot =
+                    ComponentSnapshot::new().with_field("open", SnapshotValue::Bool(open_now));
+                if let Some(point) = snap_signal.try_peek().ok().and_then(|v| *v) {
+                    snapshot = snapshot.with_field("snap_point", SnapshotValue::text(point.id()));
+                }
+                snapshot
+            });
+            reader
+        },
+    );
+}
 
 /// Context tracking nested open drawer counts across `DrawerRoot` / `DrawerNestedRoot` hierarchies.
 #[derive(Clone, Copy)]
@@ -113,6 +299,7 @@ pub struct DrawerContext {
     pub open: Signal<bool>,
     pub open_ctl: ControllableSignal<bool>,
     pub direction: Signal<DrawerDirection>,
+    pub dir: Signal<Direction>,
     pub active_snap_point: Signal<Option<DrawerSnapPoint>>,
     pub snap_ctl: ControllableSignal<Option<DrawerSnapPoint>>,
     pub dismissible: Signal<bool>,
@@ -121,11 +308,16 @@ pub struct DrawerContext {
     pub trigger_id: Signal<Option<String>>,
     pub title_id: Signal<Option<String>>,
     pub description_id: Signal<Option<String>>,
+    pub on_dismiss_attempt: CopyValue<Option<EventHandler<()>>>,
 }
 
 impl DrawerContext {
     pub fn direction(&self) -> DrawerDirection {
         *self.direction.read()
+    }
+
+    pub fn dir(&self) -> Direction {
+        *self.dir.read()
     }
 
     pub fn is_open(&self) -> bool {
@@ -182,7 +374,11 @@ pub struct DrawerRootProps {
     #[props(default)]
     pub on_open_change_complete: Option<EventHandler<bool>>,
     #[props(default)]
+    pub on_dismiss_attempt: Option<EventHandler<()>>,
+    #[props(default)]
     pub direction: DrawerDirection,
+    #[props(default)]
+    pub dir: Option<Direction>,
     #[props(default)]
     pub snap_points: Vec<DrawerSnapPoint>,
     #[props(default)]
@@ -203,6 +399,8 @@ pub struct DrawerRootProps {
     pub nested: bool,
     #[props(default)]
     pub physics: Option<DrawerDragPhysics>,
+    #[props(default)]
+    pub agent: Option<AgentHints>,
     pub children: Element,
 }
 
@@ -215,7 +413,9 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
         on_open_change,
         on_open_change_details,
         on_open_change_complete,
+        on_dismiss_attempt,
         direction,
+        dir,
         snap_points,
         active_snap_point,
         default_snap_point,
@@ -226,8 +426,11 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
         should_scale_background,
         nested,
         physics,
+        agent,
         children,
     } = props;
+
+    let resolved_dir = use_direction_context(dir);
 
     let open_ctl = use_controllable_signal_config(
         ControllableConfig::new(open, default_open)
@@ -240,10 +443,11 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
     let open_signal = open_ctl.signal();
     let is_open = open_signal();
 
+    let reset_snap_target = default_snap_point
+        .or_else(|| snap_points.first().copied())
+        .or(Some(DrawerSnapPoint::Content));
     let initial_snap = if is_open {
-        default_snap_point
-            .or_else(|| snap_points.first().copied())
-            .or(Some(DrawerSnapPoint::Content))
+        reset_snap_target
     } else {
         default_snap_point.or_else(|| snap_points.first().copied())
     };
@@ -256,10 +460,36 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
     let snap_signal = snap_ctl.signal();
     let current_snap = snap_signal();
 
+    // Reset uncontrolled active_snap_point back to default_snap_point (or first snap) on close/reopen.
+    let mut prev_open_for_snap = use_hook(|| CopyValue::new(is_open));
+    use_effect(use_reactive(
+        (&is_open, &reset_snap_target),
+        move |(open_now, target)| {
+            let prev = prev_open_for_snap.try_read().map(|g| *g).unwrap_or(false);
+            if prev != open_now {
+                if !snap_ctl.is_controlled() && (!open_now || snap_ctl.peek().is_none()) {
+                    let reason = if open_now {
+                        ChangeReason::Open
+                    } else {
+                        ChangeReason::Close
+                    };
+                    let _ = snap_ctl.set_with_context(
+                        target,
+                        ChangeContext::new(reason, ChangeSource::Programmatic),
+                    );
+                }
+                if let Ok(mut w) = prev_open_for_snap.try_write() {
+                    *w = open_now;
+                }
+            }
+        },
+    ));
+
     let (is_nested, nested_open_count) = use_drawer_nesting(is_open, nested);
 
     let scope_id = use_stable_id(id.map(Cow::Owned));
     let scope = ScopeHandle::root("drawer").child(scope_id);
+    let default_label = format!("Drawer {}", scope.token());
 
     let mut def = DrawerDef::new()
         .with_direction(direction)
@@ -296,6 +526,8 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
 
     let mut direction_sig = use_signal(|| direction);
     sync_signal(&mut direction_sig, direction);
+    let mut dir_sig = use_signal(|| resolved_dir);
+    sync_signal(&mut dir_sig, resolved_dir);
     let mut dismissible_sig = use_signal(|| dismissible);
     sync_signal(&mut dismissible_sig, dismissible);
     let mut modal_sig = use_signal(|| modal);
@@ -303,15 +535,29 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
     let mut scale_bg_sig = use_signal(|| should_scale_background);
     sync_signal(&mut scale_bg_sig, should_scale_background);
 
+    let mut on_dismiss_attempt_slot = use_hook(|| CopyValue::new(on_dismiss_attempt));
+    let _ = on_dismiss_attempt_slot
+        .try_write()
+        .map(|mut w| *w = on_dismiss_attempt);
+
     let trigger_id = use_signal(|| None);
     let title_id = use_signal(|| None);
     let description_id = use_signal(|| None);
+
+    use_drawer_agent_surface(
+        default_label,
+        agent.as_ref(),
+        open_signal,
+        snap_signal,
+        open_ctl,
+    );
 
     use_context_provider(|| DrawerContext {
         runtime: runtime_sig,
         open: open_signal,
         open_ctl,
         direction: direction_sig,
+        dir: dir_sig,
         active_snap_point: snap_signal,
         snap_ctl,
         dismissible: dismissible_sig,
@@ -320,6 +566,7 @@ pub fn DrawerRoot(props: DrawerRootProps) -> Element {
         trigger_id,
         title_id,
         description_id,
+        on_dismiss_attempt: on_dismiss_attempt_slot,
     });
 
     rsx! {
@@ -342,7 +589,11 @@ pub struct DrawerNestedRootProps {
     #[props(default)]
     pub on_open_change_complete: Option<EventHandler<bool>>,
     #[props(default)]
+    pub on_dismiss_attempt: Option<EventHandler<()>>,
+    #[props(default)]
     pub direction: DrawerDirection,
+    #[props(default)]
+    pub dir: Option<Direction>,
     #[props(default)]
     pub snap_points: Vec<DrawerSnapPoint>,
     #[props(default)]
@@ -361,6 +612,8 @@ pub struct DrawerNestedRootProps {
     pub should_scale_background: bool,
     #[props(default)]
     pub physics: Option<DrawerDragPhysics>,
+    #[props(default)]
+    pub agent: Option<AgentHints>,
     pub children: Element,
 }
 
@@ -374,7 +627,9 @@ pub fn DrawerNestedRoot(props: DrawerNestedRootProps) -> Element {
             on_open_change: props.on_open_change,
             on_open_change_details: props.on_open_change_details,
             on_open_change_complete: props.on_open_change_complete,
+            on_dismiss_attempt: props.on_dismiss_attempt,
             direction: props.direction,
+            dir: props.dir,
             snap_points: props.snap_points,
             active_snap_point: props.active_snap_point,
             default_snap_point: props.default_snap_point,
@@ -385,7 +640,80 @@ pub fn DrawerNestedRoot(props: DrawerNestedRootProps) -> Element {
             should_scale_background: props.should_scale_background,
             nested: true,
             physics: props.physics,
+            agent: props.agent,
             {props.children}
+        }
+    }
+}
+
+#[derive(Clone, PartialEq, Props)]
+pub struct DrawerOutletProps {
+    #[props(default, into)]
+    pub id: Option<String>,
+    #[props(default, into)]
+    pub class: Option<String>,
+    #[props(default, into)]
+    pub style: Option<String>,
+    #[props(default)]
+    pub child: Option<Callback<Vec<Attribute>, Element>>,
+    #[props(extends = GlobalAttributes)]
+    pub attributes: Vec<Attribute>,
+    #[props(default)]
+    pub children: Element,
+}
+
+/// Background content wrapper that projects `--drawer-progress`, `--drawer-expand`,
+/// and a background scale transform when `should_scale_background = true` and the drawer is open.
+#[component]
+pub fn DrawerOutlet(props: DrawerOutletProps) -> Element {
+    let DrawerOutletProps {
+        id,
+        class,
+        style,
+        child,
+        attributes,
+        children,
+    } = props;
+
+    let ctx = use_context::<DrawerContext>();
+    let runtime = ctx.runtime.read().clone();
+    let outlet = runtime.outlet_attrs();
+    let outlet_id = id.unwrap_or_else(|| outlet.id().to_string());
+
+    let mut style_parts = Vec::with_capacity(4);
+    style_parts.push(format!("--drawer-progress: {:.4};", outlet.progress()));
+    style_parts.push(format!("--drawer-expand: {:.4};", outlet.expand()));
+    if outlet.should_scale_background() && runtime.is_open() {
+        let scale = (1.0 - 0.04 * outlet.progress()).clamp(0.92, 1.0);
+        style_parts.push(format!(
+            "transform: scale({scale:.4}); transform-origin: top center;"
+        ));
+    }
+    let base_style = style_parts.join(" ");
+
+    let mut base = Vec::with_capacity(8);
+    base.push(Attribute::new("id", outlet_id, None, false));
+    base.push(Attribute::new("style", base_style, None, false));
+    base.push(Attribute::new(
+        "data-state",
+        outlet.data_state().as_str(),
+        None,
+        false,
+    ));
+    push_attr_opt(&mut base, "data-open", outlet.data_open());
+    push_attr_opt(&mut base, "data-nested-open", outlet.data_nested_open());
+
+    let user = collect_user_attrs(class, style, attributes);
+    let merged = merge_props(base, user);
+
+    if let Some(child) = child {
+        return child.call(merged);
+    }
+
+    rsx! {
+        div {
+            ..merged,
+            {children}
         }
     }
 }
@@ -610,21 +938,24 @@ pub fn DrawerOverlay(props: DrawerOverlayProps) -> Element {
     let runtime_for_ptr = runtime.clone();
     let runtime_for_click = runtime.clone();
 
-    let base_pointer_style: Option<&'static str> = if !is_open || is_closed_state {
-        Some("pointer-events: none;")
+    let metrics = runtime.visual_metrics();
+    let mut style_parts = Vec::with_capacity(4);
+    if !is_open || is_closed_state || runtime.is_interactive() {
+        style_parts.push(String::from("pointer-events: none;"));
     } else if runtime.should_force_pointer_events_auto()
         && !style
             .as_deref()
             .is_some_and(|s| s.contains("pointer-events:"))
     {
-        Some("pointer-events: auto;")
-    } else {
-        None
-    };
+        style_parts.push(String::from("pointer-events: auto;"));
+    }
+    style_parts.push(format!("--drawer-progress: {:.4};", metrics.progress));
+    style_parts.push(format!("--drawer-dim: {:.4};", metrics.dim));
+    let base_style = style_parts.join(" ");
 
     let mut base = Vec::with_capacity(16);
     base.push(Attribute::new("id", overlay_id, None, false));
-    push_attr_opt(&mut base, "style", base_pointer_style);
+    base.push(Attribute::new("style", base_style, None, false));
     base.push(Attribute::new("role", overlay.role(), None, false));
     base.push(Attribute::new("data-state", data_state, None, false));
     base.push(Attribute::new(
@@ -747,7 +1078,7 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
     let overlay_id = runtime.overlay_element_id_reactive();
     let portal_id = runtime.relationships().scope().qualify("portal");
 
-    let latest_cid = use_hook(|| std::rc::Rc::new(std::cell::RefCell::new(content_id.clone())));
+    let latest_cid = use_hook(|| Rc::new(RefCell::new(content_id.clone())));
     {
         let mut prev = latest_cid.borrow_mut();
         if *prev != content_id {
@@ -769,6 +1100,62 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
         is_open,
         vec![content_id.clone(), overlay_id, portal_id],
     );
+
+    let resize_guard = use_hook(|| Rc::new(RefCell::new(WatcherGuard::noop())));
+    let doc_move_guard = use_hook(|| Rc::new(RefCell::new(DocumentPointerStreamGuard::noop())));
+    let doc_up_guard = use_hook(|| Rc::new(RefCell::new(WatcherGuard::noop())));
+
+    let stop_doc_drag_guards = {
+        let move_g = Rc::clone(&doc_move_guard);
+        let up_g = Rc::clone(&doc_up_guard);
+        move || {
+            move_g.borrow_mut().stop();
+            let prev_up = std::mem::replace(&mut *up_g.borrow_mut(), WatcherGuard::noop());
+            prev_up.stop();
+        }
+    };
+
+    // Observe content resize while rendered so resolved snap points track dynamic content height/width.
+    {
+        let resize_guard_eff = Rc::clone(&resize_guard);
+        let runtime_sig_eff = ctx.runtime;
+        use_effect(use_reactive(
+            (&should_render, &content_id),
+            move |(rendered, cid)| {
+                let prev = std::mem::replace(
+                    &mut *resize_guard_eff.borrow_mut(),
+                    WatcherGuard::noop(),
+                );
+                prev.stop();
+                if !rendered || cid.is_empty() {
+                    return;
+                }
+                let next_guard =
+                    start_resize_monitor(&cid, ResizeObserverBox::BorderBox, move |size| {
+                        let rt = runtime_sig_eff.peek().clone();
+                        let extent = if rt.direction().is_vertical() {
+                            size.height
+                        } else {
+                            size.width
+                        };
+                        if extent.is_finite() && extent > 0.0 {
+                            rt.set_measured_extent_px(extent);
+                        }
+                    });
+                *resize_guard_eff.borrow_mut() = next_guard;
+            },
+        ));
+    }
+
+    // Tear down any active document drag observers if the drawer closes externally.
+    {
+        let stop_on_close = stop_doc_drag_guards.clone();
+        use_effect(use_reactive((&is_open,), move |(open_now,)| {
+            if !open_now {
+                stop_on_close();
+            }
+        }));
+    }
 
     let dismiss_details_handler = use_hook(move || {
         let open_for_dismiss = ctx.open;
@@ -805,7 +1192,15 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
 
     let cid_for_drop = latest_cid.clone();
     let runtime_for_drop = runtime.clone();
+    let resize_for_drop = Rc::clone(&resize_guard);
+    let stop_for_drop = stop_doc_drag_guards.clone();
     use_drop(move || {
+        stop_for_drop();
+        let prev_resize = std::mem::replace(
+            &mut *resize_for_drop.borrow_mut(),
+            WatcherGuard::noop(),
+        );
+        prev_resize.stop();
         let current_cid = cid_for_drop.borrow().clone();
         runtime_for_drop.set_dismiss_details_callback(None);
         runtime_for_drop.unregister_content_id(&current_cid);
@@ -848,7 +1243,8 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
     let data_state = content.data_state().as_str();
     let is_closed_state = *content.data_state() == DataState::Closed;
 
-    let mut style_parts: Vec<String> = Vec::new();
+    let metrics = runtime.visual_metrics();
+    let mut style_parts: Vec<String> = Vec::with_capacity(8);
     if !is_open || is_closed_state {
         style_parts.push(String::from("pointer-events: none;"));
     } else if runtime.should_force_pointer_events_auto()
@@ -859,9 +1255,16 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
         style_parts.push(String::from("pointer-events: auto;"));
     }
     let nested_open_count = runtime.nested_open_count_reactive();
-    style_parts.push(format!("--nested-drawers: {nested_open_count};"));
-    if let Some(drag_transform) = runtime.drag_transform_style() {
-        style_parts.push(drag_transform);
+    push_drawer_nested_var(&mut style_parts, nested_open_count);
+    style_parts.push(format!(
+        "--drawer-snap-point-offset: {:.2}px;",
+        metrics.snap_offset_px
+    ));
+    style_parts.push(format!("--drawer-progress: {:.4};", metrics.progress));
+    style_parts.push(format!("--drawer-expand: {:.4};", metrics.expand));
+    style_parts.push(format!("--drawer-dim: {:.4};", metrics.dim));
+    if let Some(content_transform) = runtime.content_transform_style() {
+        style_parts.push(content_transform);
     }
     let base_style = style_parts.join(" ");
 
@@ -873,9 +1276,20 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
     let runtime_for_cancel = runtime.clone();
     let open_ctl_for_up = ctx.open_ctl;
     let snap_ctl_for_up = ctx.snap_ctl;
+    let dismiss_attempt_for_up = ctx.on_dismiss_attempt;
+    let cid_for_move = content_id.clone();
+    let cid_for_up = content_id.clone();
+    let cid_for_cancel = content_id.clone();
+    let move_guard_for_move = Rc::clone(&doc_move_guard);
+    let up_guard_for_move = Rc::clone(&doc_up_guard);
+    let stop_for_move = stop_doc_drag_guards.clone();
+    let stop_for_up = stop_doc_drag_guards.clone();
+    let stop_for_cancel = stop_doc_drag_guards;
+    let runtime_sig_for_doc = ctx.runtime;
 
-    let mut base = Vec::with_capacity(24);
+    let mut base = Vec::with_capacity(26);
     base.push(Attribute::new("id", content_id, None, false));
+    base.push(Attribute::new("dir", ctx.dir.read().as_str(), None, false));
     base.push(Attribute::new("style", base_style, None, false));
     base.push(Attribute::new("role", content.role(), None, false));
     base.push(Attribute::new("aria-modal", aria_modal, None, false));
@@ -919,13 +1333,23 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
             runtime_for_mount.capture_content(mounted.clone());
             let rt = runtime_for_mount.clone();
             spawn(async move {
+                if let Ok([width, height]) = get_viewport_size().await {
+                    let vp_extent = if rt.direction().is_vertical() {
+                        height
+                    } else {
+                        width
+                    };
+                    if vp_extent.is_finite() && vp_extent > 0.0 {
+                        rt.set_measured_viewport_extent_px(vp_extent);
+                    }
+                }
                 if let Ok(rect) = mounted.get_client_rect().await {
                     let extent = if rt.direction().is_vertical() {
                         rect.size.height
                     } else {
                         rect.size.width
                     };
-                    if extent > 0.0 {
+                    if extent.is_finite() && extent > 0.0 {
                         rt.set_measured_extent_px(extent);
                     }
                 }
@@ -962,50 +1386,103 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
             {
                 return;
             }
-            let coords = evt.data().client_coordinates();
-            let pid = try_set_pointer_capture(&evt.data(), None);
-            let _ = runtime_for_down.begin_drag(coords.x, coords.y, pid);
+            let data = evt.data();
+            if should_ignore_drag_target(&data, runtime_for_down.direction()) {
+                return;
+            }
+            let coords = data.client_coordinates();
+            let pid = oxidase::dom::extract_pointer_id(&data);
+            let is_touch = evt.pointer_type() == "touch";
+            // Enter pending phase only; do NOT capture pointer or set dragging until slop is crossed.
+            let _ = runtime_for_down.begin_pending_drag(coords.x, coords.y, Some(pid), is_touch);
         })),
     );
     push_event_handler(
         &mut base,
         "onpointermove",
         Some(EventHandler::new(move |evt: PointerEvent| {
-            if !runtime_for_move.is_dragging() {
+            if !runtime_for_move.has_drag_session() {
                 return;
             }
-            let coords = evt.data().client_coordinates();
-            let _ = runtime_for_move.move_drag(coords.x, coords.y, None);
+            let data = evt.data();
+            let coords = data.client_coordinates();
+            let pid = oxidase::dom::extract_pointer_id(&data);
+            match runtime_for_move.advance_drag(coords.x, coords.y, Some(pid)) {
+                DrawerDragMoveOutcome::Started { pointer_id, .. } => {
+                    let content_el = oxidase::dom::Document::current()
+                        .and_then(|doc| doc.element_by_id(&cid_for_move));
+                    let _ = try_set_pointer_capture(&data, content_el.as_ref());
+
+                    // Start document-level pointer stream + pointerup fallback for outside-content release.
+                    let rt_sig_stream = runtime_sig_for_doc;
+                    let next_move_guard = start_document_pointer_stream(move |point| {
+                        let rt = rt_sig_stream.peek().clone();
+                        if rt.is_dragging() {
+                            let _ = rt.advance_drag(point.x, point.y, pointer_id);
+                        }
+                    });
+                    let mut prev_move =
+                        std::mem::replace(&mut *move_guard_for_move.borrow_mut(), next_move_guard);
+                    prev_move.stop();
+
+                    let rt_sig_up = runtime_sig_for_doc;
+                    let stop_doc = stop_for_move.clone();
+                    let cid_doc_up = cid_for_move.clone();
+                    let next_up_guard = start_document_pointer_up_observer(move || {
+                        let rt = rt_sig_up.peek().clone();
+                        if !rt.has_drag_session() {
+                            stop_doc();
+                            return;
+                        }
+                        let cap_pid = rt.active_drag_pointer_id().or(pointer_id);
+                        stop_doc();
+                        let el = oxidase::dom::Document::current()
+                            .and_then(|doc| doc.element_by_id(&cid_doc_up));
+                        try_release_pointer_capture(None, el.as_ref(), cap_pid);
+                        if let Some(decision) = rt.finish_drag(cap_pid) {
+                            apply_release_decision(
+                                decision,
+                                &rt,
+                                open_ctl_for_up,
+                                snap_ctl_for_up,
+                                dismiss_attempt_for_up,
+                            );
+                        }
+                    });
+                    let prev_up =
+                        std::mem::replace(&mut *up_guard_for_move.borrow_mut(), next_up_guard);
+                    prev_up.stop();
+                }
+                DrawerDragMoveOutcome::Aborted => {
+                    stop_for_move();
+                }
+                DrawerDragMoveOutcome::Moved { .. }
+                | DrawerDragMoveOutcome::Pending
+                | DrawerDragMoveOutcome::Ignored => {}
+            }
         })),
     );
     push_event_handler(
         &mut base,
         "onpointerup",
         Some(EventHandler::new(move |evt: PointerEvent| {
-            if !runtime_for_up.is_dragging() {
+            if !runtime_for_up.has_drag_session() {
                 return;
             }
-            try_release_pointer_capture(Some(&evt), None, None);
-            if let Some(decision) = runtime_for_up.finish_drag(None) {
-                match decision {
-                    DrawerReleaseDecision::Dismiss => {
-                        runtime_for_up.mark_pointer_dismiss();
-                        let outcome = open_ctl_for_up.set_with_context(
-                            false,
-                            ChangeContext::new(ChangeReason::Swipe, ChangeSource::Mouse),
-                        );
-                        if outcome.is_canceled() {
-                            runtime_for_up.clear_pointer_dismiss();
-                        }
-                    }
-                    DrawerReleaseDecision::SnapTo { point, .. } => {
-                        let _ = snap_ctl_for_up.set_with_context(
-                            Some(point),
-                            ChangeContext::new(ChangeReason::Swipe, ChangeSource::Mouse),
-                        );
-                    }
-                    DrawerReleaseDecision::SpringBack => {}
-                }
+            let pid = oxidase::dom::extract_pointer_id(&evt.data());
+            let captured_pid = runtime_for_up.active_drag_pointer_id().or(Some(pid));
+            stop_for_up();
+            let content_el = oxidase::dom::Document::current()
+                .and_then(|doc| doc.element_by_id(&cid_for_up));
+            try_release_pointer_capture(Some(&evt), content_el.as_ref(), captured_pid);
+            if let Some(decision) = runtime_for_up.finish_drag(Some(pid)) {
+                apply_release_decision(
+                    decision,
+                    &runtime_for_up,
+                    open_ctl_for_up,
+                    snap_ctl_for_up,
+                    dismiss_attempt_for_up,
+                );
             }
         })),
     );
@@ -1013,11 +1490,17 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
         &mut base,
         "onpointercancel",
         Some(EventHandler::new(move |evt: PointerEvent| {
-            if !runtime_for_cancel.is_dragging() {
+            if !runtime_for_cancel.has_drag_session() {
                 return;
             }
-            try_release_pointer_capture(Some(&evt), None, None);
-            runtime_for_cancel.cancel_drag();
+            let pid = oxidase::dom::extract_pointer_id(&evt.data());
+            let captured_pid = runtime_for_cancel.active_drag_pointer_id().or(Some(pid));
+            if runtime_for_cancel.cancel_drag_for_pointer(Some(pid)) {
+                stop_for_cancel();
+                let content_el = oxidase::dom::Document::current()
+                    .and_then(|doc| doc.element_by_id(&cid_for_cancel));
+                try_release_pointer_capture(Some(&evt), content_el.as_ref(), captured_pid);
+            }
         })),
     );
 
@@ -1027,11 +1510,7 @@ pub fn DrawerContent(props: DrawerContentProps) -> Element {
         user,
         MergePropsConfig {
             invariant_attrs: &[],
-            bookkeeping_events: &[
-                "onpointermove",
-                "onpointerup",
-                "onpointercancel",
-            ],
+            bookkeeping_events: &["onpointermove", "onpointerup", "onpointercancel"],
         },
     );
 
@@ -1084,9 +1563,10 @@ pub fn DrawerHandle(props: DrawerHandleProps) -> Element {
     let snap_ctl_for_click = ctx.snap_ctl;
     let snap_ctl_for_key = ctx.snap_ctl;
 
-    let mut base = Vec::with_capacity(12);
+    let mut base = Vec::with_capacity(14);
     base.push(Attribute::new("id", handle_id, None, false));
     base.push(Attribute::new("type", handle.button_type(), None, false));
+    base.push(Attribute::new("data-drawer-handle", "", None, false));
     push_attr_opt(&mut base, "aria-controls", handle.aria_controls());
     base.push(Attribute::new(
         "data-drawer-direction",
@@ -1105,9 +1585,10 @@ pub fn DrawerHandle(props: DrawerHandleProps) -> Element {
             if !evt.default_action_enabled() {
                 return;
             }
-            if let Some(next_point) = runtime_for_click
-                .step_handle_action(DrawerHandleAction::Cycle, DrawerSnapPointChangeReason::HandlePress)
-            {
+            if let Some(next_point) = runtime_for_click.step_handle_action(
+                DrawerHandleAction::Cycle,
+                DrawerSnapPointChangeReason::HandlePress,
+            ) {
                 let _ = snap_ctl_for_click.set_with_context(
                     Some(next_point),
                     ChangeContext::new(ChangeReason::ValueChange, ChangeSource::Mouse),
@@ -1122,15 +1603,24 @@ pub fn DrawerHandle(props: DrawerHandleProps) -> Element {
             if is_ime_composing_key(&evt) {
                 return;
             }
-            let intent = match evt.key() {
-                Key::Named(NamedKey::ArrowUp) => Some(DrawerHandleKeyIntent::ArrowUp),
-                Key::Named(NamedKey::ArrowDown) => Some(DrawerHandleKeyIntent::ArrowDown),
-                Key::Named(NamedKey::ArrowLeft) => Some(DrawerHandleKeyIntent::ArrowLeft),
-                Key::Named(NamedKey::ArrowRight) => Some(DrawerHandleKeyIntent::ArrowRight),
-                Key::Named(NamedKey::Home) => Some(DrawerHandleKeyIntent::Home),
-                Key::Named(NamedKey::End) => Some(DrawerHandleKeyIntent::End),
+            let nav_key = match evt.key() {
+                Key::Named(NamedKey::ArrowUp) => Some(NavKey::ArrowUp),
+                Key::Named(NamedKey::ArrowDown) => Some(NavKey::ArrowDown),
+                Key::Named(NamedKey::ArrowLeft) => Some(NavKey::ArrowLeft),
+                Key::Named(NamedKey::ArrowRight) => Some(NavKey::ArrowRight),
+                Key::Named(NamedKey::Home) => Some(NavKey::Home),
+                Key::Named(NamedKey::End) => Some(NavKey::End),
                 _ => None,
             };
+            let mods = evt.modifiers();
+            let key_modifiers = KeyModifiers {
+                shift: mods.shift(),
+                ctrl: mods.ctrl(),
+                alt: mods.alt(),
+                meta: mods.meta(),
+            };
+            let intent = nav_key
+                .and_then(|key| DrawerHandleKeyIntent::from_nav_key(key, key_modifiers));
             if let Some(intent) = intent
                 && let Some(next_point) = runtime_for_key.step_handle_key(intent)
             {
@@ -1314,8 +1804,7 @@ pub fn DrawerClose(props: DrawerCloseProps) -> Element {
     let ctx = use_context::<DrawerContext>();
     let runtime = ctx.runtime.read().clone();
     let close = runtime.close().with_disabled(disabled);
-    let stable_fallback = use_stable_id(None);
-    let close_id = id.unwrap_or_else(|| format!("{stable_fallback}-close"));
+    let close_id = id.unwrap_or_else(|| close.id().to_string());
     let open_ctl = ctx.open_ctl;
     let data_state = close.data_state().as_str();
 

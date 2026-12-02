@@ -33,7 +33,6 @@ pub mod label;
 #[doc(hidden)]
 pub mod menu;
 pub mod menubar;
-pub mod message_scroller;
 pub mod meter;
 mod namespaces;
 pub use self::namespaces::*;
@@ -44,7 +43,6 @@ pub mod pagination;
 pub mod pin_input;
 pub mod popover;
 pub mod progress;
-pub mod questionnaire;
 pub mod radio_group;
 pub mod range_calendar;
 pub mod rating_group;

@@ -1,18 +1,53 @@
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
 use dioxus::prelude::*;
+use oxidase::WatcherGuard;
 use ui_sdk::carousel::{
     CarouselAction, CarouselChangeReason, CarouselContentAttrs, CarouselIndicatorAttrs,
     CarouselIndicatorGroupAttrs, CarouselItemAttrs, CarouselKeyIntent, CarouselOptions,
-    CarouselOrientation, CarouselRelationships, CarouselRootAttrs, CarouselState,
-    CarouselStepAttrs, CarouselTransition, CarouselViewportAttrs,
+    CarouselOrientation, CarouselPauseCause, CarouselPlayToggleAttrs, CarouselPlayingChangeReason,
+    CarouselRelationships, CarouselRootAttrs, CarouselSlideBox, CarouselState, CarouselStepAttrs,
+    CarouselTransition, CarouselViewportAttrs,
 };
+use ui_sdk::kernel::{KeyModifiers, NavKey};
 
-use crate::foundation::shared::{Direction, ScopeHandle};
+use crate::foundation::{
+    browser::{
+        DocumentPointerStreamGuard, FocusOptions, focus_element_sync_or_defer,
+        start_document_pointer_stream, start_document_pointer_up_observer,
+    },
+    shared::{Direction, ScopeHandle},
+};
 
 /// Minimum pointer displacement along the carousel axis (in CSS pixels)
 /// required to trigger a swipe step on pointer release.
 const SWIPE_THRESHOLD_PX: f64 = 30.0;
 
-#[derive(Clone, Debug, PartialEq)]
+struct DragGuards {
+    move_guard: DocumentPointerStreamGuard,
+    up_guard: Option<WatcherGuard>,
+}
+
+impl DragGuards {
+    fn stop(mut self) {
+        self.move_guard.stop();
+        if let Some(guard) = self.up_guard.take() {
+            guard.stop();
+        }
+    }
+}
+
+impl Drop for DragGuards {
+    fn drop(&mut self) {
+        self.move_guard.stop();
+        if let Some(guard) = self.up_guard.take() {
+            guard.stop();
+        }
+    }
+}
+
+#[derive(Clone)]
 pub struct CarouselRuntimeState {
     pub state: CarouselState,
     pub relationships: CarouselRelationships,
@@ -21,8 +56,61 @@ pub struct CarouselRuntimeState {
     pub manual_slide_count: Option<usize>,
     pub pending_start_index: Option<usize>,
     pub autoplay_pending_activation: bool,
+    pub autoplay_reduced_motion: bool,
+    pub autoplay_user_started: bool,
     pub jump_transition: bool,
     pub pointer_down_origin: Option<(f64, f64)>,
+    pub last_pointer_pos: Option<(f64, f64)>,
+    pub drag_offset_px: f64,
+    pub indicator_mounts: BTreeMap<usize, Rc<MountedData>>,
+    pub indicator_ids: BTreeMap<usize, String>,
+    pub play_toggle_id: Option<String>,
+}
+
+impl std::fmt::Debug for CarouselRuntimeState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CarouselRuntimeState")
+            .field("state", &self.state)
+            .field("relationships", &self.relationships)
+            .field("registered_slides", &self.registered_slides)
+            .field("next_slide_token", &self.next_slide_token)
+            .field("manual_slide_count", &self.manual_slide_count)
+            .field("pending_start_index", &self.pending_start_index)
+            .field(
+                "autoplay_pending_activation",
+                &self.autoplay_pending_activation,
+            )
+            .field("autoplay_reduced_motion", &self.autoplay_reduced_motion)
+            .field("autoplay_user_started", &self.autoplay_user_started)
+            .field("jump_transition", &self.jump_transition)
+            .field("pointer_down_origin", &self.pointer_down_origin)
+            .field("last_pointer_pos", &self.last_pointer_pos)
+            .field("drag_offset_px", &self.drag_offset_px)
+            .field("indicator_mounts_len", &self.indicator_mounts.len())
+            .field("indicator_ids", &self.indicator_ids)
+            .field("play_toggle_id", &self.play_toggle_id)
+            .finish()
+    }
+}
+
+impl PartialEq for CarouselRuntimeState {
+    fn eq(&self, other: &Self) -> bool {
+        self.state == other.state
+            && self.relationships == other.relationships
+            && self.registered_slides == other.registered_slides
+            && self.next_slide_token == other.next_slide_token
+            && self.manual_slide_count == other.manual_slide_count
+            && self.pending_start_index == other.pending_start_index
+            && self.autoplay_pending_activation == other.autoplay_pending_activation
+            && self.autoplay_reduced_motion == other.autoplay_reduced_motion
+            && self.autoplay_user_started == other.autoplay_user_started
+            && self.jump_transition == other.jump_transition
+            && self.pointer_down_origin == other.pointer_down_origin
+            && self.last_pointer_pos == other.last_pointer_pos
+            && self.drag_offset_px == other.drag_offset_px
+            && self.indicator_ids == other.indicator_ids
+            && self.play_toggle_id == other.play_toggle_id
+    }
 }
 
 impl CarouselRuntimeState {
@@ -35,7 +123,8 @@ impl CarouselRuntimeState {
         let state = CarouselState::new(initial_count, options);
         let pending_start_index =
             (initial_count == 0 && options.start_index > 0).then_some(options.start_index);
-        let autoplay_pending_activation = initial_count <= 1 && options.autoplay && !options.disabled;
+        let autoplay_pending_activation =
+            initial_count <= 1 && options.autoplay && !options.disabled;
         Self {
             state,
             relationships: CarouselRelationships::new(scope),
@@ -44,8 +133,15 @@ impl CarouselRuntimeState {
             manual_slide_count,
             pending_start_index,
             autoplay_pending_activation,
+            autoplay_reduced_motion: false,
+            autoplay_user_started: false,
             jump_transition: false,
             pointer_down_origin: None,
+            last_pointer_pos: None,
+            drag_offset_px: 0.0,
+            indicator_mounts: BTreeMap::new(),
+            indicator_ids: BTreeMap::new(),
+            play_toggle_id: None,
         }
     }
 
@@ -70,6 +166,7 @@ impl CarouselRuntimeState {
         }
 
         if self.autoplay_pending_activation
+            && !self.autoplay_reduced_motion
             && snap_count > 1
             && self.state.options.autoplay
             && !self.state.options.disabled
@@ -86,6 +183,7 @@ impl CarouselRuntimeState {
 pub struct CarouselApi {
     state: Signal<CarouselRuntimeState>,
     on_select: CopyValue<Option<EventHandler<usize>>>,
+    drag_guards: CopyValue<Option<DragGuards>>,
 }
 
 impl CarouselApi {
@@ -102,13 +200,7 @@ impl CarouselApi {
         let mut sig = self.state;
         let transition = {
             let Ok(mut guard) = sig.try_write() else {
-                return CarouselTransition {
-                    changed: false,
-                    previous_index: 0,
-                    active_index: 0,
-                    reason: None,
-                    playing_changed: false,
-                };
+                return CarouselTransition::unchanged(0);
             };
             guard.pending_start_index = None;
             guard.autoplay_pending_activation = false;
@@ -159,16 +251,34 @@ impl CarouselApi {
         };
         match CarouselKeyIntent::from_key(key, orientation, direction) {
             Some(intent) => self.handle_key_intent(intent),
-            None => {
-                let active_index = self.state.peek().state.active_index();
-                CarouselTransition {
-                    changed: false,
-                    previous_index: active_index,
-                    active_index,
-                    reason: None,
-                    playing_changed: false,
-                }
-            }
+            None => CarouselTransition::unchanged(self.state.peek().state.active_index()),
+        }
+    }
+
+    pub fn handle_nav_key(&self, key: NavKey, modifiers: KeyModifiers) -> CarouselTransition {
+        let (orientation, direction) = {
+            let guard = self.state.peek();
+            (guard.state.orientation(), guard.state.direction())
+        };
+        match CarouselKeyIntent::from_nav_key(key, modifiers, orientation, direction) {
+            Some(intent) => self.handle_key_intent(intent),
+            None => CarouselTransition::unchanged(self.state.peek().state.active_index()),
+        }
+    }
+
+    pub fn handle_indicator_key_intent(&self, intent: CarouselKeyIntent) -> CarouselTransition {
+        self.apply_navigation(CarouselAction::IndicatorKeyDown { intent }, false)
+    }
+
+    pub fn handle_indicator_nav_key(
+        &self,
+        key: NavKey,
+        modifiers: KeyModifiers,
+    ) -> CarouselTransition {
+        let direction = self.state.peek().state.direction();
+        match CarouselKeyIntent::from_indicator_nav_key(key, modifiers, direction) {
+            Some(intent) => self.handle_indicator_key_intent(intent),
+            None => CarouselTransition::unchanged(self.state.peek().state.active_index()),
         }
     }
 
@@ -216,12 +326,20 @@ impl CarouselApi {
         self.state.read().state.progress()
     }
 
+    pub fn track_translate_px(&self) -> Option<(f64, f64)> {
+        self.state.read().state.track_translate_px()
+    }
+
     pub fn track_translate_percent(&self) -> (f64, f64) {
         self.state.read().state.track_translate_percent()
     }
 
     pub fn track_transform_css(&self) -> String {
         self.state.read().state.track_transform_css()
+    }
+
+    pub fn drag_offset_px(&self) -> f64 {
+        self.state.read().drag_offset_px
     }
 
     pub fn is_jump_transition(&self) -> bool {
@@ -236,6 +354,10 @@ impl CarouselApi {
         self.state.read().state.is_paused()
     }
 
+    pub fn has_pause_cause(&self, cause: CarouselPauseCause) -> bool {
+        self.state.read().state.has_pause_cause(cause)
+    }
+
     pub fn is_dragging(&self) -> bool {
         self.state.read().state.is_dragging()
     }
@@ -248,19 +370,28 @@ impl CarouselApi {
         self.state.read().state.is_slide_active(slide_index)
     }
 
+    pub fn is_slide_in_view(&self, slide_index: usize) -> bool {
+        self.state.read().state.is_slide_in_view(slide_index)
+    }
+
     pub fn set_playing(&self, playing: bool) -> CarouselTransition {
+        self.set_playing_with_reason(playing, CarouselPlayingChangeReason::Imperative)
+    }
+
+    pub fn set_playing_with_reason(
+        &self,
+        playing: bool,
+        reason: CarouselPlayingChangeReason,
+    ) -> CarouselTransition {
         let mut sig = self.state;
         if let Ok(mut guard) = sig.try_write() {
             guard.autoplay_pending_activation = false;
-            guard.state.set_playing(playing)
-        } else {
-            CarouselTransition {
-                changed: false,
-                previous_index: 0,
-                active_index: 0,
-                reason: None,
-                playing_changed: false,
+            if playing {
+                guard.autoplay_user_started = true;
             }
+            guard.state.set_playing_with_reason(playing, reason)
+        } else {
+            CarouselTransition::unchanged(0)
         }
     }
 
@@ -268,15 +399,23 @@ impl CarouselApi {
         let mut sig = self.state;
         if let Ok(mut guard) = sig.try_write() {
             guard.autoplay_pending_activation = false;
-            guard.state.toggle_playing()
-        } else {
-            CarouselTransition {
-                changed: false,
-                previous_index: 0,
-                active_index: 0,
-                reason: None,
-                playing_changed: false,
+            let transition = guard.state.toggle_playing();
+            if guard.state.is_playing() {
+                guard.autoplay_user_started = true;
             }
+            transition
+        } else {
+            CarouselTransition::unchanged(0)
+        }
+    }
+
+    pub fn handle_focus_in(&self) -> CarouselTransition {
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.autoplay_pending_activation = false;
+            guard.state.handle_focus_in()
+        } else {
+            CarouselTransition::unchanged(0)
         }
     }
 
@@ -287,10 +426,103 @@ impl CarouselApi {
         }
     }
 
+    pub fn add_pause_cause(&self, cause: CarouselPauseCause) {
+        if self
+            .state
+            .try_peek()
+            .is_ok_and(|guard| guard.state.has_pause_cause(cause))
+        {
+            return;
+        }
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.state.add_pause_cause(cause);
+        }
+    }
+
+    pub fn remove_pause_cause(&self, cause: CarouselPauseCause) {
+        if self
+            .state
+            .try_peek()
+            .is_ok_and(|guard| !guard.state.has_pause_cause(cause))
+        {
+            return;
+        }
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.state.remove_pause_cause(cause);
+        }
+    }
+
+    pub fn set_pause_cause(&self, cause: CarouselPauseCause, active: bool) {
+        if active {
+            self.add_pause_cause(cause);
+        } else {
+            self.remove_pause_cause(cause);
+        }
+    }
+
     pub fn set_dragging(&self, dragging: bool) {
         let mut sig = self.state;
         if let Ok(mut guard) = sig.try_write() {
             guard.state.set_dragging(dragging);
+        }
+    }
+
+    pub fn set_focused_slide(&self, slide: Option<usize>) {
+        if self
+            .state
+            .try_peek()
+            .is_ok_and(|guard| guard.state.focused_slide() == slide)
+        {
+            return;
+        }
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.state.set_focused_slide(slide);
+        }
+    }
+
+    pub fn clear_focused_slide(&self, slide: usize) {
+        if self
+            .state
+            .try_peek()
+            .is_ok_and(|guard| guard.state.focused_slide() != Some(slide))
+        {
+            return;
+        }
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write()
+            && guard.state.focused_slide() == Some(slide)
+        {
+            guard.state.set_focused_slide(None);
+        }
+    }
+
+    pub fn set_layout(
+        &self,
+        slide_boxes: Vec<CarouselSlideBox>,
+        viewport_size: f64,
+        padding_start: f64,
+        max_scroll: f64,
+    ) -> CarouselTransition {
+        let mut sig = self.state;
+        let transition = {
+            let Ok(mut guard) = sig.try_write() else {
+                return CarouselTransition::unchanged(0);
+            };
+            guard
+                .state
+                .set_layout(slide_boxes, viewport_size, padding_start, max_scroll)
+        };
+        self.emit_if_changed(transition);
+        transition
+    }
+
+    pub fn clear_layout(&self) {
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.state.clear_layout();
         }
     }
 
@@ -338,6 +570,120 @@ impl CarouselApi {
         guard.state.indicator_attrs(&guard.relationships, index)
     }
 
+    pub fn play_toggle_attrs(&self) -> CarouselPlayToggleAttrs {
+        let guard = self.state.read();
+        guard.state.play_toggle_attrs(&guard.relationships)
+    }
+
+    pub(crate) fn peek_snapshot_values(&self) -> (usize, usize, usize, bool, bool) {
+        if let Ok(guard) = self.state.try_peek() {
+            (
+                guard.state.active_index(),
+                guard.state.slide_count(),
+                guard.state.snap_count(),
+                guard.state.is_playing(),
+                guard.state.is_paused(),
+            )
+        } else {
+            (0, 0, 0, false, false)
+        }
+    }
+
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub(crate) fn set_reduced_motion(&self, reduced: bool) {
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.autoplay_reduced_motion = reduced;
+            if reduced {
+                guard.autoplay_pending_activation = false;
+                if !guard.autoplay_user_started && guard.state.is_playing() {
+                    let _ = guard.state.set_playing(false);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn set_play_toggle_id(&self, id: Option<String>) {
+        if self
+            .state
+            .try_peek()
+            .is_ok_and(|guard| guard.play_toggle_id == id)
+        {
+            return;
+        }
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.play_toggle_id = id;
+        }
+    }
+
+    pub(crate) fn play_toggle_id(&self) -> String {
+        if let Ok(guard) = self.state.try_peek() {
+            guard
+                .play_toggle_id
+                .clone()
+                .unwrap_or_else(|| guard.relationships.play_toggle_id().to_owned())
+        } else {
+            String::new()
+        }
+    }
+
+    pub(crate) fn register_indicator_mount(&self, index: usize, mounted: Rc<MountedData>) {
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.indicator_mounts.insert(index, mounted);
+        }
+    }
+
+    pub(crate) fn unregister_indicator_mount(&self, index: usize) {
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.indicator_mounts.remove(&index);
+        }
+    }
+
+    pub(crate) fn register_indicator_id(&self, index: usize, id: String) {
+        if self
+            .state
+            .try_peek()
+            .is_ok_and(|guard| guard.indicator_ids.get(&index).is_some_and(|cur| cur == &id))
+        {
+            return;
+        }
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.indicator_ids.insert(index, id);
+        }
+    }
+
+    pub(crate) fn unregister_indicator_id(&self, index: usize) {
+        let mut sig = self.state;
+        if let Ok(mut guard) = sig.try_write() {
+            guard.indicator_ids.remove(&index);
+        }
+    }
+
+    pub(crate) fn focus_indicator(&self, index: usize) {
+        let (mounted, fallback_id) = match self.state.try_peek() {
+            Ok(guard) => (
+                guard.indicator_mounts.get(&index).cloned(),
+                guard
+                    .indicator_ids
+                    .get(&index)
+                    .cloned()
+                    .unwrap_or_else(|| guard.relationships.indicator_id(index)),
+            ),
+            Err(_) => return,
+        };
+        if let Some(mounted) = mounted {
+            spawn(async move {
+                let _ = mounted.set_focus(true).await;
+            });
+        } else if !fallback_id.is_empty() {
+            focus_element_sync_or_defer(&fallback_id, FocusOptions::default());
+        }
+    }
+
     pub(crate) fn sync_on_select(&self, on_select: Option<EventHandler<usize>>) {
         let mut slot = self.on_select;
         slot.set(on_select);
@@ -352,8 +698,17 @@ impl CarouselApi {
             return;
         }
         let mut sig = self.state;
+        let disabled_now = options.disabled;
         if let Ok(mut guard) = sig.try_write() {
+            if disabled_now {
+                guard.pointer_down_origin = None;
+                guard.last_pointer_pos = None;
+                guard.drag_offset_px = 0.0;
+            }
             let _ = guard.state.set_options(options);
+        }
+        if disabled_now {
+            self.stop_drag_guards();
         }
     }
 
@@ -407,30 +762,108 @@ impl CarouselApi {
             .position(|&t| t == token)
     }
 
+    pub(crate) fn stop_drag_guards(&self) {
+        let mut guards = self.drag_guards;
+        if let Ok(mut slot) = guards.try_write()
+            && let Some(active) = slot.take()
+        {
+            active.stop();
+        }
+    }
+
     pub(crate) fn begin_pointer_drag(&self, x: f64, y: f64) {
         let mut sig = self.state;
-        if let Ok(mut guard) = sig.try_write() {
+        let started = if let Ok(mut guard) = sig.try_write() {
             if guard.state.is_disabled() || !guard.state.options().drag {
                 return;
             }
             guard.pointer_down_origin = Some((x, y));
+            guard.last_pointer_pos = Some((x, y));
+            guard.drag_offset_px = 0.0;
             guard.state.set_dragging(true);
+            true
+        } else {
+            false
+        };
+
+        if started {
+            self.stop_drag_guards();
+            let api_move = *self;
+            let move_guard = start_document_pointer_stream(move |pt| {
+                api_move.update_pointer_drag(pt.x, pt.y);
+            });
+            let api_up = *self;
+            let up_guard = start_document_pointer_up_observer(move || {
+                let _ = api_up.finish_pointer_drag_at_last();
+            });
+            let mut guards = self.drag_guards;
+            if let Ok(mut slot) = guards.try_write() {
+                *slot = Some(DragGuards {
+                    move_guard,
+                    up_guard: Some(up_guard),
+                });
+            }
+        }
+    }
+
+    pub(crate) fn update_pointer_drag(&self, x: f64, y: f64) {
+        let mut sig = self.state;
+        let mut should_stop = false;
+        if let Ok(mut guard) = sig.try_write() {
+            let Some((start_x, start_y)) = guard.pointer_down_origin else {
+                return;
+            };
+            if guard.state.is_disabled() {
+                guard.pointer_down_origin = None;
+                guard.last_pointer_pos = None;
+                guard.drag_offset_px = 0.0;
+                guard.state.set_dragging(false);
+                should_stop = true;
+            } else {
+                guard.last_pointer_pos = Some((x, y));
+                let delta = match guard.state.orientation() {
+                    CarouselOrientation::Horizontal => x - start_x,
+                    CarouselOrientation::Vertical => y - start_y,
+                };
+                if delta.is_finite() {
+                    guard.drag_offset_px = delta;
+                }
+            }
+        }
+        if should_stop {
+            self.stop_drag_guards();
+        }
+    }
+
+    pub(crate) fn finish_pointer_drag_at_last(&self) -> CarouselTransition {
+        let coords = self
+            .state
+            .try_peek()
+            .ok()
+            .and_then(|guard| guard.last_pointer_pos.or(guard.pointer_down_origin));
+        if let Some((x, y)) = coords {
+            self.end_pointer_drag(x, y)
+        } else {
+            self.stop_drag_guards();
+            CarouselTransition::unchanged(
+                self.state
+                    .try_peek()
+                    .map(|g| g.state.active_index())
+                    .unwrap_or(0),
+            )
         }
     }
 
     pub(crate) fn end_pointer_drag(&self, x: f64, y: f64) -> CarouselTransition {
+        self.stop_drag_guards();
         let (origin, orientation, direction, active_index) = {
             let mut sig = self.state;
             let Ok(mut guard) = sig.try_write() else {
-                return CarouselTransition {
-                    changed: false,
-                    previous_index: 0,
-                    active_index: 0,
-                    reason: None,
-                    playing_changed: false,
-                };
+                return CarouselTransition::unchanged(0);
             };
             let origin = guard.pointer_down_origin.take();
+            guard.last_pointer_pos = None;
+            guard.drag_offset_px = 0.0;
             guard.state.set_dragging(false);
             (
                 origin,
@@ -441,13 +874,7 @@ impl CarouselApi {
         };
 
         let Some((start_x, start_y)) = origin else {
-            return CarouselTransition {
-                changed: false,
-                previous_index: active_index,
-                active_index,
-                reason: None,
-                playing_changed: false,
-            };
+            return CarouselTransition::unchanged(active_index);
         };
 
         let step = match orientation {
@@ -489,20 +916,17 @@ impl CarouselApi {
         match step {
             Some(1) => self.scroll_next_with_reason(CarouselChangeReason::Swipe),
             Some(-1) => self.scroll_prev_with_reason(CarouselChangeReason::Swipe),
-            _ => CarouselTransition {
-                changed: false,
-                previous_index: active_index,
-                active_index,
-                reason: None,
-                playing_changed: false,
-            },
+            _ => CarouselTransition::unchanged(active_index),
         }
     }
 
     pub(crate) fn cancel_pointer_drag(&self) {
+        self.stop_drag_guards();
         let mut sig = self.state;
         if let Ok(mut guard) = sig.try_write() {
             guard.pointer_down_origin = None;
+            guard.last_pointer_pos = None;
+            guard.drag_offset_px = 0.0;
             guard.state.set_dragging(false);
         }
     }
@@ -516,10 +940,12 @@ pub fn use_carousel_runtime(
 ) -> CarouselApi {
     let state = use_signal(|| CarouselRuntimeState::new(scope, options, manual_slide_count));
     let on_select_slot = use_hook(|| CopyValue::new(on_select));
+    let drag_guards = use_hook(|| CopyValue::new(None::<DragGuards>));
 
     let api = CarouselApi {
         state,
         on_select: on_select_slot,
+        drag_guards,
     };
 
     api.sync_on_select(on_select);

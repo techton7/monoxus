@@ -2,11 +2,14 @@ use dioxus::prelude::*;
 use monoxus::drawer::{
     self, DrawerClose, DrawerContent, DrawerDef, DrawerDescription, DrawerDirection,
     DrawerDragPhysics, DrawerDragReleaseInput, DrawerHandle, DrawerMode, DrawerNestedRoot,
-    DrawerOpenChangeReason, DrawerOverlay, DrawerPortal, DrawerReleaseDecision, DrawerRoot,
-    DrawerSnapContext, DrawerSnapPoint, DrawerState, DrawerTitle, DrawerTrigger,
+    DrawerOpenChangeReason, DrawerOutlet, DrawerOverlay, DrawerPortal, DrawerReleaseDecision,
+    DrawerRoot, DrawerSnapContext, DrawerSnapPoint, DrawerState, DrawerTitle, DrawerTrigger,
     evaluate_drag_release, resolve_snap_points, use_drawer_context,
 };
 use monoxus::foundation::shared::ScopeHandle;
+
+#[cfg(feature = "native")]
+use crate::common;
 
 #[component]
 fn DrawerDirectionProbe() -> Element {
@@ -29,9 +32,13 @@ fn BasicDrawerScenario() -> Element {
             id: "drawer-basic",
             default_open: true,
             direction: DrawerDirection::Right,
+            should_scale_background: true,
             snap_points: vec![DrawerSnapPoint::Fraction(0.5), DrawerSnapPoint::Fraction(1.0)],
             default_snap_point: Some(DrawerSnapPoint::Fraction(0.5)),
-            DrawerTrigger { "Open Drawer" }
+            DrawerOutlet {
+                id: "drawer-basic-outlet",
+                DrawerTrigger { "Open Drawer" }
+            }
             DrawerPortal {
                 DrawerOverlay {}
                 DrawerContent {
@@ -77,7 +84,9 @@ fn ShortAliasDrawerScenario() -> Element {
     rsx! {
         drawer::Root {
             default_open: true,
-            drawer::Trigger { "Trigger" }
+            drawer::Outlet {
+                drawer::Trigger { "Trigger" }
+            }
             drawer::Portal {
                 drawer::Overlay {}
                 drawer::Content {
@@ -141,4 +150,360 @@ fn drawer_state_and_drag_release_contract() {
 
     assert!(state.set_open(false, DrawerOpenChangeReason::CloseButton));
     assert!(!state.is_open());
+}
+
+#[cfg(feature = "native")]
+mod native_tests {
+    use super::*;
+    use common::native_fixture::*;
+    use keyboard_types::{Code, Key, NamedKey};
+
+    #[component]
+    fn NativeInteractiveDrawerApp() -> Element {
+        rsx! {
+            div { style: "width: 600px; height: 600px; padding: 16px;",
+                DrawerRoot {
+                    id: "native-drawer",
+                    direction: DrawerDirection::Bottom,
+                    should_scale_background: true,
+                    snap_points: vec![
+                        DrawerSnapPoint::Fraction(0.4),
+                        DrawerSnapPoint::Fraction(0.8),
+                        DrawerSnapPoint::Fraction(1.0),
+                    ],
+                    default_snap_point: Some(DrawerSnapPoint::Fraction(0.4)),
+                    DrawerOutlet {
+                        id: "drawer-outlet",
+                        style: "width: 100%; height: 200px;",
+                        DrawerTrigger {
+                            id: "drawer-trigger",
+                            style: "width: 120px; height: 36px;",
+                            "Open Drawer"
+                        }
+                    }
+                    DrawerPortal {
+                        DrawerOverlay {
+                            id: "drawer-overlay",
+                            style: "position: fixed; inset: 0;",
+                        }
+                        DrawerContent {
+                            id: "drawer-content",
+                            style: "position: fixed; left: 0; right: 0; bottom: 0; height: 100%;",
+                            DrawerHandle {
+                                id: "drawer-handle",
+                                style: "width: 80px; height: 24px;",
+                                "Snap"
+                            }
+                            DrawerTitle { id: "drawer-title", "Native Drawer" }
+                            DrawerDescription { id: "drawer-desc", "Drawer description" }
+                            DrawerClose {
+                                id: "drawer-close",
+                                style: "width: 80px; height: 32px;",
+                                "Close"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_drawer_open_close_outlet_and_handle_stepping() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativeInteractiveDrawerApp);
+
+        // Initially closed: trigger closed, content not mounted, outlet unscaled.
+        assert_eq!(
+            harness.attr("#drawer-trigger", "data-state").as_deref(),
+            Some("closed")
+        );
+        assert_eq!(
+            harness.attr("#drawer-trigger", "aria-expanded").as_deref(),
+            Some("false")
+        );
+        assert!(harness.query("#drawer-content").is_none());
+        assert_eq!(
+            harness.attr("#drawer-outlet", "data-state").as_deref(),
+            Some("closed")
+        );
+        assert_eq!(harness.attr("#drawer-outlet", "data-open"), None);
+        let closed_outlet_style = harness.attr("#drawer-outlet", "style").unwrap_or_default();
+        assert!(
+            !closed_outlet_style.contains("scale("),
+            "closed outlet must not scale, got: {closed_outlet_style}"
+        );
+
+        // Open via trigger.
+        click_and_pump(&mut harness, "#drawer-trigger");
+        assert_eq!(
+            harness.attr("#drawer-trigger", "data-state").as_deref(),
+            Some("open")
+        );
+        assert_eq!(
+            harness.attr("#drawer-trigger", "aria-expanded").as_deref(),
+            Some("true")
+        );
+        assert_eq!(
+            harness.attr("#drawer-content", "role").as_deref(),
+            Some("dialog")
+        );
+        assert_eq!(
+            harness.attr("#drawer-content", "aria-modal").as_deref(),
+            Some("true")
+        );
+        assert_eq!(
+            harness.attr("#drawer-content", "data-state").as_deref(),
+            Some("open")
+        );
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-drawer-direction")
+                .as_deref(),
+            Some("bottom")
+        );
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-vaul-drawer-direction")
+                .as_deref(),
+            Some("bottom")
+        );
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.4")
+        );
+
+        // Outlet reflects open state, progress CSS vars, and scale transform.
+        assert_eq!(
+            harness.attr("#drawer-outlet", "data-state").as_deref(),
+            Some("open")
+        );
+        assert_eq!(
+            harness.attr("#drawer-outlet", "data-open").as_deref(),
+            Some("")
+        );
+        let open_outlet_style = harness.attr("#drawer-outlet", "style").unwrap_or_default();
+        assert!(
+            open_outlet_style.contains("--drawer-progress:"),
+            "expected --drawer-progress on outlet, got: {open_outlet_style}"
+        );
+        assert!(
+            open_outlet_style.contains("--drawer-expand:"),
+            "expected --drawer-expand on outlet, got: {open_outlet_style}"
+        );
+        assert!(
+            open_outlet_style.contains("transform: scale("),
+            "expected scale transform on outlet when should_scale_background=true, got: {open_outlet_style}"
+        );
+
+        // Handle click cycles through snap points: 0.4 -> 0.8 -> 1 -> 0.4.
+        click_and_pump(&mut harness, "#drawer-handle");
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.8")
+        );
+        click_and_pump(&mut harness, "#drawer-handle");
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("1")
+        );
+        click_and_pump(&mut harness, "#drawer-handle");
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.4")
+        );
+
+        // Handle keyboard navigation: ArrowUp -> 0.8, End -> 1, ArrowDown -> 0.8, Home -> 0.4.
+        focus_node(&mut harness, "#drawer-handle");
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowUp), Code::ArrowUp);
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.8")
+        );
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::End), Code::End);
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("1")
+        );
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowDown),
+            Code::ArrowDown,
+        );
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.8")
+        );
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::Home), Code::Home);
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.4")
+        );
+
+        // Step to 0.8, close via DrawerClose, then reopen -> uncontrolled snap resets to default_snap_point (0.4).
+        click_and_pump(&mut harness, "#drawer-handle");
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.8")
+        );
+        click_and_pump(&mut harness, "#drawer-close");
+        assert_eq!(
+            harness.attr("#drawer-trigger", "data-state").as_deref(),
+            Some("closed")
+        );
+        assert!(harness.query("#drawer-content").is_none());
+
+        click_and_pump(&mut harness, "#drawer-trigger");
+        assert_eq!(
+            harness
+                .attr("#drawer-content", "data-snap-point")
+                .as_deref(),
+            Some("0.4")
+        );
+    }
+
+    #[component]
+    fn NativeModalAboveDrawerApp() -> Element {
+        rsx! {
+            div { style: "width: 600px; height: 600px;",
+                DrawerRoot {
+                    id: "modal-above-drawer",
+                    default_open: true,
+                    direction: DrawerDirection::Bottom,
+                    snap_points: vec![
+                        DrawerSnapPoint::Fraction(0.4),
+                        DrawerSnapPoint::Fraction(0.9),
+                    ],
+                    default_snap_point: Some(DrawerSnapPoint::Fraction(0.4)),
+                    modal_above: Some(DrawerSnapPoint::Fraction(0.4)),
+                    DrawerPortal {
+                        DrawerOverlay {
+                            id: "ma-overlay",
+                            style: "position: fixed; inset: 0;",
+                        }
+                        DrawerContent {
+                            id: "ma-content",
+                            style: "position: fixed; left: 0; right: 0; bottom: 0; height: 300px;",
+                            DrawerHandle {
+                                id: "ma-handle",
+                                style: "width: 80px; height: 24px;",
+                                "Expand"
+                            }
+                            DrawerTitle { "Modal Above" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_drawer_modal_above_overlay_pointer_events_none() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativeModalAboveDrawerApp);
+
+        // At 0.4 (<= modal_above 0.4): interactive mode -> overlay has pointer-events: none.
+        assert_eq!(
+            harness.attr("#ma-overlay", "data-interactive").as_deref(),
+            Some("")
+        );
+        assert_eq!(
+            harness.attr("#ma-content", "aria-modal").as_deref(),
+            Some("false")
+        );
+        let interactive_style = harness.attr("#ma-overlay", "style").unwrap_or_default();
+        assert!(
+            interactive_style.contains("pointer-events: none;"),
+            "interactive modal_above overlay must have pointer-events: none, got: {interactive_style}"
+        );
+
+        // Step handle to 0.9 (> modal_above 0.4): modal mode -> overlay is no longer interactive.
+        click_and_pump(&mut harness, "#ma-handle");
+        assert_eq!(harness.attr("#ma-overlay", "data-interactive"), None);
+        assert_eq!(
+            harness.attr("#ma-content", "aria-modal").as_deref(),
+            Some("true")
+        );
+        let modal_style = harness.attr("#ma-overlay", "style").unwrap_or_default();
+        assert!(
+            !modal_style.contains("pointer-events: none;"),
+            "modal overlay above modal_above must not disable pointer-events, got: {modal_style}"
+        );
+    }
+
+    #[component]
+    fn NativeNestedDrawerApp() -> Element {
+        rsx! {
+            div { style: "width: 600px; height: 600px;",
+                DrawerRoot {
+                    id: "nested-outer",
+                    default_open: true,
+                    direction: DrawerDirection::Bottom,
+                    DrawerPortal {
+                        DrawerOverlay { id: "outer-overlay" }
+                        DrawerContent {
+                            id: "outer-content",
+                            style: "height: 300px;",
+                            DrawerTitle { "Outer Drawer" }
+                            DrawerNestedRoot {
+                                id: "nested-inner",
+                                default_open: true,
+                                DrawerPortal {
+                                    DrawerContent {
+                                        id: "inner-content",
+                                        style: "height: 200px;",
+                                        DrawerTitle { "Inner Drawer" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_nested_drawer_emits_nested_drawers_css_var() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let harness = mount_native_scenario(NativeNestedDrawerApp);
+
+        assert_eq!(
+            harness.attr("#outer-content", "data-nested-open").as_deref(),
+            Some("")
+        );
+        let outer_style = harness.attr("#outer-content", "style").unwrap_or_default();
+        assert!(
+            outer_style.contains("--nested-drawers: 1;"),
+            "outer drawer should emit --nested-drawers: 1;, got: {outer_style}"
+        );
+
+        assert_eq!(
+            harness.attr("#inner-content", "data-nested").as_deref(),
+            Some("")
+        );
+        let inner_style = harness.attr("#inner-content", "style").unwrap_or_default();
+        assert!(
+            inner_style.contains("--nested-drawers: 0;"),
+            "inner drawer should emit --nested-drawers: 0;, got: {inner_style}"
+        );
+    }
 }

@@ -1,22 +1,42 @@
 use std::borrow::Cow;
+use std::rc::Rc;
 
 use dioxus::prelude::*;
-use dioxus::prelude::keyboard_types::{Key, NamedKey};
+use ui_sdk::kernel::KeyModifiers;
 use ui_sdk::resizable::{
-    PanelConstraints, ResizableDirection, ResizableKeyIntent, ResizableOrientation,
+    PanelSizes, ResizableDirection, ResizableKeyIntent, ResizableOrientation, ResizableSize,
 };
 
+use crate::agent::{
+    ActionDescriptor, AgentHints, AgentSurface, ComponentSnapshot, DispatchExecResult,
+    SnapshotValue, SurfaceMetaDefaults, use_agent_surface,
+};
+use crate::compat::resizable::{
+    push_resizable_group_compat_attrs, push_resizable_handle_compat_attrs,
+    push_resizable_panel_compat_attrs,
+};
 use crate::foundation::{
-    browser::pointer::{try_release_pointer_capture, try_set_pointer_capture},
+    browser::{
+        ResizeObserverBox, get_element_client_rect,
+        pointer::{try_release_pointer_capture, try_set_pointer_capture},
+        use_element_size_with_mount,
+    },
     compose::{
         MergePropsConfig, collect_user_attrs, merge_props, merge_props_with_config, push_attr_opt,
         push_event_handler,
     },
-    keyboard::is_ime_composing_key,
-    shared::{ScopeHandle, use_stable_id},
+    keyboard::{is_ime_composing_key, translate_nav_key},
+    shared::{ScopeHandle, use_direction_context, use_stable_id},
 };
 
-use super::runtime::{use_resizable_group_context, use_resizable_group_runtime};
+use super::runtime::{
+    DEFAULT_RESIZABLE_REM_SIZE_PX, OptionalResizableSize, ResizableGroupContext,
+    ResizableStorageHandle, use_resizable_group_context, use_resizable_group_runtime,
+};
+#[cfg(target_arch = "wasm32")]
+use super::runtime::hydrate_layout_wasm_local_storage;
+#[cfg(target_arch = "wasm32")]
+use ui_sdk::resizable::resizable_storage_key;
 
 #[derive(Clone, PartialEq, Props)]
 pub struct ResizablePanelGroupProps {
@@ -24,16 +44,22 @@ pub struct ResizablePanelGroupProps {
     pub id: Option<String>,
     #[props(default)]
     pub orientation: ResizableOrientation,
-    #[props(default)]
-    pub direction: ResizableDirection,
+    #[props(default, into)]
+    pub direction: Option<ResizableDirection>,
     #[props(default)]
     pub layout: Option<Vec<f64>>,
     #[props(default)]
     pub default_layout: Option<Vec<f64>>,
+    #[props(default, into)]
+    pub auto_save_id: Option<String>,
+    #[props(default)]
+    pub storage: Option<ResizableStorageHandle>,
     #[props(default)]
     pub on_layout_change: Option<EventHandler<Vec<f64>>>,
     #[props(default)]
     pub on_layout_commit: Option<EventHandler<Vec<f64>>>,
+    #[props(default)]
+    pub agent: Option<AgentHints>,
     #[props(default = false)]
     pub disabled: bool,
     #[props(default = 1.0)]
@@ -51,6 +77,31 @@ pub struct ResizablePanelGroupProps {
     pub children: Element,
 }
 
+fn build_resizable_snapshot(ctx: ResizableGroupContext) -> ComponentSnapshot {
+    let (layout, orientation, panel_ids) = ctx
+        .state
+        .try_peek()
+        .map(|s| {
+            (
+                s.layout().to_vec(),
+                s.orientation().as_str().to_owned(),
+                s.panel_ids().to_vec(),
+            )
+        })
+        .unwrap_or_else(|_| (Vec::new(), String::from("horizontal"), Vec::new()));
+
+    ComponentSnapshot::new()
+        .with_field(
+            "layout",
+            SnapshotValue::List(layout.into_iter().map(SnapshotValue::Float).collect()),
+        )
+        .with_field("orientation", SnapshotValue::Text(orientation))
+        .with_field(
+            "panel_ids",
+            SnapshotValue::List(panel_ids.into_iter().map(SnapshotValue::Text).collect()),
+        )
+}
+
 #[component]
 pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
     let ResizablePanelGroupProps {
@@ -59,8 +110,11 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
         direction,
         layout,
         default_layout,
+        auto_save_id,
+        storage,
         on_layout_change,
         on_layout_commit,
+        agent,
         disabled,
         step,
         large_step,
@@ -71,6 +125,7 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
         children,
     } = props;
 
+    let resolved_direction = use_direction_context(direction);
     let stable_id = use_stable_id(id.clone().map(Cow::Owned));
     let scope = ScopeHandle::root("resizable").child(stable_id.clone());
     let group_id = id.unwrap_or_else(|| scope.token());
@@ -79,16 +134,145 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
         scope,
         group_id.clone(),
         orientation,
-        direction,
+        resolved_direction,
         disabled,
         step,
         large_step,
         layout,
         default_layout,
+        auto_save_id.clone(),
+        storage,
         on_layout_change,
         on_layout_commit,
     );
     use_context_provider(|| ctx);
+
+    let mut mounted_rev = use_signal(|| 0u64);
+    let group_size_sig =
+        use_element_size_with_mount(&group_id, ResizeObserverBox::BorderBox, mounted_rev);
+
+    use_effect({
+        let group_id = group_id.clone();
+        move || {
+            let current_orientation = ctx.orientation();
+            let observed = *group_size_sig.read();
+            let panel_sum = ctx.measure_panel_sum_px();
+            let fallback_group = observed
+                .map(|sz| match current_orientation {
+                    ResizableOrientation::Horizontal => sz.width,
+                    ResizableOrientation::Vertical => sz.height,
+                })
+                .filter(|v| v.is_finite() && *v > 0.0)
+                .or_else(|| {
+                    get_element_client_rect(&group_id).and_then(|rect| {
+                        let v = match current_orientation {
+                            ResizableOrientation::Horizontal => rect.width,
+                            ResizableOrientation::Vertical => rect.height,
+                        };
+                        (v.is_finite() && v > 0.0).then_some(v)
+                    })
+                });
+            if let Some(space) = panel_sum.or(fallback_group) {
+                ctx.set_container_size_px(space);
+            }
+        }
+    });
+
+    #[cfg(target_arch = "wasm32")]
+    use_effect(use_reactive((&auto_save_id,), move |(save_id,)| {
+        let _ = mounted_rev();
+        if let Some(id_val) = save_id
+            && !ctx.has_custom_storage()
+        {
+            hydrate_layout_wasm_local_storage(ctx, resizable_storage_key(&id_val));
+        }
+    }));
+
+    let agent_label = group_id.clone();
+    use_agent_surface(
+        agent.as_ref(),
+        SurfaceMetaDefaults::new(),
+        || {
+            AgentSurface::new("resizable", agent_label)
+                .with_disabled(disabled)
+                .with_snapshot(build_resizable_snapshot(ctx))
+                .with_actions(vec![
+                    ActionDescriptor::new(
+                        "resize",
+                        "Resize panel group to a target percentage layout or resize a single panel",
+                        true,
+                    ),
+                    ActionDescriptor::new("collapse", "Collapse a collapsible panel by id", true),
+                    ActionDescriptor::new("expand", "Expand a collapsed panel by id", true),
+                ])
+        },
+        || {
+            Rc::new(move |dispatch| match dispatch.action.as_str() {
+                "resize" => {
+                    if let Some(SnapshotValue::List(items)) = dispatch.args.get("layout") {
+                        let mut next = Vec::with_capacity(items.len());
+                        for item in items {
+                            match item {
+                                SnapshotValue::Float(v) if v.is_finite() => next.push(*v),
+                                SnapshotValue::Int(n) => next.push(*n as f64),
+                                _ => {
+                                    return DispatchExecResult::ok().with_host_error(
+                                        "all elements of 'layout' must be finite numbers",
+                                    );
+                                }
+                            }
+                        }
+                        let _ = ctx.apply_imperative_layout(&next);
+                        DispatchExecResult::ok()
+                    } else if let Some(SnapshotValue::Text(panel_id)) =
+                        dispatch.args.get("panel_id")
+                    {
+                        let size = match dispatch.args.get("size") {
+                            Some(SnapshotValue::Float(v)) if v.is_finite() => {
+                                ResizableSize::Percent(*v)
+                            }
+                            Some(SnapshotValue::Int(n)) => ResizableSize::Percent(*n as f64),
+                            Some(SnapshotValue::Text(raw)) => match ResizableSize::parse(raw) {
+                                Some(parsed) => parsed,
+                                None => {
+                                    return DispatchExecResult::ok()
+                                        .with_host_error("invalid 'size' string");
+                                }
+                            },
+                            _ => {
+                                return DispatchExecResult::ok()
+                                    .with_host_error("missing or invalid 'size' argument");
+                            }
+                        };
+                        let _ = ctx.resize_panel_by_id(panel_id, size);
+                        DispatchExecResult::ok()
+                    } else {
+                        DispatchExecResult::ok()
+                            .with_host_error("expected 'layout' list or 'panel_id' + 'size'")
+                    }
+                }
+                "collapse" => {
+                    let Some(SnapshotValue::Text(panel_id)) = dispatch.args.get("panel_id") else {
+                        return DispatchExecResult::ok()
+                            .with_host_error("missing string argument 'panel_id'");
+                    };
+                    let _ = ctx.collapse_panel_by_id(panel_id);
+                    DispatchExecResult::ok()
+                }
+                "expand" => {
+                    let Some(SnapshotValue::Text(panel_id)) = dispatch.args.get("panel_id") else {
+                        return DispatchExecResult::ok()
+                            .with_host_error("missing string argument 'panel_id'");
+                    };
+                    let _ = ctx.expand_panel_by_id(panel_id);
+                    DispatchExecResult::ok()
+                }
+                other => DispatchExecResult::ok()
+                    .with_host_error(format!("unknown resizable action '{other}'")),
+            })
+        },
+        || Rc::new(move || build_resizable_snapshot(ctx)),
+    );
 
     let group_attrs = ctx.group_attrs();
     let flex_dir = match orientation {
@@ -102,7 +286,12 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
     let mut base = Vec::with_capacity(14);
     base.push(Attribute::new("id", group_id, None, false));
     base.push(Attribute::new("style", base_style, None, false));
-    base.push(Attribute::new("dir", direction.as_str(), None, false));
+    base.push(Attribute::new(
+        "dir",
+        resolved_direction.as_str(),
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "aria-orientation",
         group_attrs.aria_orientation(),
@@ -115,31 +304,15 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
         None,
         false,
     ));
-    base.push(Attribute::new(
-        "data-panel-group-direction",
-        group_attrs.data_panel_group_direction(),
-        None,
-        false,
-    ));
+    push_resizable_group_compat_attrs(&mut base, orientation);
     push_attr_opt(&mut base, "data-disabled", group_attrs.data_disabled());
     push_attr_opt(&mut base, "data-dragging", group_attrs.data_dragging());
 
     push_event_handler(
         &mut base,
         "onmounted",
-        Some(EventHandler::new(move |evt: MountedEvent| {
-            let mounted = evt.data();
-            spawn(async move {
-                if let Ok(rect) = mounted.get_client_rect().await {
-                    let size = match orientation {
-                        ResizableOrientation::Horizontal => rect.size.width,
-                        ResizableOrientation::Vertical => rect.size.height,
-                    };
-                    if size > 0.0 {
-                        ctx.set_container_size_px(size);
-                    }
-                }
-            });
+        Some(EventHandler::new(move |_evt: MountedEvent| {
+            mounted_rev += 1;
         })),
     );
     push_event_handler(
@@ -150,7 +323,8 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
                 return;
             }
             let coords = evt.data().client_coordinates();
-            ctx.update_drag(coords.x, coords.y, None);
+            let pid = Some(oxidase::dom::extract_pointer_id(&evt.data()));
+            ctx.update_drag(coords.x, coords.y, pid);
         })),
     );
     push_event_handler(
@@ -160,8 +334,10 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
             if !ctx.is_dragging() {
                 return;
             }
-            try_release_pointer_capture(Some(&evt), None, None);
-            ctx.end_drag(None);
+            let pid = Some(oxidase::dom::extract_pointer_id(&evt.data()));
+            let release_pid = ctx.active_drag_pointer_id().or(pid);
+            try_release_pointer_capture(Some(&evt), None, release_pid);
+            ctx.end_drag(pid);
         })),
     );
     push_event_handler(
@@ -171,8 +347,10 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
             if !ctx.is_dragging() {
                 return;
             }
-            try_release_pointer_capture(Some(&evt), None, None);
-            ctx.cancel_drag();
+            let pid = Some(oxidase::dom::extract_pointer_id(&evt.data()));
+            let release_pid = ctx.active_drag_pointer_id().or(pid);
+            try_release_pointer_capture(Some(&evt), None, release_pid);
+            ctx.end_drag(pid);
         })),
     );
 
@@ -182,7 +360,12 @@ pub fn ResizablePanelGroup(props: ResizablePanelGroupProps) -> Element {
         user,
         MergePropsConfig {
             invariant_attrs: &[],
-            bookkeeping_events: &["onpointermove", "onpointerup", "onpointercancel"],
+            bookkeeping_events: &[
+                "onmounted",
+                "onpointermove",
+                "onpointerup",
+                "onpointercancel",
+            ],
         },
     );
 
@@ -204,16 +387,16 @@ pub struct ResizablePanelProps {
     pub id: Option<String>,
     #[props(default)]
     pub order: Option<usize>,
-    #[props(default)]
-    pub default_size: Option<f64>,
-    #[props(default = 0.0)]
-    pub min_size: f64,
-    #[props(default = 100.0)]
-    pub max_size: f64,
+    #[props(default, into)]
+    pub default_size: OptionalResizableSize,
+    #[props(default = ResizableSize::Percent(0.0), into)]
+    pub min_size: ResizableSize,
+    #[props(default = ResizableSize::Percent(100.0), into)]
+    pub max_size: ResizableSize,
     #[props(default = false)]
     pub collapsible: bool,
-    #[props(default = 0.0)]
-    pub collapsed_size: f64,
+    #[props(default = ResizableSize::Percent(0.0), into)]
+    pub collapsed_size: ResizableSize,
     #[props(default)]
     pub on_collapse: Option<EventHandler<()>>,
     #[props(default)]
@@ -256,20 +439,20 @@ pub fn ResizablePanel(props: ResizablePanelProps) -> Element {
     let stable_id = use_stable_id(id.clone().map(Cow::Owned));
     let panel_id = id.unwrap_or_else(|| format!("{stable_id}-panel"));
 
-    let mut constraints = PanelConstraints::new()
-        .with_min(min_size)
-        .with_max(max_size)
+    let mut panel_sizes = PanelSizes::new()
+        .with_min_size(min_size)
+        .with_max_size(max_size)
         .with_collapsible(collapsible)
-        .with_collapsed(collapsed_size);
-    if let Some(initial) = default_size {
-        constraints = constraints.with_initial(initial);
+        .with_collapsed_size(collapsed_size);
+    if let Some(initial) = default_size.into_option() {
+        panel_sizes = panel_sizes.with_default_size(initial);
     }
 
     ctx.register_panel(
         panel_id.clone(),
         order,
         mount_seq,
-        constraints,
+        panel_sizes,
         on_collapse,
         on_expand,
         on_resize,
@@ -281,10 +464,13 @@ pub fn ResizablePanel(props: ResizablePanelProps) -> Element {
     });
 
     let panel_attrs = ctx.panel_attrs(&panel_id);
-    let size = panel_attrs
-        .as_ref()
-        .map(|a| a.data_panel_size())
-        .or(default_size)
+    let size = ctx
+        .panel_size(&panel_id)
+        .or_else(|| {
+            default_size.into_option().and_then(|s| {
+                s.to_percent(ctx.container_size_px(), DEFAULT_RESIZABLE_REM_SIZE_PX)
+            })
+        })
         .unwrap_or(0.0);
     let orientation_str = panel_attrs
         .as_ref()
@@ -293,7 +479,7 @@ pub fn ResizablePanel(props: ResizablePanelProps) -> Element {
     let collapsed = panel_attrs.as_ref().and_then(|a| a.data_collapsed());
     let inert = panel_attrs.as_ref().is_some_and(|a| a.inert());
 
-    let base_style = format!("flex: 0 0 {size}%; min-width: 0; min-height: 0;");
+    let base_style = format!("flex: 0 1 {size}%; min-width: 0; min-height: 0;");
 
     let mut base = Vec::with_capacity(8);
     base.push(Attribute::new("id", panel_id, None, false));
@@ -304,12 +490,7 @@ pub fn ResizablePanel(props: ResizablePanelProps) -> Element {
         None,
         false,
     ));
-    base.push(Attribute::new(
-        "data-panel-size",
-        format!("{size:.2}"),
-        None,
-        false,
-    ));
+    push_resizable_panel_compat_attrs(&mut base, size);
     push_attr_opt(&mut base, "data-collapsed", collapsed);
     if inert {
         base.push(Attribute::new("inert", true, None, false));
@@ -334,6 +515,8 @@ pub fn ResizablePanel(props: ResizablePanelProps) -> Element {
 pub struct ResizableHandleProps {
     #[props(default, into)]
     pub id: Option<String>,
+    #[props(default)]
+    pub order: Option<usize>,
     #[props(default = false)]
     pub disabled: bool,
     #[props(default)]
@@ -354,6 +537,7 @@ pub struct ResizableHandleProps {
 pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
     let ResizableHandleProps {
         id,
+        order,
         disabled,
         on_dragging,
         class,
@@ -368,7 +552,7 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
     let stable_id = use_stable_id(id.clone().map(Cow::Owned));
     let handle_id = id.unwrap_or_else(|| format!("{stable_id}-handle"));
 
-    ctx.register_handle(handle_id.clone(), mount_seq, disabled, on_dragging);
+    ctx.register_handle(handle_id.clone(), order, mount_seq, disabled, on_dragging);
 
     let handle_id_for_drop = handle_id.clone();
     use_drop(move || {
@@ -376,24 +560,24 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
     });
 
     let handle_attrs = ctx.handle_attrs(&handle_id);
+    let interaction_state = ctx.handle_interaction_state(&handle_id);
     let orientation = ctx.orientation();
     let effective_disabled = disabled || ctx.is_disabled();
 
-    let mut base = Vec::with_capacity(20);
+    let mut base = Vec::with_capacity(22);
     base.push(Attribute::new("id", handle_id.clone(), None, false));
+    base.push(Attribute::new(
+        "style",
+        "flex: none; touch-action: none; user-select: none;",
+        None,
+        false,
+    ));
     base.push(Attribute::new(
         "role",
         handle_attrs.as_ref().map(|a| a.role()).unwrap_or("separator"),
         None,
         false,
     ));
-    let tabindex = handle_attrs
-        .as_ref()
-        .map(|a| a.tabindex())
-        .unwrap_or_else(|| (!effective_disabled).then_some(0));
-    if let Some(ti) = tabindex {
-        base.push(Attribute::new("tabindex", ti.to_string(), None, false));
-    }
     base.push(Attribute::new(
         "aria-orientation",
         handle_attrs
@@ -413,6 +597,9 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
         false,
     ));
     if let Some(ref attrs) = handle_attrs {
+        if let Some(ti) = attrs.tabindex() {
+            base.push(Attribute::new("tabindex", ti.to_string(), None, false));
+        }
         base.push(Attribute::new(
             "aria-valuenow",
             attrs.aria_valuenow().to_string(),
@@ -439,12 +626,7 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
         ));
         push_attr_opt(&mut base, "aria-disabled", attrs.aria_disabled());
         push_attr_opt(&mut base, "data-disabled", attrs.data_disabled());
-        base.push(Attribute::new(
-            "data-resize-handle-state",
-            attrs.data_resize_handle_state(),
-            None,
-            false,
-        ));
+        push_resizable_handle_compat_attrs(&mut base, interaction_state);
         push_attr_opt(&mut base, "data-dragging", attrs.data_dragging());
         push_attr_opt(&mut base, "data-hovering", attrs.data_hovering());
     } else {
@@ -452,12 +634,7 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
             base.push(Attribute::new("aria-disabled", "true", None, false));
             base.push(Attribute::new("data-disabled", "", None, false));
         }
-        base.push(Attribute::new(
-            "data-resize-handle-state",
-            "inactive",
-            None,
-            false,
-        ));
+        push_resizable_handle_compat_attrs(&mut base, interaction_state);
     }
 
     {
@@ -477,8 +654,10 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
                 }
                 evt.prevent_default();
                 let coords = evt.data().client_coordinates();
-                let pid = try_set_pointer_capture(&evt.data(), None);
-                let _ = ctx.start_drag(&hid, coords.x, coords.y, pid);
+                let extracted_pid = oxidase::dom::extract_pointer_id(&evt.data());
+                let pid = try_set_pointer_capture(&evt.data(), None).or(Some(extracted_pid));
+                let is_touch = evt.pointer_type() == "touch";
+                let _ = ctx.start_drag_with_touch(&hid, coords.x, coords.y, pid, is_touch);
             })),
         );
     }
@@ -526,22 +705,21 @@ pub fn ResizableHandle(props: ResizableHandleProps) -> Element {
                 if is_ime_composing_key(&evt) {
                     return;
                 }
-                let intent = match evt.key() {
-                    Key::Named(NamedKey::ArrowLeft) => Some(ResizableKeyIntent::ArrowLeft),
-                    Key::Named(NamedKey::ArrowRight) => Some(ResizableKeyIntent::ArrowRight),
-                    Key::Named(NamedKey::ArrowUp) => Some(ResizableKeyIntent::ArrowUp),
-                    Key::Named(NamedKey::ArrowDown) => Some(ResizableKeyIntent::ArrowDown),
-                    Key::Named(NamedKey::Home) => Some(ResizableKeyIntent::Home),
-                    Key::Named(NamedKey::End) => Some(ResizableKeyIntent::End),
-                    Key::Named(NamedKey::Enter) => Some(ResizableKeyIntent::Enter),
-                    Key::Named(NamedKey::Escape) => Some(ResizableKeyIntent::Escape),
-                    _ => None,
+                let Some(nav_key) = translate_nav_key(&evt.key()) else {
+                    return;
                 };
-                if let Some(intent) = intent {
-                    let shift = evt.modifiers().contains(Modifiers::SHIFT);
-                    if ctx.handle_keydown(&hid, intent, shift) {
-                        evt.prevent_default();
-                    }
+                let raw_mods = evt.modifiers();
+                let mods = KeyModifiers {
+                    shift: raw_mods.contains(Modifiers::SHIFT),
+                    ctrl: raw_mods.contains(Modifiers::CONTROL),
+                    alt: raw_mods.contains(Modifiers::ALT),
+                    meta: raw_mods.contains(Modifiers::META),
+                };
+                let Some(intent) = ResizableKeyIntent::from_nav_key(nav_key.into(), mods) else {
+                    return;
+                };
+                if ctx.handle_keydown(&hid, intent, mods.shift) {
+                    evt.prevent_default();
                 }
             })),
         );

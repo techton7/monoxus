@@ -286,8 +286,8 @@ fn api_schema_matches_monoxus_source() {
     let docs = all_component_docs();
     assert_eq!(
         docs.len(),
-        45,
-        "expected all 45 public monoxus primitives to be documented in api_schema"
+        48,
+        "expected all 48 public monoxus primitives to be documented in api_schema"
     );
 
     let mut all_undocumented_parts = Vec::new();

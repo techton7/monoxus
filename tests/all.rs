@@ -72,7 +72,6 @@ mod foundation_phase_3_7_handoff;
 mod hover_card_test;
 mod label_test;
 mod menubar_test;
-mod message_scroller_test;
 mod meter_test;
 mod namespace_api_test;
 mod navigation_menu_test;
@@ -83,7 +82,6 @@ mod pin_input_test;
 mod popover_test;
 mod portal_parity_test;
 mod progress_test;
-mod questionnaire_test;
 mod range_calendar_test;
 mod rating_group_test;
 mod resizable_test;
@@ -154,7 +152,6 @@ fn all_test_files_are_included() {
         "hover_card_test.rs",
         "label_test.rs",
         "menubar_test.rs",
-        "message_scroller_test.rs",
         "meter_test.rs",
         "namespace_api_test.rs",
         "navigation_menu_test.rs",
@@ -174,7 +171,6 @@ fn all_test_files_are_included() {
         "popover_test.rs",
         "portal_parity_test.rs",
         "progress_test.rs",
-        "questionnaire_test.rs",
         "range_calendar_test.rs",
         "rating_group_test.rs",
         "resizable_test.rs",
@@ -280,14 +276,12 @@ fn all_primitives_have_gui_test_manifests() {
         "hover_card",
         "label",
         "menubar",
-        "message_scroller",
         "meter",
         "navigation_menu",
         "pagination",
         "pin_input",
         "popover",
         "progress",
-        "questionnaire",
         "radio_group",
         "range_calendar",
         "rating_group",
@@ -311,8 +305,8 @@ fn all_primitives_have_gui_test_manifests() {
     let expected_primitives: BTreeSet<_> = PRIMITIVES.iter().map(PathBuf::from).collect();
     assert_eq!(
         expected_primitives.len(),
-        50,
-        "the primitive coverage guard must enumerate all 50 standalone primitives"
+        48,
+        "the primitive coverage guard must enumerate all 48 standalone primitives"
     );
 
     let src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");

@@ -2,8 +2,9 @@ use dioxus::prelude::*;
 use monoxus::carousel::{
     CAROUSEL_PARTS, CarouselApi, CarouselContent, CarouselIndicator, CarouselIndicatorGroup,
     CarouselItem, CarouselKeyIntent, CarouselNext, CarouselOptions, CarouselOrientation,
-    CarouselPart, CarouselPrevious, CarouselRelationships, CarouselRoot, CarouselState,
-    CarouselViewport, track_translate_percent, try_use_carousel, use_carousel,
+    CarouselPart, CarouselPauseCause, CarouselPlayToggle, CarouselPrevious, CarouselRelationships,
+    CarouselRoot, CarouselSlidesPerMove, CarouselState, CarouselViewport, track_translate_percent,
+    try_use_carousel, use_carousel,
 };
 use monoxus::foundation::shared::{Direction, ScopeHandle};
 
@@ -154,7 +155,7 @@ fn test_carousel_vdom_mounts_auto_registration_and_as_child() {
 mod native_tests {
     use super::*;
     use common::native_fixture::*;
-    use keyboard_types::{Code, Key, NamedKey};
+    use keyboard_types::{Code, Key, Modifiers, NamedKey};
 
     #[component]
     fn NativeHorizontalCarouselApp() -> Element {
@@ -257,8 +258,17 @@ mod native_tests {
             Some("")
         );
         assert_eq!(harness.attr("#car-slide-1", "data-active"), None);
-        assert!(harness.attr("#car-prev", "disabled").is_some());
+        assert!(harness.attr("#car-prev", "disabled").is_none());
+        assert_eq!(
+            harness.attr("#car-prev", "aria-disabled").as_deref(),
+            Some("true")
+        );
+        assert_eq!(
+            harness.attr("#car-prev", "data-disabled").as_deref(),
+            Some("")
+        );
         assert!(harness.attr("#car-next", "disabled").is_none());
+        assert_eq!(harness.attr("#car-next", "aria-disabled"), None);
         let style0 = harness.attr("#car-content", "style").unwrap_or_default();
         assert!(
             style0.contains("translate3d(0%, 0%, 0)"),
@@ -279,14 +289,15 @@ mod native_tests {
             harness.attr("#car-slide-1", "data-active").as_deref(),
             Some("")
         );
-        assert!(harness.attr("#car-prev", "disabled").is_none());
+        assert_eq!(harness.attr("#car-prev", "aria-disabled"), None);
+        assert_eq!(harness.attr("#car-prev", "data-disabled"), None);
         let style1 = harness.attr("#car-content", "style").unwrap_or_default();
         assert!(
             style1.contains("translate3d(-100%, 0%, 0)"),
             "expected translate3d(-100%, 0%, 0), got: {style1}"
         );
 
-        // Click indicator 2 -> index 2 (boundary end -> Next disabled).
+        // Click indicator 2 -> index 2 (boundary end -> Next aria-disabled, no native disabled).
         click_and_pump(&mut harness, "#car-ind-2");
         assert_eq!(
             harness.attr("#car-status", "data-snap").as_deref(),
@@ -296,11 +307,26 @@ mod native_tests {
             harness.attr("#car-status", "data-selected-log").as_deref(),
             Some("1,2")
         );
-        assert!(harness.attr("#car-next", "disabled").is_some());
+        assert!(harness.attr("#car-next", "disabled").is_none());
+        assert_eq!(
+            harness.attr("#car-next", "aria-disabled").as_deref(),
+            Some("true")
+        );
+        assert_eq!(
+            harness.attr("#car-next", "data-disabled").as_deref(),
+            Some("")
+        );
         let style2 = harness.attr("#car-content", "style").unwrap_or_default();
         assert!(
             style2.contains("translate3d(-200%, 0%, 0)"),
             "expected translate3d(-200%, 0%, 0), got: {style2}"
+        );
+
+        // Clicking aria-disabled Next is a no-op.
+        click_and_pump(&mut harness, "#car-next");
+        assert_eq!(
+            harness.attr("#car-status", "data-snap").as_deref(),
+            Some("2:3:true:false:3")
         );
 
         // Click Prev -> index 1.
@@ -498,6 +524,313 @@ mod native_tests {
         assert_eq!(
             harness.attr("#dyn-status", "data-active").as_deref(),
             Some("2")
+        );
+    }
+
+    #[component]
+    fn NativePlayToggleAndPauseApp() -> Element {
+        let mut api_sig = use_signal(|| None::<CarouselApi>);
+        rsx! {
+            div { style: "width: 400px; padding: 16px;",
+                button {
+                    id: "pause-hover-on",
+                    style: "width: 60px; height: 28px;",
+                    onclick: move |_| {
+                        if let Some(api) = api_sig() {
+                            api.add_pause_cause(CarouselPauseCause::Hover);
+                        }
+                    },
+                    "Pause"
+                }
+                button {
+                    id: "pause-hover-off",
+                    style: "width: 60px; height: 28px;",
+                    onclick: move |_| {
+                        if let Some(api) = api_sig() {
+                            api.remove_pause_cause(CarouselPauseCause::Hover);
+                        }
+                    },
+                    "Resume"
+                }
+                CarouselRoot {
+                    id: "play-root",
+                    opts: CarouselOptions::new().with_autoplay(true).with_interval_ms(60_000),
+                    set_api: move |api: CarouselApi| api_sig.set(Some(api)),
+                    CarouselContent {
+                        CarouselItem { style: "width: 300px; height: 40px;", "S1" }
+                        CarouselItem { style: "width: 300px; height: 40px;", "S2" }
+                    }
+                    CarouselPlayToggle {
+                        id: "play-toggle",
+                        style: "width: 80px; height: 28px;",
+                        "Toggle"
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_carousel_play_toggle_and_pause_states() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativePlayToggleAndPauseApp);
+
+        assert_eq!(
+            harness.attr("#play-root", "data-playing").as_deref(),
+            Some("")
+        );
+        assert_eq!(harness.attr("#play-root", "data-paused"), None);
+        assert_eq!(
+            harness.attr("#play-toggle", "data-playing").as_deref(),
+            Some("")
+        );
+        assert_eq!(harness.attr("#play-toggle", "data-paused"), None);
+        assert_eq!(
+            harness.attr("#play-toggle", "type").as_deref(),
+            Some("button")
+        );
+
+        // Add Hover pause cause -> data-paused appears while data-playing remains set.
+        click_and_pump(&mut harness, "#pause-hover-on");
+        assert_eq!(
+            harness.attr("#play-root", "data-playing").as_deref(),
+            Some("")
+        );
+        assert_eq!(
+            harness.attr("#play-root", "data-paused").as_deref(),
+            Some("")
+        );
+        assert_eq!(
+            harness.attr("#play-toggle", "data-paused").as_deref(),
+            Some("")
+        );
+
+        // Remove Hover pause cause -> data-paused clears.
+        click_and_pump(&mut harness, "#pause-hover-off");
+        assert_eq!(harness.attr("#play-root", "data-paused"), None);
+        assert_eq!(harness.attr("#play-toggle", "data-paused"), None);
+
+        // Clicking CarouselPlayToggle toggles playing off (and focusin does not double-toggle).
+        click_and_pump(&mut harness, "#play-toggle");
+        assert_eq!(harness.attr("#play-root", "data-playing"), None);
+        assert_eq!(harness.attr("#play-toggle", "data-playing"), None);
+
+        // Clicking CarouselPlayToggle again toggles playing back on.
+        click_and_pump(&mut harness, "#play-toggle");
+        assert_eq!(
+            harness.attr("#play-root", "data-playing").as_deref(),
+            Some("")
+        );
+        assert_eq!(
+            harness.attr("#play-toggle", "data-playing").as_deref(),
+            Some("")
+        );
+    }
+
+    #[component]
+    fn NativeMultiSlideIndicatorNavApp() -> Element {
+        let mut active = use_signal(|| 0usize);
+        rsx! {
+            div { style: "width: 400px; padding: 16px;",
+                div { id: "multi-status", "data-active": "{active}" }
+                CarouselRoot {
+                    id: "multi-root",
+                    opts: CarouselOptions::new()
+                        .with_slides_per_move(CarouselSlidesPerMove::Count(2)),
+                    on_select: move |idx: usize| active.set(idx),
+                    CarouselContent {
+                        id: "multi-content",
+                        CarouselItem { id: "multi-s0", style: "width: 150px; height: 40px;", "S0" }
+                        CarouselItem { id: "multi-s1", style: "width: 150px; height: 40px;", "S1" }
+                        CarouselItem { id: "multi-s2", style: "width: 150px; height: 40px;", "S2" }
+                        CarouselItem { id: "multi-s3", style: "width: 150px; height: 40px;", "S3" }
+                    }
+                    CarouselIndicatorGroup {
+                        id: "multi-group",
+                        style: "display: flex; gap: 4px;",
+                        CarouselIndicator { id: "multi-ind-0", index: 0, style: "width: 24px; height: 24px;", "P1" }
+                        CarouselIndicator { id: "multi-ind-1", index: 1, style: "width: 24px; height: 24px;", "P2" }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_carousel_indicator_keyboard_and_multi_slide_controls() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativeMultiSlideIndicatorNavApp);
+
+        // Multi-slide aria-controls lists both slides for each page.
+        let controls0 = harness.attr("#multi-ind-0", "aria-controls").unwrap_or_default();
+        assert_eq!(
+            controls0.split_whitespace().count(),
+            2,
+            "expected 2 slide IDs in page 0 aria-controls, got: {controls0}"
+        );
+        assert!(controls0.contains("slide-0") && controls0.contains("slide-1"));
+
+        let controls1 = harness.attr("#multi-ind-1", "aria-controls").unwrap_or_default();
+        assert_eq!(
+            controls1.split_whitespace().count(),
+            2,
+            "expected 2 slide IDs in page 1 aria-controls, got: {controls1}"
+        );
+        assert!(controls1.contains("slide-2") && controls1.contains("slide-3"));
+
+        // Page 0 has slides 0 and 1 in view; slides 2 and 3 hidden/inert.
+        assert_eq!(harness.attr("#multi-s0", "data-in-view").as_deref(), Some(""));
+        assert_eq!(harness.attr("#multi-s1", "data-in-view").as_deref(), Some(""));
+        assert_eq!(harness.attr("#multi-s2", "aria-hidden").as_deref(), Some("true"));
+
+        // Focus indicator 0 and press ArrowRight -> page 1 (-200% translate3d).
+        click_and_pump(&mut harness, "#multi-ind-0");
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        assert_eq!(
+            harness.attr("#multi-status", "data-active").as_deref(),
+            Some("1")
+        );
+        let style1 = harness.attr("#multi-content", "style").unwrap_or_default();
+        assert!(
+            style1.contains("translate3d(-200%, 0%, 0)"),
+            "expected -200% for slides_per_move=2 page 1, got: {style1}"
+        );
+        assert_eq!(harness.attr("#multi-s2", "data-in-view").as_deref(), Some(""));
+        assert_eq!(harness.attr("#multi-s3", "data-in-view").as_deref(), Some(""));
+
+        // Indicator navigation always wraps even when loop_slides = false.
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        assert_eq!(
+            harness.attr("#multi-status", "data-active").as_deref(),
+            Some("0")
+        );
+    }
+
+    #[component]
+    fn NativeDisabledStyleStrippingApp() -> Element {
+        rsx! {
+            div { style: "width: 400px; padding: 16px;",
+                CarouselRoot {
+                    id: "dis-root",
+                    disabled: true,
+                    CarouselViewport {
+                        id: "dis-vp",
+                        CarouselContent {
+                            id: "dis-content",
+                            CarouselItem { id: "dis-s0", "Slide 1" }
+                            CarouselItem { id: "dis-s1", "Slide 2" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_carousel_disabled_strips_inline_styles_and_aria() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let harness = mount_native_scenario(NativeDisabledStyleStrippingApp);
+
+        assert_eq!(
+            harness.attr("#dis-root", "data-disabled").as_deref(),
+            Some("")
+        );
+        assert_eq!(harness.attr("#dis-root", "role"), None);
+
+        let vp_style = harness.attr("#dis-vp", "style").unwrap_or_default();
+        assert!(
+            !vp_style.contains("overflow: hidden"),
+            "expected overflow: hidden stripped when disabled, got: {vp_style}"
+        );
+
+        let content_style = harness.attr("#dis-content", "style").unwrap_or_default();
+        assert!(
+            !content_style.contains("translate3d") && !content_style.contains("display: flex"),
+            "expected track inline styles stripped when disabled, got: {content_style}"
+        );
+
+        assert_eq!(harness.attr("#dis-s0", "role"), None);
+        assert_eq!(harness.attr("#dis-s0", "aria-label"), None);
+    }
+
+    #[component]
+    fn NativeModifierAndRtlCarouselApp() -> Element {
+        let mut ltr_idx = use_signal(|| 0usize);
+        let mut rtl_idx = use_signal(|| 0usize);
+        rsx! {
+            div { style: "width: 400px; padding: 16px;",
+                div { id: "mod-status", "data-idx": "{ltr_idx}" }
+                CarouselRoot {
+                    id: "mod-root",
+                    tabindex: "0",
+                    on_select: move |idx: usize| ltr_idx.set(idx),
+                    CarouselContent {
+                        id: "mod-content",
+                        CarouselItem { style: "width: 300px; height: 40px;", "L1" }
+                        CarouselItem { style: "width: 300px; height: 40px;", "L2" }
+                    }
+                }
+
+                div { id: "rtl-status", "data-idx": "{rtl_idx}" }
+                CarouselRoot {
+                    id: "rtl-root",
+                    tabindex: "0",
+                    dir: Direction::Rtl,
+                    on_select: move |idx: usize| rtl_idx.set(idx),
+                    CarouselContent {
+                        id: "rtl-content",
+                        CarouselItem { style: "width: 300px; height: 40px;", "R1" }
+                        CarouselItem { style: "width: 300px; height: 40px;", "R2" }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_carousel_modifier_ignored_and_rtl_keys_transform() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativeModifierAndRtlCarouselApp);
+
+        // Focus LTR carousel and send Alt+ArrowRight -> ignored.
+        click_and_pump(&mut harness, "#mod-root");
+        send_key_and_pump_with(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+            Modifiers::ALT,
+        );
+        assert_eq!(
+            harness.attr("#mod-status", "data-idx").as_deref(),
+            Some("0")
+        );
+
+        // Plain ArrowRight advances to 1.
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        assert_eq!(
+            harness.attr("#mod-status", "data-idx").as_deref(),
+            Some("1")
+        );
+
+        // Focus RTL carousel: ArrowLeft moves to next (index 1) with +100% translate3d.
+        click_and_pump(&mut harness, "#rtl-root");
+        assert_eq!(harness.attr("#rtl-root", "dir").as_deref(), Some("rtl"));
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowLeft), Code::ArrowLeft);
+        assert_eq!(
+            harness.attr("#rtl-status", "data-idx").as_deref(),
+            Some("1")
+        );
+        let rtl_style = harness.attr("#rtl-content", "style").unwrap_or_default();
+        assert!(
+            rtl_style.contains("translate3d(100%, 0%, 0)"),
+            "expected RTL translate3d(100%, 0%, 0), got: {rtl_style}"
+        );
+
+        // ArrowRight moves back to previous (index 0) in RTL.
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::ArrowRight), Code::ArrowRight);
+        assert_eq!(
+            harness.attr("#rtl-status", "data-idx").as_deref(),
+            Some("0")
         );
     }
 }

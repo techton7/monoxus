@@ -1,10 +1,14 @@
 use dioxus::prelude::*;
 use monoxus::foundation::shared::ScopeHandle;
 use monoxus::resizable::{
-    self, PanelConstraints, ResizableDirection, ResizableHandle, ResizableKeyIntent,
-    ResizableLayoutChangeReason, ResizableOrientation, ResizablePanel, ResizablePanelGroup,
-    ResizableState, use_resizable_group_context,
+    self, MemoryResizableStorage, PanelConstraints, ResizableDirection, ResizableHandle,
+    ResizableKeyIntent, ResizableLayoutChangeReason, ResizableOrientation, ResizablePanel,
+    ResizablePanelGroup, ResizableSize, ResizableState, ResizableStorage, ResizableStorageHandle,
+    resizable_storage_key, use_resizable_group_context,
 };
+
+#[cfg(feature = "native")]
+use crate::common;
 
 #[component]
 fn ResizableOrientationProbe() -> Element {
@@ -104,7 +108,6 @@ fn resizable_state_and_aria_contract() {
     let group_attrs = state.group_attrs();
     assert_eq!(group_attrs.aria_orientation(), "horizontal");
     assert_eq!(group_attrs.data_orientation(), "horizontal");
-    assert_eq!(group_attrs.data_panel_group_direction(), "horizontal");
 
     let handle_attrs = state.handle_attrs(0).expect("handle 0 attrs");
     assert_eq!(handle_attrs.role(), "separator");
@@ -112,7 +115,7 @@ fn resizable_state_and_aria_contract() {
     assert_eq!(handle_attrs.aria_orientation(), "vertical");
     assert_eq!(handle_attrs.aria_controls(), "p1");
     assert_eq!(handle_attrs.aria_valuenow(), 40);
-    assert_eq!(handle_attrs.data_resize_handle_state(), "inactive");
+    assert_eq!(state.handle_interaction_state(0).as_str(), "inactive");
 
     let step_reason = state.handle_key(0, ResizableKeyIntent::ArrowRight, false);
     assert_eq!(step_reason, Some(ResizableLayoutChangeReason::StepKey));
@@ -126,4 +129,373 @@ fn resizable_state_and_aria_contract() {
     let expand_reason = state.handle_key(0, ResizableKeyIntent::Enter, false);
     assert_eq!(expand_reason, Some(ResizableLayoutChangeReason::Collapse));
     assert!(!state.is_panel_collapsed(0));
+}
+
+#[cfg(feature = "native")]
+mod native_tests {
+    use super::*;
+    use common::native_fixture::*;
+    use keyboard_types::{Code, Key, Modifiers, NamedKey};
+
+    #[component]
+    fn NativeKeyboardResizableApp() -> Element {
+        let mut commit_count = use_signal(|| 0usize);
+        let mut last_committed = use_signal(String::new);
+
+        rsx! {
+            div { style: "width: 500px; height: 200px;",
+                div {
+                    id: "rg-status",
+                    "data-commits": "{commit_count}",
+                    "data-last-committed": "{last_committed}",
+                }
+                ResizablePanelGroup {
+                    id: "rg-group",
+                    orientation: ResizableOrientation::Horizontal,
+                    step: 5.0,
+                    large_step: 15.0,
+                    default_layout: Some(vec![40.0, 60.0]),
+                    on_layout_commit: move |layout: Vec<f64>| {
+                        commit_count += 1;
+                        let formatted = layout
+                            .iter()
+                            .map(|v| format!("{v:.0}"))
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        last_committed.set(formatted);
+                    },
+                    ResizablePanel {
+                        id: "rg-panel-a",
+                        order: Some(0),
+                        default_size: Some(40.0),
+                        min_size: 20.0,
+                        max_size: 80.0,
+                        collapsible: true,
+                        collapsed_size: 0.0,
+                        div { "Panel A" }
+                    }
+                    ResizableHandle {
+                        id: "rg-handle-0",
+                        style: "width: 8px; height: 200px;",
+                    }
+                    ResizablePanel {
+                        id: "rg-panel-b",
+                        order: Some(1),
+                        default_size: Some(60.0),
+                        min_size: 20.0,
+                        div { "Panel B" }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_resizable_flex_aria_compat_and_keyboard() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativeKeyboardResizableApp);
+
+        // Group ARIA + compat attrs (`DEC-B5-03`, `REM-04(d)`).
+        assert_eq!(
+            harness.attr("#rg-group", "aria-orientation").as_deref(),
+            Some("horizontal")
+        );
+        assert_eq!(
+            harness.attr("#rg-group", "data-orientation").as_deref(),
+            Some("horizontal")
+        );
+        assert_eq!(
+            harness
+                .attr("#rg-group", "data-panel-group-direction")
+                .as_deref(),
+            Some("horizontal")
+        );
+
+        // Panel initial `flex: 0 1 {size}%` (`REM-04(e)`) and compat `data-panel-size`.
+        let panel_a_style = harness.attr("#rg-panel-a", "style").unwrap_or_default();
+        assert!(
+            panel_a_style.contains("flex: 0 1 40%"),
+            "expected flex: 0 1 40%, got: {panel_a_style}"
+        );
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("40")
+        );
+        let panel_b_style = harness.attr("#rg-panel-b", "style").unwrap_or_default();
+        assert!(
+            panel_b_style.contains("flex: 0 1 60%"),
+            "expected flex: 0 1 60%, got: {panel_b_style}"
+        );
+        assert_eq!(
+            harness.attr("#rg-panel-b", "data-panel-size").as_deref(),
+            Some("60")
+        );
+
+        // Handle perpendicular `aria-orientation`, compat `data-resize-handle-state`, and base styles.
+        assert_eq!(
+            harness.attr("#rg-handle-0", "role").as_deref(),
+            Some("separator")
+        );
+        assert_eq!(
+            harness.attr("#rg-handle-0", "aria-orientation").as_deref(),
+            Some("vertical")
+        );
+        assert_eq!(
+            harness.attr("#rg-handle-0", "aria-valuenow").as_deref(),
+            Some("40")
+        );
+        assert_eq!(
+            harness.attr("#rg-handle-0", "tabindex").as_deref(),
+            Some("0")
+        );
+        assert_eq!(
+            harness
+                .attr("#rg-handle-0", "data-resize-handle-state")
+                .as_deref(),
+            Some("inactive")
+        );
+        let handle_style = harness.attr("#rg-handle-0", "style").unwrap_or_default();
+        assert!(
+            handle_style.contains("flex: none")
+                && handle_style.contains("touch-action: none")
+                && handle_style.contains("user-select: none"),
+            "expected handle base styles, got: {handle_style}"
+        );
+
+        // Focus handle and step with ArrowRight (+5) -> 45.
+        focus_node(&mut harness, "#rg-handle-0");
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("45")
+        );
+        assert_eq!(
+            harness.attr("#rg-handle-0", "aria-valuenow").as_deref(),
+            Some("45")
+        );
+
+        // Shift+ArrowRight (+15) -> 60.
+        send_key_and_pump_with(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+            Modifiers::SHIFT,
+        );
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("60")
+        );
+
+        // Alt+ArrowRight must be ignored (layout stays 60).
+        send_key_and_pump_with(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+            Modifiers::ALT,
+        );
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("60")
+        );
+
+        // End -> max (80).
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::End), Code::End);
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("80")
+        );
+
+        // Home -> lowest (collapsed 0).
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::Home), Code::Home);
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("0")
+        );
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-collapsed").as_deref(),
+            Some("")
+        );
+
+        // Enter expands back to remembered expanded size (80).
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
+        assert_eq!(harness.attr("#rg-panel-a", "data-collapsed"), None);
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-panel-size").as_deref(),
+            Some("80")
+        );
+
+        // Enter again collapses panel A.
+        send_key_and_pump(&mut harness, Key::Named(NamedKey::Enter), Code::Enter);
+        assert_eq!(
+            harness.attr("#rg-panel-a", "data-collapsed").as_deref(),
+            Some("")
+        );
+    }
+
+    #[component]
+    fn NativeControlledRejectionApp() -> Element {
+        let mut proposed_log = use_signal(String::new);
+
+        rsx! {
+            div { style: "width: 500px; height: 200px;",
+                div {
+                    id: "ctrl-status",
+                    "data-proposed": "{proposed_log}",
+                }
+                ResizablePanelGroup {
+                    id: "ctrl-group",
+                    step: 5.0,
+                    layout: Some(vec![40.0, 60.0]),
+                    on_layout_change: move |next: Vec<f64>| {
+                        // Intentionally reject by not updating `layout` prop.
+                        let formatted = next
+                            .iter()
+                            .map(|v| format!("{v:.0}"))
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        proposed_log.set(formatted);
+                    },
+                    ResizablePanel { id: "ctrl-a", order: Some(0), "A" }
+                    ResizableHandle { id: "ctrl-handle", style: "width: 8px; height: 200px;" }
+                    ResizablePanel { id: "ctrl-b", order: Some(1), "B" }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_resizable_controlled_layout_rejection() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut harness = mount_native_scenario(NativeControlledRejectionApp);
+
+        assert_eq!(
+            harness.attr("#ctrl-a", "data-panel-size").as_deref(),
+            Some("40")
+        );
+
+        focus_node(&mut harness, "#ctrl-handle");
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
+
+        // Proposal was emitted to `on_layout_change`, while DOM stayed pinned at [40, 60].
+        assert_eq!(
+            harness.attr("#ctrl-status", "data-proposed").as_deref(),
+            Some("45,55")
+        );
+        assert_eq!(
+            harness.attr("#ctrl-a", "data-panel-size").as_deref(),
+            Some("40")
+        );
+        assert_eq!(
+            harness.attr("#ctrl-b", "data-panel-size").as_deref(),
+            Some("60")
+        );
+    }
+
+    #[derive(Clone, PartialEq, Props)]
+    struct PersistProps {
+        storage: ResizableStorageHandle,
+    }
+
+    #[component]
+    fn NativePersistAndPixelApp(props: PersistProps) -> Element {
+        rsx! {
+            div { style: "width: 500px; height: 200px;",
+                ResizablePanelGroup {
+                    id: "persist-group",
+                    step: 5.0,
+                    auto_save_id: "persist-demo",
+                    storage: Some(props.storage),
+                    ResizablePanel {
+                        id: "persist-a",
+                        order: Some(0),
+                        default_size: ResizableSize::Pixels(150.0),
+                        min_size: ResizableSize::Pixels(100.0),
+                        "A"
+                    }
+                    ResizableHandle {
+                        id: "persist-handle",
+                        style: "width: 8px; height: 200px;",
+                    }
+                    ResizablePanel {
+                        id: "persist-b",
+                        order: Some(1),
+                        min_size: 20.0,
+                        "B"
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_native_resizable_auto_save_id_and_pixel_size() {
+        let _lock = NATIVE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mem = MemoryResizableStorage::new();
+        let handle = ResizableStorageHandle::new(mem.clone());
+
+        // First mount: resize via keyboard -> persists rounded layout into storage.
+        let mut harness = mount_native_scenario_with_props(
+            NativePersistAndPixelApp,
+            PersistProps {
+                storage: handle.clone(),
+            },
+        );
+        let initial_a = harness
+            .attr("#persist-a", "data-panel-size")
+            .unwrap_or_default()
+            .parse::<f64>()
+            .expect("numeric initial panel A size");
+        assert!(
+            initial_a > 0.0 && initial_a < 100.0,
+            "expected valid resolved px size percentage, got {initial_a}"
+        );
+
+        focus_node(&mut harness, "#persist-handle");
+        send_key_and_pump(
+            &mut harness,
+            Key::Named(NamedKey::ArrowRight),
+            Code::ArrowRight,
+        );
+        let after_a = harness
+            .attr("#persist-a", "data-panel-size")
+            .unwrap_or_default()
+            .parse::<f64>()
+            .expect("numeric resized panel A size");
+        assert!(
+            (after_a - (initial_a + 5.0)).abs() < 0.2,
+            "expected panel A to grow by ~5%, before={initial_a}, after={after_a}"
+        );
+
+        let key = resizable_storage_key("persist-demo");
+        let saved_raw = mem
+            .get_item(&key)
+            .expect("expected auto_save_id entry in storage");
+        assert!(
+            saved_raw.contains("persist-a,persist-b"),
+            "expected panel-id key in saved JSON, got: {saved_raw}"
+        );
+
+        // Second mount with the same storage hydrates the persisted layout.
+        let harness2 = mount_native_scenario_with_props(
+            NativePersistAndPixelApp,
+            PersistProps { storage: handle },
+        );
+        let hydrated_a = harness2
+            .attr("#persist-a", "data-panel-size")
+            .unwrap_or_default()
+            .parse::<f64>()
+            .expect("numeric hydrated panel A size");
+        assert!(
+            (hydrated_a - after_a).abs() < 0.2,
+            "expected hydrated panel A size ~{after_a}, got {hydrated_a}"
+        );
+    }
 }

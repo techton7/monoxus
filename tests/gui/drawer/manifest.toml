@@ -1,10 +1,127 @@
 [[scenarios]]
-name = "drawer-initial"
-description = "Verify Drawer trigger, overlay, direction attribute, and snap drag physics"
+name = "drawer-closed"
+description = "Verify Drawer initial closed state with trigger and outlet"
 viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-drawer"
+
+[[scenarios.targets]]
+id = "drawer-trigger"
+selector = "#drawer-trigger"
+part = "trigger"
+state = "closed"
+
+[[scenarios.targets]]
+id = "drawer-outlet"
+selector = "#drawer-outlet"
+part = "outlet"
+state = "closed"
+
+[[scenarios]]
+name = "drawer-open"
+description = "Verify Drawer opening via trigger, overlay backdrop, content dialog, handle, close, and scaled outlet"
+viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-drawer"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#drawer-trigger"
+
+[[scenarios.targets]]
+id = "drawer-trigger"
+selector = "#drawer-trigger"
+part = "trigger"
+state = "open"
+
+[[scenarios.targets]]
+id = "drawer-overlay"
+selector = "#drawer-overlay"
+part = "overlay"
+state = "open"
 
 [[scenarios.targets]]
 id = "drawer-content"
-selector = "[data-slot='drawer-content']"
+selector = "#drawer-content"
 part = "content"
 state = "open"
+
+[[scenarios.targets]]
+id = "drawer-handle"
+selector = "#drawer-handle"
+part = "handle"
+state = "open"
+
+[[scenarios.targets]]
+id = "drawer-close"
+selector = "#drawer-close"
+part = "close"
+state = "open"
+
+[[scenarios.targets]]
+id = "drawer-outlet"
+selector = "#drawer-outlet"
+part = "outlet"
+state = "open"
+
+[[scenarios]]
+name = "drawer-handle-snap"
+description = "Verify Drawer handle click steps snap points while keeping drawer open"
+viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-drawer"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#drawer-trigger"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#drawer-handle"
+
+[[scenarios.targets]]
+id = "drawer-content"
+selector = "#drawer-content"
+part = "content"
+state = "open"
+
+[[scenarios.targets]]
+id = "drawer-handle"
+selector = "#drawer-handle"
+part = "handle"
+state = "open"
+
+[[scenarios]]
+name = "drawer-close"
+description = "Verify Drawer closes cleanly via close button and restores outlet state"
+viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-drawer"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#drawer-trigger"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#drawer-close"
+
+[[scenarios.targets]]
+id = "drawer-trigger"
+selector = "#drawer-trigger"
+part = "trigger"
+state = "closed"
+
+[[scenarios.targets]]
+id = "drawer-outlet"
+selector = "#drawer-outlet"
+part = "outlet"
+state = "closed"

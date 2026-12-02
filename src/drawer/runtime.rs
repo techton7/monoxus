@@ -4,14 +4,15 @@ use dioxus::prelude::*;
 use ui_sdk::drawer::{
     DrawerCloseAttributes, DrawerContentAttributes, DrawerDescriptionAttributes, DrawerDirection,
     DrawerHandleAction, DrawerHandleAttributes, DrawerHandleKeyIntent, DrawerOpenChangeReason,
-    DrawerOverlayAttributes, DrawerPortalAttributes, DrawerRelationships, DrawerReleaseDecision,
-    DrawerRootAttributes, DrawerSnapContext, DrawerSnapPoint, DrawerSnapPointChangeReason,
-    DrawerState, DrawerTitleAttributes, DrawerTriggerAttributes,
+    DrawerOutletAttributes, DrawerOverlayAttributes, DrawerPortalAttributes, DrawerRelationships,
+    DrawerReleaseDecision, DrawerRootAttributes, DrawerSnapContext, DrawerSnapPoint,
+    DrawerSnapPointChangeReason, DrawerState, DrawerTitleAttributes, DrawerTriggerAttributes,
+    DrawerVelocityTracker, ResolvedSnapPoint,
 };
 use ui_sdk::kernel::ChangeEvent;
 
 use crate::foundation::{
-    browser::{get_element_client_rect, is_body_pointer_events_locked},
+    browser::{get_element_client_rect, get_viewport_size, is_body_pointer_events_locked},
     overlay::{
         DismissBehavior, DismissCallbacks, DismissConfig, DismissEvent, DismissLayerHandle,
         FocusScopeConfig, FocusScopeHandle, ModalLayerConfig, ModalLayerHandle, ModalShieldPolicy,
@@ -22,24 +23,58 @@ use crate::foundation::{
     state::{DataState, sync_signal},
 };
 
-#[cfg(not(target_arch = "wasm32"))]
-use std::time::Instant;
-
 /// Mounted element handle captured by drawer parts.
 pub type DrawerMountedHandle = Rc<MountedData>;
 
-const FALLBACK_CONTAINER_EXTENT_PX: f64 = 800.0;
-const FALLBACK_CONTENT_EXTENT_PX: f64 = 400.0;
+/// Pointer movement slop (in CSS px) before a mouse/pen gesture enters the `dragging` phase.
+pub const DRAWER_MOUSE_SLOP_PX: f64 = 4.0;
+/// Pointer movement slop (in CSS px) before a touch gesture enters the `dragging` phase.
+pub const DRAWER_TOUCH_SLOP_PX: f64 = 8.0;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DragPhase {
+    Pending,
+    Dragging,
+}
 
 #[derive(Clone, Copy, Debug)]
 struct DragSession {
+    phase: DragPhase,
     pointer_id: Option<i32>,
     start_x: f64,
     start_y: f64,
-    last_dismiss_offset: f64,
-    velocity_px_per_ms: f64,
-    #[cfg(not(target_arch = "wasm32"))]
-    last_sample_time: Instant,
+    slop_px: f64,
+    /// Un-dampened pointer travel along the dismiss axis (`> 0` toward dismissal, `< 0` toward expansion).
+    raw_dismiss_offset: f64,
+    velocity_tracker: DrawerVelocityTracker,
+}
+
+/// Outcome returned by [`DrawerRuntime::advance_drag`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum DrawerDragMoveOutcome {
+    /// No active drag session or event belongs to a different pointer ID.
+    Ignored,
+    /// Pointer is still within the slop threshold; drag has not started yet.
+    Pending,
+    /// Off-axis movement exceeded slop; pending session was aborted back to idle.
+    Aborted,
+    /// Movement crossed slop along the drawer axis and transitioned `pending -> dragging`.
+    Started {
+        offset_px: f64,
+        pointer_id: Option<i32>,
+    },
+    /// Active drag moved to a new effective offset.
+    Moved { offset_px: f64 },
+}
+
+/// Computed CSS projection metrics for a drawer surface, overlay, and outlet.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DrawerVisualMetrics {
+    pub snap_offset_px: f64,
+    pub drag_offset_px: f64,
+    pub progress: f64,
+    pub expand: f64,
+    pub dim: f64,
 }
 
 #[derive(Clone, Copy)]
@@ -62,6 +97,8 @@ struct DrawerRuntimeState {
     dragging: Signal<bool>,
     drag_offset_px: Signal<f64>,
     measured_extent_px: Signal<Option<f64>>,
+    measured_viewport_extent_px: Signal<Option<f64>>,
+    resolved_snap_points: Signal<Vec<ResolvedSnapPoint>>,
     drag_session: CopyValue<Option<DragSession>>,
     on_dismiss_details_request: CopyValue<Option<EventHandler<(DismissEvent, ChangeEvent<bool>)>>>,
     on_open_change_complete: CopyValue<Option<EventHandler<bool>>>,
@@ -73,7 +110,7 @@ pub struct DrawerRuntime {
     state: DrawerRuntimeState,
 }
 
-pub fn use_drawer_runtime(drawer: DrawerState) -> DrawerRuntime {
+pub fn use_drawer_runtime(mut drawer: DrawerState) -> DrawerRuntime {
     let trigger_handle = use_signal(|| None::<DrawerMountedHandle>);
     let content_handle = use_signal(|| None::<DrawerMountedHandle>);
     let content_keep_mounted = use_signal(|| false);
@@ -89,15 +126,36 @@ pub fn use_drawer_runtime(drawer: DrawerState) -> DrawerRuntime {
     let dragging = use_signal(|| false);
     let drag_offset_px = use_signal(|| 0.0_f64);
     let measured_extent_px = use_signal(|| None::<f64>);
+    let measured_viewport_extent_px = use_signal(|| None::<f64>);
+    let mut resolved_snap_points = use_signal(Vec::<ResolvedSnapPoint>::new);
     let drag_session = use_hook(|| CopyValue::new(Option::<DragSession>::None));
     let on_dismiss_details_request = use_hook(|| {
         CopyValue::new(Option::<EventHandler<(DismissEvent, ChangeEvent<bool>)>>::None)
     });
     let on_open_change_complete = use_hook(|| CopyValue::new(Option::<EventHandler<bool>>::None));
 
+    // Resolve snap points persistently from real measured viewport & content extents.
+    let current_content_extent = *measured_extent_px.read();
+    let current_viewport_extent = *measured_viewport_extent_px.read();
+    if let Some(content) = current_content_extent
+        && content.is_finite()
+        && content > 0.0
+    {
+        let container = current_viewport_extent
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(content);
+        let resolved = drawer
+            .resolve_snaps(DrawerSnapContext::new(container, content))
+            .to_vec();
+        sync_signal(&mut resolved_snap_points, resolved);
+    } else if !resolved_snap_points.peek().is_empty() {
+        sync_signal(&mut resolved_snap_points, Vec::new());
+    }
+
     let is_open = drawer.is_open();
     let is_modal = drawer.is_modal();
     let dismissible = drawer.is_dismissible();
+    let direction = drawer.direction();
 
     let effective_overlay_id = overlay_id_sig
         .read()
@@ -229,6 +287,21 @@ pub fn use_drawer_runtime(drawer: DrawerState) -> DrawerRuntime {
         None,
     );
 
+    let mut vp_sig_for_effect = measured_viewport_extent_px;
+    use_effect(use_reactive((&is_open, &direction), move |(open_now, dir)| {
+        if !open_now {
+            return;
+        }
+        spawn(async move {
+            if let Ok([width, height]) = get_viewport_size().await {
+                let extent = if dir.is_vertical() { height } else { width };
+                if extent.is_finite() && extent > 0.0 {
+                    sync_signal(&mut vp_sig_for_effect, Some(extent));
+                }
+            }
+        });
+    }));
+
     let mut was_open = use_hook(|| CopyValue::new(is_open));
     let mut ptr_dismiss_for_effect = last_dismiss_was_pointer;
     let mut dragging_for_effect = dragging;
@@ -278,6 +351,8 @@ pub fn use_drawer_runtime(drawer: DrawerState) -> DrawerRuntime {
         dragging,
         drag_offset_px,
         measured_extent_px,
+        measured_viewport_extent_px,
+        resolved_snap_points,
         drag_session,
         on_dismiss_details_request,
         on_open_change_complete,
@@ -317,6 +392,29 @@ impl DrawerRuntime {
 
     pub const fn active_snap_point(&self) -> Option<DrawerSnapPoint> {
         self.drawer.active_snap_point()
+    }
+
+    pub fn resolved_snap_points_reactive(&self) -> Vec<ResolvedSnapPoint> {
+        let resolved = self.state.resolved_snap_points.read();
+        if !resolved.is_empty() {
+            resolved.clone()
+        } else {
+            self.drawer.resolved_snap_points().to_vec()
+        }
+    }
+
+    pub fn first_snap_point(&self) -> Option<DrawerSnapPoint> {
+        let resolved = self.state.resolved_snap_points.try_peek().ok();
+        if let Some(snaps) = resolved
+            && let Some(first) = snaps.first()
+        {
+            return Some(first.value);
+        }
+        self.drawer
+            .resolved_snap_points()
+            .first()
+            .map(|entry| entry.value)
+            .or_else(|| self.drawer.snap_points().first().copied())
     }
 
     pub fn data_state(&self) -> DataState {
@@ -373,6 +471,22 @@ impl DrawerRuntime {
 
     pub fn close(&self) -> DrawerCloseAttributes {
         self.drawer.close()
+    }
+
+    pub fn outlet_attrs(&self) -> DrawerOutletAttributes {
+        let mut state = self.state_with_resolved_snaps();
+        if self.is_dragging_reactive() {
+            let _ = state.start_drag();
+            let raw_offset = self
+                .state
+                .drag_session
+                .try_read()
+                .ok()
+                .and_then(|g| g.as_ref().map(|s| s.raw_dismiss_offset))
+                .unwrap_or_else(|| self.drag_offset_px_reactive());
+            let _ = state.update_drag(raw_offset);
+        }
+        state.outlet(state.relationships())
     }
 
     pub fn should_render_portal(&self) -> bool {
@@ -453,6 +567,21 @@ impl DrawerRuntime {
 
     pub fn measured_extent_px(&self) -> Option<f64> {
         self.state.measured_extent_px.try_peek().ok().and_then(|v| *v)
+    }
+
+    pub fn set_measured_viewport_extent_px(&self, extent_px: f64) {
+        if extent_px.is_finite() && extent_px > 0.0 {
+            let mut sig = self.state.measured_viewport_extent_px;
+            sync_signal(&mut sig, Some(extent_px));
+        }
+    }
+
+    pub fn measured_viewport_extent_px(&self) -> Option<f64> {
+        self.state
+            .measured_viewport_extent_px
+            .try_peek()
+            .ok()
+            .and_then(|v| *v)
     }
 
     pub fn register_trigger_id(&self, id: impl Into<String>) {
@@ -536,6 +665,22 @@ impl DrawerRuntime {
         nested_open == 0 && self.state.dismiss_layer.is_topmost()
     }
 
+    pub fn has_drag_session(&self) -> bool {
+        self.state
+            .drag_session
+            .try_read()
+            .ok()
+            .is_some_and(|g| g.is_some())
+    }
+
+    pub fn active_drag_pointer_id(&self) -> Option<i32> {
+        self.state
+            .drag_session
+            .try_read()
+            .ok()
+            .and_then(|g| g.as_ref().and_then(|s| s.pointer_id))
+    }
+
     pub fn is_dragging(&self) -> bool {
         self.state.dragging.try_peek().map(|v| *v).unwrap_or(false)
     }
@@ -556,15 +701,85 @@ impl DrawerRuntime {
         *self.state.drag_offset_px.read()
     }
 
-    pub fn drag_transform_style(&self) -> Option<String> {
-        if !self.is_dragging_reactive() {
+    /// Computes snap offset, drag offset, progress, expand, and dim metrics from the
+    /// persisted resolved snap points and live drag state.
+    pub fn visual_metrics(&self) -> DrawerVisualMetrics {
+        let resolved = self.resolved_snap_points_reactive();
+        let dragging = self.is_dragging_reactive();
+        let drag_offset = if dragging {
+            let offset = self.drag_offset_px_reactive();
+            if offset.is_finite() { offset } else { 0.0 }
+        } else {
+            0.0
+        };
+
+        let max_extent = resolved.last().map(|entry| entry.extent).unwrap_or(0.0);
+        let min_extent = resolved
+            .first()
+            .map(|entry| entry.extent)
+            .unwrap_or(max_extent);
+        let active_extent = self
+            .drawer
+            .active_snap_index()
+            .and_then(|idx| resolved.get(idx))
+            .map(|entry| entry.extent)
+            .unwrap_or(max_extent);
+
+        let snap_offset_px = if max_extent.is_finite() && active_extent.is_finite() {
+            (max_extent - active_extent).max(0.0)
+        } else {
+            0.0
+        };
+
+        let (progress, expand) = if !self.drawer.is_open() {
+            (0.0, 0.0)
+        } else if max_extent.is_finite() && max_extent > 0.0 {
+            let current_extent = (active_extent - drag_offset).max(0.0);
+            let progress = (current_extent / max_extent).clamp(0.0, 1.0);
+            let expand = if max_extent > min_extent {
+                ((current_extent - min_extent) / (max_extent - min_extent)).clamp(0.0, 1.0)
+            } else {
+                progress
+            };
+            (progress, expand)
+        } else {
+            (1.0, 1.0)
+        };
+
+        let dim = if !self.drawer.is_open() || self.is_interactive() {
+            0.0
+        } else {
+            progress
+        };
+
+        DrawerVisualMetrics {
+            snap_offset_px,
+            drag_offset_px: drag_offset,
+            progress,
+            expand,
+            dim,
+        }
+    }
+
+    /// Computes the combined `transform: translate3d(...)` style fragment (`snap_offset + drag_offset`)
+    /// when the drawer is actively dragging or settled on a non-maximum snap point.
+    pub fn content_transform_style(&self) -> Option<String> {
+        let metrics = self.visual_metrics();
+        let resolved = self.resolved_snap_points_reactive();
+        let dragging = self.is_dragging_reactive();
+        let is_multi_snap = resolved.len() > 1 || self.drawer.snap_points().len() > 1;
+        let total_offset = metrics.snap_offset_px + metrics.drag_offset_px;
+
+        if !total_offset.is_finite() {
             return None;
         }
-        let offset = self.drag_offset_px_reactive();
-        if !offset.is_finite() || offset == 0.0 {
+        if !dragging && !(is_multi_snap && metrics.snap_offset_px > 0.0) {
             return None;
         }
-        let signed = offset * self.drawer.direction().dismiss_sign();
+        if !dragging && total_offset == 0.0 {
+            return None;
+        }
+        let signed = total_offset * self.drawer.direction().dismiss_sign();
         if self.drawer.direction().is_vertical() {
             Some(format!("transform: translate3d(0, {signed:.2}px, 0);"))
         } else {
@@ -572,46 +787,92 @@ impl DrawerRuntime {
         }
     }
 
-    fn snap_context(&self) -> DrawerSnapContext {
-        let content_extent = self
-            .measured_extent_px()
-            .or_else(|| {
-                let rect = get_element_client_rect(&self.content_element_id())?;
-                let extent = if self.drawer.direction().is_vertical() {
-                    rect.height
-                } else {
-                    rect.width
-                };
-                (extent.is_finite() && extent > 0.0).then_some(extent)
-            })
-            .unwrap_or(FALLBACK_CONTENT_EXTENT_PX);
-        let container_extent = content_extent.max(FALLBACK_CONTAINER_EXTENT_PX);
-        DrawerSnapContext::new(container_extent, content_extent)
+    pub fn drag_transform_style(&self) -> Option<String> {
+        self.content_transform_style()
+    }
+
+    fn snap_context(&self) -> Option<DrawerSnapContext> {
+        let content_extent = self.measured_extent_px().or_else(|| {
+            let rect = get_element_client_rect(&self.content_element_id())?;
+            let extent = if self.drawer.direction().is_vertical() {
+                rect.height
+            } else {
+                rect.width
+            };
+            (extent.is_finite() && extent > 0.0).then_some(extent)
+        })?;
+        let container_extent = self
+            .measured_viewport_extent_px()
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(content_extent);
+        Some(DrawerSnapContext::new(container_extent, content_extent))
     }
 
     fn state_with_resolved_snaps(&self) -> DrawerState {
         let mut state = self.drawer.clone();
-        if state.resolved_snap_points().is_empty() {
-            state.resolve_snaps(self.snap_context());
+        if state.resolved_snap_points().is_empty()
+            && let Some(ctx) = self.snap_context()
+        {
+            state.resolve_snaps(ctx);
         }
         state
     }
 
-    /// Starts a dual-host pointer drag session at `(client_x, client_y)`.
+    /// Begins a `pending` pointer gesture at `(client_x, client_y)`.
+    ///
+    /// Does NOT set `dragging = true` until movement crosses `slop_px` along the drawer axis.
+    pub fn begin_pending_drag(
+        &self,
+        client_x: f64,
+        client_y: f64,
+        pointer_id: Option<i32>,
+        is_touch: bool,
+    ) -> bool {
+        if !self.drawer.is_open() {
+            return false;
+        }
+        let now_ms = oxidase::time::monotonic_now_ms();
+        let mut velocity_tracker = DrawerVelocityTracker::new();
+        velocity_tracker.push(0.0, now_ms);
+
+        let mut session = self.state.drag_session;
+        let _ = session.try_write().map(|mut slot| {
+            *slot = Some(DragSession {
+                phase: DragPhase::Pending,
+                pointer_id,
+                start_x: client_x,
+                start_y: client_y,
+                slop_px: if is_touch {
+                    DRAWER_TOUCH_SLOP_PX
+                } else {
+                    DRAWER_MOUSE_SLOP_PX
+                },
+                raw_dismiss_offset: 0.0,
+                velocity_tracker,
+            });
+        });
+        true
+    }
+
+    /// Starts an active pointer drag session immediately at `(client_x, client_y)`.
     pub fn begin_drag(&self, client_x: f64, client_y: f64, pointer_id: Option<i32>) -> bool {
         if !self.drawer.is_open() {
             return false;
         }
+        let now_ms = oxidase::time::monotonic_now_ms();
+        let mut velocity_tracker = DrawerVelocityTracker::new();
+        velocity_tracker.push(0.0, now_ms);
+
         let mut session = self.state.drag_session;
         let _ = session.try_write().map(|mut slot| {
             *slot = Some(DragSession {
+                phase: DragPhase::Dragging,
                 pointer_id,
                 start_x: client_x,
                 start_y: client_y,
-                last_dismiss_offset: 0.0,
-                velocity_px_per_ms: 0.0,
-                #[cfg(not(target_arch = "wasm32"))]
-                last_sample_time: Instant::now(),
+                slop_px: DRAWER_MOUSE_SLOP_PX,
+                raw_dismiss_offset: 0.0,
+                velocity_tracker,
             });
         });
         let mut dragging = self.state.dragging;
@@ -621,64 +882,94 @@ impl DrawerRuntime {
         true
     }
 
-    /// Updates the active drag session from pointer coordinates `(client_x, client_y)`.
-    pub fn move_drag(&self, client_x: f64, client_y: f64, pointer_id: Option<i32>) -> Option<f64> {
-        let current = self.state.drag_session.try_read().ok().and_then(|g| *g)?;
+    /// Advances the `pending -> dragging` state machine from pointer coordinates `(client_x, client_y)`.
+    pub fn advance_drag(
+        &self,
+        client_x: f64,
+        client_y: f64,
+        pointer_id: Option<i32>,
+    ) -> DrawerDragMoveOutcome {
+        let Some(mut current) = self.state.drag_session.try_read().ok().and_then(|g| *g) else {
+            return DrawerDragMoveOutcome::Ignored;
+        };
         if let (Some(expected), Some(actual)) = (current.pointer_id, pointer_id)
             && expected != actual
         {
-            return None;
+            return DrawerDragMoveOutcome::Ignored;
         }
 
         let dir = self.drawer.direction();
-        let raw_axis_delta = if dir.is_vertical() {
-            client_y - current.start_y
+        let dx = client_x - current.start_x;
+        let dy = client_y - current.start_y;
+        let (axis_delta, cross_delta) = if dir.is_vertical() {
+            (dy, dx)
         } else {
-            client_x - current.start_x
+            (dx, dy)
         };
-        let raw_dismiss_offset = raw_axis_delta * dir.dismiss_sign();
 
+        let mut just_started = false;
+        if current.phase == DragPhase::Pending {
+            if cross_delta.abs() > axis_delta.abs() && cross_delta.abs() >= current.slop_px {
+                let mut session = self.state.drag_session;
+                let _ = session.try_write().map(|mut slot| *slot = None);
+                return DrawerDragMoveOutcome::Aborted;
+            }
+            if axis_delta.abs() < current.slop_px {
+                return DrawerDragMoveOutcome::Pending;
+            }
+            if cross_delta.abs() > axis_delta.abs() {
+                let mut session = self.state.drag_session;
+                let _ = session.try_write().map(|mut slot| *slot = None);
+                return DrawerDragMoveOutcome::Aborted;
+            }
+            current.phase = DragPhase::Dragging;
+            just_started = true;
+            let mut dragging = self.state.dragging;
+            sync_signal(&mut dragging, true);
+        }
+
+        let raw_dismiss_offset = axis_delta * dir.dismiss_sign();
         let mut state = self.state_with_resolved_snaps();
         let _ = state.start_drag();
         let effective_offset = state.update_drag(raw_dismiss_offset);
 
-        let step_delta = effective_offset - current.last_dismiss_offset;
-        #[cfg(not(target_arch = "wasm32"))]
-        let (velocity, now) = {
-            let now = Instant::now();
-            let dt_ms = now
-                .saturating_duration_since(current.last_sample_time)
-                .as_secs_f64()
-                * 1000.0;
-            let vel = if dt_ms > 0.5 {
-                step_delta / dt_ms
-            } else {
-                current.velocity_px_per_ms
-            };
-            (vel, now)
-        };
-        #[cfg(target_arch = "wasm32")]
-        let velocity = step_delta / 16.0;
+        let now_ms = oxidase::time::monotonic_now_ms();
+        current.raw_dismiss_offset = raw_dismiss_offset;
+        current.velocity_tracker.push(raw_dismiss_offset, now_ms);
 
         let mut session = self.state.drag_session;
-        let _ = session.try_write().map(|mut slot| {
-            *slot = Some(DragSession {
-                pointer_id: current.pointer_id,
-                start_x: current.start_x,
-                start_y: current.start_y,
-                last_dismiss_offset: effective_offset,
-                velocity_px_per_ms: velocity,
-                #[cfg(not(target_arch = "wasm32"))]
-                last_sample_time: now,
-            });
-        });
+        let _ = session.try_write().map(|mut slot| *slot = Some(current));
 
         let mut offset = self.state.drag_offset_px;
         sync_signal(&mut offset, effective_offset);
-        Some(effective_offset)
+
+        if just_started {
+            DrawerDragMoveOutcome::Started {
+                offset_px: effective_offset,
+                pointer_id: current.pointer_id,
+            }
+        } else {
+            DrawerDragMoveOutcome::Moved {
+                offset_px: effective_offset,
+            }
+        }
+    }
+
+    /// Updates the active drag session from pointer coordinates `(client_x, client_y)`.
+    pub fn move_drag(&self, client_x: f64, client_y: f64, pointer_id: Option<i32>) -> Option<f64> {
+        match self.advance_drag(client_x, client_y, pointer_id) {
+            DrawerDragMoveOutcome::Started { offset_px, .. }
+            | DrawerDragMoveOutcome::Moved { offset_px } => Some(offset_px),
+            DrawerDragMoveOutcome::Ignored
+            | DrawerDragMoveOutcome::Pending
+            | DrawerDragMoveOutcome::Aborted => None,
+        }
     }
 
     /// Finishes the active drag session and evaluates release physics via `ui_sdk::drawer`.
+    ///
+    /// Returns `None` if no session exists, the pointer ID does not match, or the gesture
+    /// never left the `pending` phase (e.g. a normal click/tap).
     pub fn finish_drag(&self, pointer_id: Option<i32>) -> Option<DrawerReleaseDecision> {
         let current = self.state.drag_session.try_read().ok().and_then(|g| *g)?;
         if let (Some(expected), Some(actual)) = (current.pointer_id, pointer_id)
@@ -687,13 +978,22 @@ impl DrawerRuntime {
             return None;
         }
 
-        let mut state = self.state_with_resolved_snaps();
-        let _ = state.start_drag();
-        let _ = state.update_drag(current.last_dismiss_offset);
-        let decision = state.end_drag(current.velocity_px_per_ms);
-
         let mut session = self.state.drag_session;
         let _ = session.try_write().map(|mut slot| *slot = None);
+
+        if current.phase == DragPhase::Pending {
+            return None;
+        }
+
+        let now_ms = oxidase::time::monotonic_now_ms();
+        let velocity_px_per_ms = current.velocity_tracker.velocity_at(now_ms);
+
+        let mut state = self.state_with_resolved_snaps();
+        let _ = state.start_drag();
+        // Pass RAW dismiss offset so rubber-band dampening is applied exactly once.
+        let _ = state.update_drag(current.raw_dismiss_offset);
+        let decision = state.end_drag(velocity_px_per_ms);
+
         let mut dragging = self.state.dragging;
         sync_signal(&mut dragging, false);
         let mut offset = self.state.drag_offset_px;
@@ -702,7 +1002,7 @@ impl DrawerRuntime {
         Some(decision)
     }
 
-    /// Cancels an active drag without changing open state or snap point.
+    /// Cancels an active or pending drag without changing open state or snap point.
     pub fn cancel_drag(&self) {
         let mut session = self.state.drag_session;
         let _ = session.try_write().map(|mut slot| *slot = None);
@@ -710,6 +1010,20 @@ impl DrawerRuntime {
         sync_signal(&mut dragging, false);
         let mut offset = self.state.drag_offset_px;
         sync_signal(&mut offset, 0.0);
+    }
+
+    /// Cancels an active or pending drag only if `pointer_id` matches the active session.
+    pub fn cancel_drag_for_pointer(&self, pointer_id: Option<i32>) -> bool {
+        let Some(current) = self.state.drag_session.try_read().ok().and_then(|g| *g) else {
+            return false;
+        };
+        if let (Some(expected), Some(actual)) = (current.pointer_id, pointer_id)
+            && expected != actual
+        {
+            return false;
+        }
+        self.cancel_drag();
+        true
     }
 
     /// Computes the next snap point for a handle action (click or keyboard).

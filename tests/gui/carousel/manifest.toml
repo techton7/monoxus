@@ -1,10 +1,110 @@
 [[scenarios]]
 name = "carousel-initial"
-description = "Verify Carousel default horizontal layout, slide navigation, and transform offset"
+description = "Verify Carousel renders its initial slide, controls, play toggle, and indicators"
 viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-carousel"
 
 [[scenarios.targets]]
 id = "carousel-root"
-selector = "[data-slot='carousel']"
+selector = "#carousel-root"
 part = "root"
-state = "default"
+state = "initial"
+
+[[scenarios.targets]]
+id = "carousel-viewport"
+selector = "#carousel-viewport"
+part = "viewport"
+state = "initial"
+
+[[scenarios.targets]]
+id = "carousel-content"
+selector = "#carousel-content"
+part = "content"
+state = "initial"
+
+[[scenarios.targets]]
+id = "carousel-slide-0"
+selector = "#carousel-slide-0"
+part = "item"
+state = "active"
+
+[[scenarios.targets]]
+id = "carousel-prev"
+selector = "#carousel-prev"
+part = "previous"
+state = "disabled"
+
+[[scenarios.targets]]
+id = "carousel-next"
+selector = "#carousel-next"
+part = "next"
+state = "enabled"
+
+[[scenarios.targets]]
+id = "carousel-play-toggle"
+selector = "#carousel-play-toggle"
+part = "play-toggle"
+state = "initial"
+
+[[scenarios.targets]]
+id = "carousel-indicator-0"
+selector = "#carousel-indicator-0"
+part = "indicator"
+state = "selected"
+
+[[scenarios]]
+name = "carousel-next-navigation"
+description = "Verify Carousel advances to slide 1 via the next button and updates indicator selection"
+viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-carousel"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#carousel-next"
+
+[[scenarios.targets]]
+id = "carousel-slide-1"
+selector = "#carousel-slide-1"
+part = "item"
+state = "active"
+
+[[scenarios.targets]]
+id = "carousel-indicator-1"
+selector = "#carousel-indicator-1"
+part = "indicator"
+state = "selected"
+
+[[scenarios]]
+name = "carousel-indicator-and-play-toggle"
+description = "Verify Carousel switches slide via indicator click and toggles autoplay state"
+viewports = ["desktop"]
+
+[[scenarios.actions]]
+kind = "click"
+target = "#nav-link-carousel"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#carousel-indicator-1"
+
+[[scenarios.actions]]
+kind = "click"
+target = "#carousel-play-toggle"
+
+[[scenarios.targets]]
+id = "carousel-slide-1"
+selector = "#carousel-slide-1"
+part = "item"
+state = "active"
+
+[[scenarios.targets]]
+id = "carousel-play-toggle"
+selector = "#carousel-play-toggle"
+part = "play-toggle"
+state = "toggled"

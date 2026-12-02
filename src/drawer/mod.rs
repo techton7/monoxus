@@ -11,8 +11,9 @@ pub use self::{
     DrawerContentProps as ContentProps, DrawerDescription as Description,
     DrawerDescriptionProps as DescriptionProps, DrawerHandle as Handle,
     DrawerHandleProps as HandleProps, DrawerNestedRoot as NestedRoot,
-    DrawerNestedRootProps as NestedRootProps, DrawerOverlay as Overlay,
-    DrawerOverlayProps as OverlayProps, DrawerPortal as Portal, DrawerPortalProps as PortalProps,
-    DrawerRoot as Root, DrawerRootProps as RootProps, DrawerTitle as Title,
-    DrawerTitleProps as TitleProps, DrawerTrigger as Trigger, DrawerTriggerProps as TriggerProps,
+    DrawerNestedRootProps as NestedRootProps, DrawerOutlet as Outlet,
+    DrawerOutletProps as OutletProps, DrawerOverlay as Overlay, DrawerOverlayProps as OverlayProps,
+    DrawerPortal as Portal, DrawerPortalProps as PortalProps, DrawerRoot as Root,
+    DrawerRootProps as RootProps, DrawerTitle as Title, DrawerTitleProps as TitleProps,
+    DrawerTrigger as Trigger, DrawerTriggerProps as TriggerProps,
 };

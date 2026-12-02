@@ -1,0 +1,82 @@
+use super::{ComponentDoc, DataAttrDoc, KeyboardDoc, PartDoc, PropDoc};
+
+pub(super) const RESIZABLE_DOC: ComponentDoc = ComponentDoc {
+    slug: "resizable",
+    title: "Resizable",
+    description: "Accessible split-pane layout container with pointer dragging, WAI-ARIA window splitter keyboard navigation, collapsible panels, unit-aware ResizableSize constraints, and layout persistence.",
+    keywords: "resizable split pane panel group handle separator splitter drag collapsible auto_save_id",
+    anatomy: "use monoxus::Resizable;\nuse monoxus::resizable::{ResizableOrientation, ResizableSize};\n\nrsx! {\n    Resizable::PanelGroup {\n        orientation: ResizableOrientation::Horizontal,\n        Resizable::Panel {\n            default_size: ResizableSize::Percent(40.0),\n            min_size: ResizableSize::Percent(20.0),\n            \"Sidebar\"\n        }\n        Resizable::Handle {}\n        Resizable::Panel {\n            default_size: ResizableSize::Percent(60.0),\n            min_size: ResizableSize::Percent(20.0),\n            \"Main\"\n        }\n    }\n}",
+    source_path: "src/resizable/mod.rs",
+    aria_url: "https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/",
+    aria_label: "WAI-ARIA Window Splitter Pattern",
+    parts: &[
+        PartDoc {
+            name: "ResizablePanelGroup",
+            description: "Flex container managing panel sizes, pointer capture drags, constraint distribution, and optional layout persistence.",
+            props: &[
+                PropDoc { name: "orientation", type_simple: "ResizableOrientation", type_full: "monoxus::resizable::ResizableOrientation (Horizontal | Vertical)", default: Some("ResizableOrientation::Horizontal"), required: false, description: "Primary layout axis along which panels are arranged." },
+                PropDoc { name: "direction", type_simple: "ResizableDirection", type_full: "Option<monoxus::resizable::ResizableDirection> (Ltr | Rtl)", default: Some("Direction::Ltr"), required: false, description: "Reading direction override; falls back to DirectionProvider context." },
+                PropDoc { name: "layout", type_simple: "Vec<f64>", type_full: "Option<Vec<f64>>", default: None, required: false, description: "Controlled percentage layout array summing to 100." },
+                PropDoc { name: "default_layout", type_simple: "Vec<f64>", type_full: "Option<Vec<f64>>", default: None, required: false, description: "Initial uncontrolled percentage layout array." },
+                PropDoc { name: "auto_save_id", type_simple: "String", type_full: "Option<String>", default: None, required: false, description: "Persistence key used to save and restore panel layouts via localStorage (wasm32) or a custom storage handle." },
+                PropDoc { name: "storage", type_simple: "ResizableStorageHandle", type_full: "Option<monoxus::resizable::ResizableStorageHandle>", default: None, required: false, description: "Optional custom persistence backend paired with auto_save_id." },
+                PropDoc { name: "on_layout_change", type_simple: "EventHandler<Vec<f64>>", type_full: "Option<EventHandler<Vec<f64>>>", default: None, required: false, description: "Callback invoked continuously as panel percentages change." },
+                PropDoc { name: "on_layout_commit", type_simple: "EventHandler<Vec<f64>>", type_full: "Option<EventHandler<Vec<f64>>>", default: None, required: false, description: "Callback invoked when a drag or keyboard resize commits." },
+                PropDoc { name: "disabled", type_simple: "bool", type_full: "bool", default: Some("false"), required: false, description: "Disables all resize handles within the group." },
+                PropDoc { name: "step", type_simple: "f64", type_full: "f64", default: Some("1.0"), required: false, description: "Percentage increment per arrow key press." },
+                PropDoc { name: "large_step", type_simple: "f64", type_full: "f64", default: Some("10.0"), required: false, description: "Percentage increment when holding Shift with arrow keys." },
+            ],
+            data_attrs: &[
+                DataAttrDoc { name: "data-orientation", values: "\"horizontal\" | \"vertical\"", description: "Panel group layout axis." },
+                DataAttrDoc { name: "data-panel-group-direction", values: "\"horizontal\" | \"vertical\"", description: "Compat attribute matching react-resizable-panels stylesheets." },
+                DataAttrDoc { name: "data-disabled", values: "\"\"", description: "Present when disabled is true." },
+                DataAttrDoc { name: "data-dragging", values: "\"\"", description: "Present while any handle in the group is being dragged." },
+            ],
+            css_vars: &[],
+        },
+        PartDoc {
+            name: "ResizablePanel",
+            description: "Flex item panel constrained by unit-aware ResizableSize bounds (Percent, Pixels, or Rem) with optional collapse/expand behavior.",
+            props: &[
+                PropDoc { name: "order", type_simple: "usize", type_full: "Option<usize>", default: None, required: false, description: "Explicit registration order for conditional or dynamically rendered panels." },
+                PropDoc { name: "default_size", type_simple: "ResizableSize", type_full: "Option<monoxus::resizable::ResizableSize> (Percent | Pixels | Rem)", default: None, required: false, description: "Initial panel size; defaults to an equal share of remaining space." },
+                PropDoc { name: "min_size", type_simple: "ResizableSize", type_full: "monoxus::resizable::ResizableSize (Percent | Pixels | Rem)", default: Some("ResizableSize::Percent(0.0)"), required: false, description: "Minimum allowed panel size." },
+                PropDoc { name: "max_size", type_simple: "ResizableSize", type_full: "monoxus::resizable::ResizableSize (Percent | Pixels | Rem)", default: Some("ResizableSize::Percent(100.0)"), required: false, description: "Maximum allowed panel size." },
+                PropDoc { name: "collapsible", type_simple: "bool", type_full: "bool", default: Some("false"), required: false, description: "Allows collapsing the panel below min_size to collapsed_size." },
+                PropDoc { name: "collapsed_size", type_simple: "ResizableSize", type_full: "monoxus::resizable::ResizableSize (Percent | Pixels | Rem)", default: Some("ResizableSize::Percent(0.0)"), required: false, description: "Target size when collapsed." },
+                PropDoc { name: "on_collapse", type_simple: "EventHandler<()>", type_full: "Option<EventHandler<()>>", default: None, required: false, description: "Callback invoked when the panel transitions into the collapsed state." },
+                PropDoc { name: "on_expand", type_simple: "EventHandler<()>", type_full: "Option<EventHandler<()>>", default: None, required: false, description: "Callback invoked when the panel expands from the collapsed state." },
+                PropDoc { name: "on_resize", type_simple: "EventHandler<f64>", type_full: "Option<EventHandler<f64>>", default: None, required: false, description: "Callback invoked with the panel's updated percentage size." },
+            ],
+            data_attrs: &[
+                DataAttrDoc { name: "data-orientation", values: "\"horizontal\" | \"vertical\"", description: "Inherited panel group layout axis." },
+                DataAttrDoc { name: "data-panel-size", values: "<number>", description: "Current panel percentage size formatted up to 2 decimals." },
+                DataAttrDoc { name: "data-collapsed", values: "\"\"", description: "Present while the panel is collapsed." },
+            ],
+            css_vars: &[],
+        },
+        PartDoc {
+            name: "ResizableHandle",
+            description: "Focusable WAI-ARIA separator (`role=\"separator\"`) placed between adjacent panels for pointer drag, double-click toggle, and keyboard resizing.",
+            props: &[
+                PropDoc { name: "order", type_simple: "usize", type_full: "Option<usize>", default: None, required: false, description: "Explicit registration order when handles mount conditionally." },
+                PropDoc { name: "disabled", type_simple: "bool", type_full: "bool", default: Some("false"), required: false, description: "Disables pointer and keyboard interaction on this handle." },
+                PropDoc { name: "on_dragging", type_simple: "EventHandler<bool>", type_full: "Option<EventHandler<bool>>", default: None, required: false, description: "Callback invoked when pointer dragging starts (true) or ends (false)." },
+            ],
+            data_attrs: &[
+                DataAttrDoc { name: "data-orientation", values: "\"horizontal\" | \"vertical\"", description: "Panel group layout axis (note: aria-orientation is perpendicular per WAI-ARIA)." },
+                DataAttrDoc { name: "data-resize-handle-state", values: "\"inactive\" | \"hover\" | \"drag\"", description: "Current pointer interaction state for styling." },
+                DataAttrDoc { name: "data-dragging", values: "\"\"", description: "Present while this handle is actively being dragged." },
+                DataAttrDoc { name: "data-hovering", values: "\"\"", description: "Present while pointer hovers over this handle." },
+                DataAttrDoc { name: "data-disabled", values: "\"\"", description: "Present when this handle or its parent group is disabled." },
+            ],
+            css_vars: &[],
+        },
+    ],
+    keyboard: &[
+        KeyboardDoc { key: "ArrowLeft / ArrowRight (Horizontal)", description: "Resizes the primary panel by `step` (or `large_step` with Shift); respects RTL direction." },
+        KeyboardDoc { key: "ArrowUp / ArrowDown (Vertical)", description: "Resizes the primary panel by `step` (or `large_step` with Shift)." },
+        KeyboardDoc { key: "Home / End", description: "Resizes the primary panel to its minimum (or collapsed) or maximum allowed size." },
+        KeyboardDoc { key: "Enter", description: "Toggles collapse/expand on an adjacent collapsible panel." },
+    ],
+};
