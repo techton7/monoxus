@@ -26,23 +26,25 @@ pub(crate) fn use_register_calendar_day_id(
     cell_date: CalendarDate,
     day_id: &str,
 ) {
+    let token = use_hook(|| base.alloc_day_id_token());
     let registered_key: Rc<RefCell<Option<(usize, CalendarDate)>>> =
         use_hook(|| Rc::new(RefCell::new(None)));
     {
         let next_key = (month_idx, cell_date);
-        if *registered_key.borrow() != Some(next_key) {
-            if let Some((prev_idx, prev_date)) = *registered_key.borrow() {
-                base.unregister_day_id(prev_idx, prev_date);
+        let prev_key = *registered_key.borrow();
+        if prev_key != Some(next_key) {
+            if let Some((prev_idx, prev_date)) = prev_key {
+                base.unregister_day_id(prev_idx, prev_date, token);
             }
             *registered_key.borrow_mut() = Some(next_key);
         }
-        base.register_day_id(month_idx, cell_date, day_id.to_owned());
+        base.register_day_id(month_idx, cell_date, token, day_id.to_owned());
     }
     let cleanup_base = base.clone();
     let cleanup_key = Rc::clone(&registered_key);
     use_drop(move || {
         if let Some((idx, date)) = cleanup_key.borrow_mut().take() {
-            cleanup_base.unregister_day_id(idx, date);
+            cleanup_base.unregister_day_id(idx, date, token);
         }
     });
 }

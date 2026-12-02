@@ -1,5 +1,5 @@
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::HashMap,
     ops::{Deref, DerefMut},
     rc::Rc,
@@ -186,8 +186,9 @@ pub struct CalendarBaseRuntime {
     pub is_date_disabled_cb: CopyValue<Option<Callback<CalendarDate, bool>>>,
     pub is_date_unavailable_cb: CopyValue<Option<Callback<CalendarDate, bool>>>,
     pub predicate_rev: Signal<u64>,
-    pub day_id_overrides: Rc<RefCell<HashMap<(usize, CalendarDate), String>>>,
-    pub(crate) pending_focus_target: Rc<RefCell<Option<(usize, CalendarDate)>>>,
+    pub day_id_overrides: Rc<RefCell<HashMap<(usize, CalendarDate), (u64, String)>>>,
+    pub(crate) next_day_id_token: Rc<Cell<u64>>,
+    pub(crate) pending_focus_target: Rc<RefCell<Option<CalendarDate>>>,
     pub(crate) pending_focus_rev: Signal<u64>,
     pub(crate) last_view_config: CopyValue<CalendarViewConfig>,
 }
@@ -298,6 +299,7 @@ pub(crate) fn use_calendar_base_runtime(
     }
 
     let day_id_overrides = use_hook(|| Rc::new(RefCell::new(HashMap::new())));
+    let next_day_id_token = use_hook(|| Rc::new(Cell::new(1_u64)));
     let pending_focus_target = use_hook(|| Rc::new(RefCell::new(None)));
     let pending_focus_rev = use_signal(|| 0_u64);
     let last_view_config = use_hook(|| CopyValue::new(view_config.clone()));
@@ -317,6 +319,7 @@ pub(crate) fn use_calendar_base_runtime(
         is_date_unavailable_cb,
         predicate_rev,
         day_id_overrides,
+        next_day_id_token,
         pending_focus_target,
         pending_focus_rev,
         last_view_config,
@@ -368,8 +371,18 @@ pub(crate) fn use_calendar_base_runtime(
     {
         let rt = base.clone();
         use_effect(move || {
-            let _ = (rt.pending_focus_rev)();
-            if let Some((month_idx, target_date)) = rt.pending_focus_target.borrow_mut().take() {
+            let _rev = (rt.pending_focus_rev)();
+            let ready_target = {
+                let months = rt.months.read();
+                rt.pending_focus_target.borrow().and_then(|target_date| {
+                    months
+                        .iter()
+                        .position(|m| m.value.is_same_month(target_date))
+                        .map(|month_idx| (month_idx, target_date))
+                })
+            };
+            if let Some((month_idx, target_date)) = ready_target {
+                let _ = rt.pending_focus_target.borrow_mut().take();
                 let target_id = rt.resolve_day_id(month_idx, target_date);
                 focus_element_sync_or_defer(&target_id, FocusOptions::new(true));
             }
@@ -420,23 +433,33 @@ impl CalendarBaseRuntime {
             .unwrap_or(0)
     }
 
-    pub fn register_day_id(&self, month_idx: usize, date: CalendarDate, id: String) {
-        self.day_id_overrides
-            .borrow_mut()
-            .insert((month_idx, date), id);
+    pub(crate) fn alloc_day_id_token(&self) -> u64 {
+        let token = self.next_day_id_token.get();
+        self.next_day_id_token.set(token.wrapping_add(1).max(1));
+        token
     }
 
-    pub fn unregister_day_id(&self, month_idx: usize, date: CalendarDate) {
+    pub fn register_day_id(&self, month_idx: usize, date: CalendarDate, token: u64, id: String) {
         self.day_id_overrides
             .borrow_mut()
-            .remove(&(month_idx, date));
+            .insert((month_idx, date), (token, id));
+    }
+
+    pub fn unregister_day_id(&self, month_idx: usize, date: CalendarDate, token: u64) {
+        let mut overrides = self.day_id_overrides.borrow_mut();
+        if overrides
+            .get(&(month_idx, date))
+            .is_some_and(|(owner, _)| *owner == token)
+        {
+            overrides.remove(&(month_idx, date));
+        }
     }
 
     pub fn resolve_day_id(&self, month_idx: usize, date: CalendarDate) -> String {
         self.day_id_overrides
             .borrow()
             .get(&(month_idx, date))
-            .cloned()
+            .map(|(_, id)| id.clone())
             .unwrap_or_else(|| self.rels.day_id(month_idx, date))
     }
 
@@ -609,6 +632,7 @@ impl CalendarBaseRuntime {
         if self.config.read().disabled {
             return;
         }
+        *self.pending_focus_target.borrow_mut() = None;
         let next = self.placeholder.peek().with_month_clamped(month);
         self.set_placeholder(next);
     }
@@ -617,6 +641,7 @@ impl CalendarBaseRuntime {
         if self.config.read().disabled {
             return;
         }
+        *self.pending_focus_target.borrow_mut() = None;
         let next = self.placeholder.peek().with_year_clamped(year);
         self.set_placeholder(next);
     }
@@ -650,12 +675,13 @@ impl CalendarBaseRuntime {
         }
         self.set_placeholder_internal(nav.next_placeholder, !nav.paged);
 
-        let target_month_idx = self.month_index_for(nav.target_date);
         if nav.paged {
-            *self.pending_focus_target.borrow_mut() = Some((target_month_idx, nav.target_date));
+            *self.pending_focus_target.borrow_mut() = Some(nav.target_date);
             let next_rev = self.pending_focus_rev.peek().wrapping_add(1);
             self.pending_focus_rev.set(next_rev);
         } else {
+            *self.pending_focus_target.borrow_mut() = None;
+            let target_month_idx = self.month_index_for(nav.target_date);
             let target_id = self.resolve_day_id(target_month_idx, nav.target_date);
             focus_element_sync_or_defer(&target_id, FocusOptions::new(true));
         }
@@ -1031,4 +1057,323 @@ pub struct CalendarSharedContext {
 
 pub fn use_calendar_shared_context() -> CalendarSharedContext {
     use_context::<CalendarSharedContext>()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        future::Future,
+        pin::Pin,
+        task::{Context, Waker},
+    };
+
+    use super::*;
+    use crate::{
+        calendar::components::{
+            CalendarCell, CalendarDay, CalendarGrid, CalendarGridBody, CalendarGridRow,
+            CalendarRoot,
+        },
+        date_picker::{
+            DatePickerCalendar, DatePickerCell, DatePickerContentStatic, DatePickerDay,
+            DatePickerGrid, DatePickerGridBody, DatePickerGridRow, DatePickerRoot,
+            DatePickerTrigger,
+        },
+        foundation::{
+            date_time::DateValue,
+            overlay::{active_overlay_layers_snapshot, unregister_active_overlay_layer},
+        },
+    };
+
+    struct Slot<T>(Rc<RefCell<Option<T>>>);
+
+    impl<T> Clone for Slot<T> {
+        fn clone(&self) -> Self {
+            Self(Rc::clone(&self.0))
+        }
+    }
+
+    impl<T> PartialEq for Slot<T> {
+        fn eq(&self, other: &Self) -> bool {
+            Rc::ptr_eq(&self.0, &other.0)
+        }
+    }
+
+    impl<T> Slot<T> {
+        fn new() -> Self {
+            Self(Rc::new(RefCell::new(None)))
+        }
+
+        fn set(&self, val: T) {
+            *self.0.borrow_mut() = Some(val);
+        }
+
+        fn get(&self) -> Option<T>
+        where
+            T: Clone,
+        {
+            self.0.borrow().clone()
+        }
+    }
+
+    fn d(y: i32, m: u8, day: u8) -> CalendarDate {
+        CalendarDate::new(y, m, day).expect("valid test date")
+    }
+
+    fn poll_once<F: Future>(fut: F) {
+        let waker = Waker::noop();
+        let mut cx = Context::from_waker(waker);
+        let mut fut = std::pin::pin!(fut);
+        let _ = Pin::as_mut(&mut fut).poll(&mut cx);
+    }
+
+    fn flush_vdom(dom: &mut VirtualDom) {
+        for _ in 0..16 {
+            poll_once(dom.wait_for_work());
+            dom.render_immediate(&mut dioxus::core::NoOpMutations);
+        }
+    }
+
+    fn clear_active_overlay_stack() {
+        for layer_id in active_overlay_layers_snapshot() {
+            unregister_active_overlay_layer(&layer_id);
+        }
+    }
+
+    #[component]
+    fn CaptureCalendarRuntime(slot: Slot<CalendarRuntime>) -> Element {
+        let ctx = use_calendar_context();
+        slot.set(ctx.runtime.clone());
+        rsx! {}
+    }
+
+    #[test]
+    fn d1_day_id_override_token_guards_stale_drop_and_allows_matching_cleanup() {
+        #[component]
+        fn Host(rt_slot: Slot<CalendarRuntime>) -> Element {
+            rsx! {
+                CalendarRoot {
+                    id: "d1-unit-cal",
+                    locale: CalendarLocale::EnUs,
+                    default_placeholder: d(2024, 1, 15),
+                    CaptureCalendarRuntime { slot: rt_slot }
+                }
+            }
+        }
+
+        let rt_slot = Slot::new();
+        let mut dom = VirtualDom::new_with_props(
+            Host,
+            HostProps {
+                rt_slot: rt_slot.clone(),
+            },
+        );
+        dom.rebuild_in_place();
+
+        let rt = rt_slot.get().expect("calendar runtime captured");
+        let feb1 = d(2024, 2, 1);
+
+        let stale_row4_token = rt.base.alloc_day_id_token();
+        let fresh_row0_token = rt.base.alloc_day_id_token();
+        assert_eq!(stale_row4_token, 1);
+        assert_eq!(fresh_row0_token, 2);
+
+        // Stale row-4 mounts first, then new month row-0 mounts the same (0, feb1) before row-4 drops.
+        rt.base
+            .register_day_id(0, feb1, stale_row4_token, String::from("row4-feb1"));
+        assert_eq!(rt.base.resolve_day_id(0, feb1), "row4-feb1");
+
+        rt.base
+            .register_day_id(0, feb1, fresh_row0_token, String::from("row0-feb1"));
+        assert_eq!(rt.base.resolve_day_id(0, feb1), "row0-feb1");
+
+        // Stale row-4 drop must not remove row-0's newer registration.
+        rt.base.unregister_day_id(0, feb1, stale_row4_token);
+        assert_eq!(rt.base.resolve_day_id(0, feb1), "row0-feb1");
+
+        // Matching owner token removes the override and restores the default relationship ID.
+        rt.base.unregister_day_id(0, feb1, fresh_row0_token);
+        assert_eq!(rt.base.resolve_day_id(0, feb1), rt.base.rels.day_id(0, feb1));
+    }
+
+    #[test]
+    fn d2_controlled_placeholder_pending_focus_waits_for_target_month_and_resolves_day_id() {
+        #[component]
+        fn ControlledHost(
+            rt_slot: Slot<CalendarRuntime>,
+            ph_slot: Slot<Signal<CalendarDate>>,
+            requested_slot: Slot<CalendarDate>,
+        ) -> Element {
+            let placeholder = use_signal(|| d(2024, 1, 31));
+            ph_slot.set(placeholder);
+            let requested_cb = requested_slot.clone();
+            let rt_render = rt_slot.clone();
+            rsx! {
+                CalendarRoot {
+                    id: "d2-unit-cal",
+                    locale: CalendarLocale::EnUs,
+                    placeholder: Some(placeholder()),
+                    on_placeholder_change: move |next: CalendarDate| {
+                        requested_cb.set(next);
+                    },
+                    render_children: move |snap: CalendarSnapshot| {
+                        let rt_for_probe = rt_render.clone();
+                        rsx! {
+                            CaptureCalendarRuntime { slot: rt_for_probe }
+                            for (m_idx, month) in snap.months.iter().enumerate() {
+                                CalendarGrid {
+                                    key: "{m_idx}",
+                                    month_idx: Some(m_idx),
+                                    CalendarGridBody {
+                                        for (r_idx, week) in month.weeks.iter().enumerate() {
+                                            CalendarGridRow {
+                                                key: "{r_idx}",
+                                                for date in week.iter().copied() {
+                                                    CalendarCell {
+                                                        key: "{date}",
+                                                        date,
+                                                        month: month.value,
+                                                        CalendarDay {
+                                                            id: "d2-day-{m_idx}-{date}",
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let rt_slot = Slot::new();
+        let ph_slot = Slot::new();
+        let requested_slot = Slot::new();
+        let mut dom = VirtualDom::new_with_props(
+            ControlledHost,
+            ControlledHostProps {
+                rt_slot: rt_slot.clone(),
+                ph_slot: ph_slot.clone(),
+                requested_slot: requested_slot.clone(),
+            },
+        );
+        dom.rebuild_in_place();
+        flush_vdom(&mut dom);
+
+        let mut rt = rt_slot.get().expect("calendar runtime captured");
+        let jan31 = d(2024, 1, 31);
+        let feb1 = d(2024, 2, 1);
+
+        // Frame 1: ArrowRight crosses Jan 31 -> Feb 1, requesting controlled placeholder update.
+        let nav_target = dom.in_scope(ScopeId::APP, || {
+            rt.base.handle_nav_key_target(jan31, CalendarNavKey::Right)
+        });
+        assert_eq!(nav_target, Some(feb1));
+        assert_eq!(requested_slot.get(), Some(feb1));
+
+        // Flush effects BEFORE parent commits the controlled placeholder update.
+        // `months` still shows January 2024, so `pending_focus_target` must stay intact.
+        flush_vdom(&mut dom);
+        let month_before_commit = dom.in_scope(ScopeId::APP, || rt.base.months.peek()[0].value.month);
+        assert_eq!(month_before_commit, 1);
+        assert_eq!(*rt.base.pending_focus_target.borrow(), Some(feb1));
+
+        // Frame 2: Parent commits controlled placeholder to Feb 1; months rebuilds to Feb 2024,
+        // row-0 mounts before stale row-4 drops (D1), and pending_focus_target is consumed (D2).
+        let mut ph_sig = ph_slot.get().expect("placeholder signal captured");
+        dom.in_scope(ScopeId::APP, || ph_sig.set(feb1));
+        flush_vdom(&mut dom);
+
+        let month_after_commit = dom.in_scope(ScopeId::APP, || rt.base.months.peek()[0].value.month);
+        assert_eq!(month_after_commit, 2);
+        assert_eq!(*rt.base.pending_focus_target.borrow(), None);
+        assert_eq!(rt.base.resolve_day_id(0, feb1), "d2-day-0-2024-02-01");
+    }
+
+    #[test]
+    fn d2_date_picker_controlled_calendar_month_crossing_consumes_pending_focus_and_resolves_day_id()
+    {
+        clear_active_overlay_stack();
+
+        #[component]
+        fn DatePickerHost(rt_slot: Slot<CalendarRuntime>) -> Element {
+            let rt_render = rt_slot.clone();
+            rsx! {
+                DatePickerRoot {
+                    id: "d2-dp-unit",
+                    locale: CalendarLocale::EnUs,
+                    default_placeholder: DateValue::Date(d(2024, 1, 31)),
+                    default_open: true,
+                    DatePickerTrigger { "Open" }
+                    DatePickerContentStatic {
+                        DatePickerCalendar {
+                            render_children: move |snap: CalendarSnapshot| {
+                                let rt_for_probe = rt_render.clone();
+                                rsx! {
+                                    CaptureCalendarRuntime { slot: rt_for_probe }
+                                    for (m_idx, month) in snap.months.iter().enumerate() {
+                                        DatePickerGrid {
+                                            key: "{m_idx}",
+                                            month_idx: Some(m_idx),
+                                            DatePickerGridBody {
+                                                for (r_idx, week) in month.weeks.iter().enumerate() {
+                                                    DatePickerGridRow {
+                                                        key: "{r_idx}",
+                                                        for date in week.iter().copied() {
+                                                            DatePickerCell {
+                                                                key: "{date}",
+                                                                date,
+                                                                month: month.value,
+                                                                DatePickerDay {
+                                                                    id: "dp-d2-day-{m_idx}-{date}",
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let rt_slot = Slot::new();
+        let mut dom = VirtualDom::new_with_props(
+            DatePickerHost,
+            DatePickerHostProps {
+                rt_slot: rt_slot.clone(),
+            },
+        );
+        dom.rebuild_in_place();
+        flush_vdom(&mut dom);
+
+        let mut rt = rt_slot.get().expect("date picker calendar runtime captured");
+        let jan31 = d(2024, 1, 31);
+        let feb1 = d(2024, 2, 1);
+
+        let nav_target = dom.in_scope(ScopeId::APP, || {
+            rt.base.handle_nav_key_target(jan31, CalendarNavKey::Right)
+        });
+        assert_eq!(nav_target, Some(feb1));
+        let month_before_flush = dom.in_scope(ScopeId::APP, || rt.base.months.peek()[0].value.month);
+        assert_eq!(month_before_flush, 1);
+        assert_eq!(*rt.base.pending_focus_target.borrow(), Some(feb1));
+
+        flush_vdom(&mut dom);
+
+        let month_after_flush = dom.in_scope(ScopeId::APP, || rt.base.months.peek()[0].value.month);
+        assert_eq!(month_after_flush, 2);
+        assert_eq!(*rt.base.pending_focus_target.borrow(), None);
+        assert_eq!(rt.base.resolve_day_id(0, feb1), "dp-d2-day-0-2024-02-01");
+
+        drop(dom);
+        clear_active_overlay_stack();
+    }
 }
