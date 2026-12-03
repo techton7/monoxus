@@ -6,12 +6,13 @@ use crate::foundation::{
     state::sync_signal,
 };
 
-use super::super::runtime::use_range_calendar_context;
+use super::super::{attrs::RangeCalendarCellAttrs, runtime::use_range_calendar_context};
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct RangeCalendarCellContext {
     pub date: Signal<CalendarDate>,
     pub month: Signal<CalendarDate>,
+    pub(crate) attrs: Signal<RangeCalendarCellAttrs>,
 }
 
 pub fn use_range_calendar_cell_context() -> RangeCalendarCellContext {
@@ -59,10 +60,15 @@ pub fn RangeCalendarCell(props: RangeCalendarCellProps) -> Element {
     sync_signal(&mut month_sig, month);
 
     let cell_attrs = ctx.runtime.cell_attrs(date, month, id);
+    let mut attrs_sig = use_signal(|| cell_attrs.clone());
+    if attrs_sig.try_peek().is_ok_and(|cur| *cur != cell_attrs) {
+        attrs_sig.set(cell_attrs.clone());
+    }
 
     use_context_provider(|| RangeCalendarCellContext {
         date: date_sig,
         month: month_sig,
+        attrs: attrs_sig,
     });
 
     let mut base = Vec::with_capacity(20);

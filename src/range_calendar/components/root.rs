@@ -22,7 +22,7 @@ use crate::{
         config::use_locale_context,
         date_time::{
             CalendarDate, CalendarLocale, DateRange, MonthFormat, Weekday, WeekdayFormat,
-            YearFormat,
+            YearFormat, compute_highlighted_range,
         },
         keyboard::is_ime_composing_key,
         overlay::OverlayEscapeGuardContext,
@@ -33,7 +33,7 @@ use crate::{
 
 use super::super::{
     relationships::RangeCalendarRelationships,
-    runtime::{RangeCalendarContext, RangeCalendarRuntime},
+    runtime::{RangeCalendarContext, RangeCalendarRuntime, fast_are_intermediate_days_valid},
     state::RangeCalendarDefinition,
     types::RangeCalendarSnapshot,
 };
@@ -310,6 +310,54 @@ pub(crate) fn render_range_calendar_root(props: RangeCalendarRootProps) -> Eleme
         sync_signal(&mut def_sig, next_def);
     }));
 
+    let highlighted_range_memo = {
+        let base_for_memo = base.clone();
+        use_memo(move || {
+            let start = *start_sig.read();
+            let end = *end_sig.read();
+            if start.is_none() || end.is_some() {
+                return None;
+            }
+            let Some(start) = start else {
+                return None;
+            };
+            let Some(focused) = *focused_value_sig.read() else {
+                return None;
+            };
+            let (lo, hi) = if start <= focused {
+                (start, focused)
+            } else {
+                (focused, start)
+            };
+            if hi.days_since_epoch() - lo.days_since_epoch() <= 1 {
+                return Some((lo, hi));
+            }
+            let _ = base_for_memo.predicate_rev();
+            let cfg = base_for_memo.config.read().clone();
+            let disabled_cb = base_for_memo
+                .is_date_disabled_cb
+                .try_read()
+                .ok()
+                .and_then(|slot| *slot);
+            let unavailable_cb = base_for_memo
+                .is_date_unavailable_cb
+                .try_read()
+                .ok()
+                .and_then(|slot| *slot);
+            if disabled_cb.is_none() && unavailable_cb.is_none() {
+                fast_are_intermediate_days_valid(&cfg, lo, hi).then_some((lo, hi))
+            } else {
+                compute_highlighted_range(
+                    Some(start),
+                    None,
+                    Some(focused),
+                    |d| cfg.is_date_disabled_with(d, disabled_cb.is_some_and(|cb| cb.call(d))),
+                    |d| unavailable_cb.is_some_and(|cb| cb.call(d)),
+                )
+            }
+        })
+    };
+
     let runtime = RangeCalendarRuntime {
         base: base.clone(),
         def: def_sig,
@@ -321,6 +369,7 @@ pub(crate) fn render_range_calendar_root(props: RangeCalendarRootProps) -> Eleme
         end_ctl,
         last_pressed: last_pressed_sig,
         focused_value: focused_value_sig,
+        highlighted_range: highlighted_range_memo,
         on_value_change: on_value_change_slot,
         on_value_change_details: on_value_change_details_slot,
         on_start_value_change: on_start_value_change_slot,
@@ -500,18 +549,19 @@ pub(crate) fn render_range_calendar_root(props: RangeCalendarRootProps) -> Eleme
         });
     }
 
-    let snapshot = runtime.snapshot();
     let root_attrs = runtime.root_attrs(None);
     let announcement_text = (runtime.announcement)();
-    let body = if let Some(ref render_children) = render_children {
-        render_children.call(snapshot.clone())
+    let (full_label, body) = if let Some(ref render_children) = render_children {
+        let snapshot = runtime.snapshot();
+        let label = snapshot.full_label.clone();
+        (label, render_children.call(snapshot))
     } else {
-        children
+        (runtime.full_calendar_label(), children)
     };
     let internal_children = render_calendar_internal_children(
         rels.accessible_heading_id(),
         rels.live_region_id(),
-        &snapshot.full_label,
+        &full_label,
         &announcement_text,
         body,
     );

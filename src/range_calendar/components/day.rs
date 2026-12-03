@@ -68,7 +68,7 @@ pub fn RangeCalendarDay(props: RangeCalendarDayProps) -> Element {
     let cell_date = (cell_ctx.date)();
     let cell_month = (cell_ctx.month)();
     let month_idx = runtime.month_index_for(cell_month);
-    let cell_attrs = runtime.cell_attrs(cell_date, cell_month, None);
+    let cell_attrs = cell_ctx.attrs.read().clone();
 
     let day_attrs = runtime.day_attrs(cell_date, cell_month, &cell_attrs, id);
     let snapshot = runtime.cell_snapshot(cell_date, cell_month, &cell_attrs);

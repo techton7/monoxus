@@ -10,8 +10,8 @@ use crate::{
     },
     foundation::{
         date_time::{
-            CalendarDate, CalendarMonth, CalendarNavKey, DateRange, MonthFormat, YearFormat,
-            compute_highlighted_range,
+            CalendarConfig, CalendarDate, CalendarMonth, CalendarNavKey, DateRange, MonthFormat,
+            YearFormat,
         },
         state::ControllableSignal,
     },
@@ -27,6 +27,49 @@ use super::{
     types::{RangeCalendarCellSnapshot, RangeCalendarSnapshot},
 };
 
+/// O(1) validity check for strictly intermediate days `(lo + 1 ..= hi - 1)` when no custom
+/// `is_date_disabled` or `is_date_unavailable` callback is provided.
+///
+/// Exact parity with `are_all_days_between_valid(start, end, |d| cfg.is_date_disabled_with(d, false), |_| false)`.
+pub(crate) fn fast_are_intermediate_days_valid(
+    cfg: &CalendarConfig,
+    start: CalendarDate,
+    end: CalendarDate,
+) -> bool {
+    let (lo, hi) = if start <= end {
+        (start, end)
+    } else {
+        (end, start)
+    };
+    if hi.days_since_epoch() - lo.days_since_epoch() <= 1 {
+        return true;
+    }
+    let first_mid = lo.add_days(1);
+    let last_mid = hi.add_days(-1);
+    !cfg.disabled
+        && cfg.min_value.is_none_or(|min| first_mid >= min)
+        && cfg.max_value.is_none_or(|max| last_mid <= max)
+}
+
+/// O(1) check for whether any day in the inclusive range `[lo ..= hi]` is disabled when no
+/// custom `is_date_disabled` callback is provided.
+///
+/// Exact parity with `has_disabled_dates_in_range(start, end, |d| cfg.is_date_disabled_with(d, false))`.
+pub(crate) fn fast_has_disabled_dates_in_range(
+    cfg: &CalendarConfig,
+    start: CalendarDate,
+    end: CalendarDate,
+) -> bool {
+    let (lo, hi) = if start <= end {
+        (start, end)
+    } else {
+        (end, start)
+    };
+    cfg.disabled
+        || cfg.min_value.is_some_and(|min| lo < min)
+        || cfg.max_value.is_some_and(|max| hi > max)
+}
+
 /// Reactive runtime for `RangeCalendar`.
 #[derive(Clone)]
 pub struct RangeCalendarRuntime {
@@ -40,6 +83,7 @@ pub struct RangeCalendarRuntime {
     pub(crate) end_ctl: ControllableSignal<Option<CalendarDate>>,
     pub last_pressed: Signal<Option<CalendarDate>>,
     pub focused_value: Signal<Option<CalendarDate>>,
+    pub highlighted_range: Memo<Option<(CalendarDate, CalendarDate)>>,
     pub on_value_change: CopyValue<Option<EventHandler<DateRange>>>,
     pub on_value_change_details: CopyValue<Option<EventHandler<ChangeEvent<DateRange>>>>,
     pub on_start_value_change: CopyValue<Option<EventHandler<Option<CalendarDate>>>>,
@@ -73,13 +117,7 @@ impl RangeCalendarRuntime {
     }
 
     pub fn highlighted_range(&self) -> Option<(CalendarDate, CalendarDate)> {
-        compute_highlighted_range(
-            *self.start_value.read(),
-            *self.end_value.read(),
-            *self.focused_value.read(),
-            |d| self.is_date_disabled(d),
-            |d| self.is_date_unavailable(d),
-        )
+        *self.highlighted_range.read()
     }
 
     pub fn is_invalid(&self) -> bool {
@@ -237,17 +275,59 @@ impl RangeCalendarRuntime {
 
     pub fn activate_date(&mut self, date: CalendarDate, is_outside_month: bool) {
         let def = self.def.read().clone();
-        let is_cell_disabled =
-            self.is_date_disabled(date) || (is_outside_month && def.disable_days_outside_month);
-        let is_cell_unavailable = self.is_date_unavailable(date);
+        let cfg = self.config.read().clone();
+        let disabled_cb = self
+            .is_date_disabled_cb
+            .try_read()
+            .ok()
+            .and_then(|slot| *slot);
+        let unavailable_cb = self
+            .is_date_unavailable_cb
+            .try_read()
+            .ok()
+            .and_then(|slot| *slot);
 
+        let is_cell_disabled =
+            cfg.is_date_disabled_with(date, disabled_cb.is_some_and(|cb| cb.call(date)))
+                || (is_outside_month && def.disable_days_outside_month);
+        let is_cell_unavailable = unavailable_cb.is_some_and(|cb| cb.call(date));
+
+        let start_val = *self.start_value.peek();
+        let end_val = *self.end_value.peek();
+        let last_pressed = *self.last_pressed.peek();
+        let highlighted = self.highlighted_range();
         let state = RangeCalendarState {
             value: *self.value.peek(),
-            start_value: *self.start_value.peek(),
-            end_value: *self.end_value.peek(),
-            last_pressed: *self.last_pressed.peek(),
-            focused_value: *self.focused_value.peek(),
+            start_value: start_val,
+            end_value: end_val,
+            last_pressed,
+            focused_value: if highlighted.is_some() {
+                start_val
+            } else {
+                None
+            },
         };
+
+        let effective_start =
+            if highlighted.is_none() && end_val.is_none() && last_pressed == Some(date) {
+                Some(date)
+            } else {
+                start_val
+            };
+        let (effective_exclude_disabled, fast_force_disabled) =
+            if def.exclude_disabled && disabled_cb.is_none() {
+                if let (Some(s), None) = (effective_start, end_val) {
+                    if fast_has_disabled_dates_in_range(&cfg, s, date) {
+                        (true, true)
+                    } else {
+                        (false, false)
+                    }
+                } else {
+                    (def.exclude_disabled, false)
+                }
+            } else {
+                (def.exclude_disabled, false)
+            };
 
         let Some(update) = apply_range_click(
             &state,
@@ -258,10 +338,13 @@ impl RangeCalendarRuntime {
             is_cell_unavailable,
             def.min_days,
             def.max_days,
-            def.exclude_disabled,
+            effective_exclude_disabled,
             &def.locale,
-            |d| self.is_date_disabled(d),
-            |d| self.is_date_unavailable(d),
+            |d| {
+                fast_force_disabled
+                    || cfg.is_date_disabled_with(d, disabled_cb.is_some_and(|cb| cb.call(d)))
+            },
+            |d| unavailable_cb.is_some_and(|cb| cb.call(d)),
         ) else {
             return;
         };
@@ -288,12 +371,31 @@ impl RangeCalendarRuntime {
 
     pub fn reconcile_disabled_in_range(&mut self) {
         let def = self.def.read().clone();
+        if !def.exclude_disabled {
+            return;
+        }
         let start = *self.start_value.peek();
         let end = *self.end_value.peek();
-        let update =
-            reconcile_exclude_disabled(start, end, def.exclude_disabled, &def.locale, |d| {
-                self.is_date_disabled(d)
-            });
+        let (Some(s), Some(e)) = (start, end) else {
+            return;
+        };
+        let cfg = self.config.read().clone();
+        let disabled_cb = self
+            .is_date_disabled_cb
+            .try_read()
+            .ok()
+            .and_then(|slot| *slot);
+
+        let update = if disabled_cb.is_none() {
+            if !fast_has_disabled_dates_in_range(&cfg, s, e) {
+                return;
+            }
+            reconcile_exclude_disabled(start, end, true, &def.locale, |_| true)
+        } else {
+            reconcile_exclude_disabled(start, end, true, &def.locale, |d| {
+                cfg.is_date_disabled_with(d, disabled_cb.is_some_and(|cb| cb.call(d)))
+            })
+        };
         if let Some(update) = update {
             self.commit_update(update);
         }
@@ -464,4 +566,147 @@ pub fn use_range_calendar_context() -> RangeCalendarContext {
 
 pub fn try_use_range_calendar_context() -> Option<RangeCalendarContext> {
     try_consume_context::<RangeCalendarContext>()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::foundation::date_time::{are_all_days_between_valid, has_disabled_dates_in_range};
+
+    fn d(y: i32, m: u8, day: u8) -> CalendarDate {
+        CalendarDate::new(y, m, day).expect("valid date")
+    }
+
+    #[test]
+    fn fm_d4_2_fast_helpers_exact_parity_with_reference_loops() {
+        let configs = [
+            CalendarConfig::default(),
+            CalendarConfig::default().with_disabled(true),
+            CalendarConfig::default().with_min_value(Some(d(2024, 1, 10))),
+            CalendarConfig::default().with_max_value(Some(d(2024, 1, 20))),
+            CalendarConfig::default()
+                .with_min_value(Some(d(2024, 1, 10)))
+                .with_max_value(Some(d(2024, 1, 20))),
+            // Contradictory min_value > max_value
+            CalendarConfig::default()
+                .with_min_value(Some(d(2024, 1, 20)))
+                .with_max_value(Some(d(2024, 1, 10))),
+            CalendarConfig::default()
+                .with_disabled(true)
+                .with_min_value(Some(d(2024, 1, 10)))
+                .with_max_value(Some(d(2024, 1, 20))),
+        ];
+
+        let pairs = [
+            // Equal
+            (d(2024, 1, 10), d(2024, 1, 10)),
+            (d(2024, 1, 5), d(2024, 1, 5)),
+            // Adjacent (lo + 1 == hi)
+            (d(2024, 1, 9), d(2024, 1, 10)),
+            (d(2024, 1, 10), d(2024, 1, 9)),
+            (d(2024, 1, 20), d(2024, 1, 21)),
+            (d(2024, 1, 5), d(2024, 1, 6)),
+            // lo < min_value <= lo + 1 (intermediate days all >= min_value)
+            (d(2024, 1, 9), d(2024, 1, 15)),
+            (d(2024, 1, 15), d(2024, 1, 9)),
+            // lo + 1 < min_value
+            (d(2024, 1, 8), d(2024, 1, 15)),
+            // hi - 1 <= max_value < hi (intermediate days all <= max_value)
+            (d(2024, 1, 15), d(2024, 1, 21)),
+            // hi - 1 > max_value
+            (d(2024, 1, 15), d(2024, 1, 22)),
+            // Strictly inside [min, max]
+            (d(2024, 1, 10), d(2024, 1, 20)),
+            (d(2024, 1, 12), d(2024, 1, 18)),
+            // Spanning beyond both sides
+            (d(2024, 1, 9), d(2024, 1, 21)),
+            (d(2024, 1, 5), d(2024, 1, 25)),
+        ];
+
+        for cfg in &configs {
+            for &(a, b) in &pairs {
+                let expected_mid = are_all_days_between_valid(
+                    a,
+                    b,
+                    |day| cfg.is_date_disabled_with(day, false),
+                    |_| false,
+                );
+                let actual_mid = fast_are_intermediate_days_valid(cfg, a, b);
+                assert_eq!(
+                    actual_mid, expected_mid,
+                    "fast_are_intermediate_days_valid mismatch for cfg={cfg:?}, a={a}, b={b}"
+                );
+
+                let expected_dis = has_disabled_dates_in_range(a, b, |day| {
+                    cfg.is_date_disabled_with(day, false)
+                });
+                let actual_dis = fast_has_disabled_dates_in_range(cfg, a, b);
+                assert_eq!(
+                    actual_dis, expected_dis,
+                    "fast_has_disabled_dates_in_range mismatch for cfg={cfg:?}, a={a}, b={b}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn fm_d4_2_fast_helpers_wide_span_10_plus_years() {
+        let start = d(2020, 1, 1);
+        let end = d(2035, 6, 15); // > 5600 days
+        assert!(end.days_since_epoch() - start.days_since_epoch() >= 3650);
+
+        let unconstrained = CalendarConfig::default();
+        assert!(fast_are_intermediate_days_valid(&unconstrained, start, end));
+        assert!(!fast_has_disabled_dates_in_range(&unconstrained, start, end));
+
+        let with_min_at_start_plus_1 =
+            CalendarConfig::default().with_min_value(Some(d(2020, 1, 2)));
+        assert!(fast_are_intermediate_days_valid(
+            &with_min_at_start_plus_1,
+            start,
+            end
+        ));
+        assert!(fast_has_disabled_dates_in_range(
+            &with_min_at_start_plus_1,
+            start,
+            end
+        ));
+
+        let with_min_inside = CalendarConfig::default().with_min_value(Some(d(2025, 1, 1)));
+        assert!(!fast_are_intermediate_days_valid(
+            &with_min_inside,
+            start,
+            end
+        ));
+        assert!(fast_has_disabled_dates_in_range(
+            &with_min_inside,
+            start,
+            end
+        ));
+
+        let with_max_at_end_minus_1 =
+            CalendarConfig::default().with_max_value(Some(d(2035, 6, 14)));
+        assert!(fast_are_intermediate_days_valid(
+            &with_max_at_end_minus_1,
+            start,
+            end
+        ));
+        assert!(fast_has_disabled_dates_in_range(
+            &with_max_at_end_minus_1,
+            start,
+            end
+        ));
+
+        let with_max_inside = CalendarConfig::default().with_max_value(Some(d(2030, 1, 1)));
+        assert!(!fast_are_intermediate_days_valid(
+            &with_max_inside,
+            start,
+            end
+        ));
+        assert!(fast_has_disabled_dates_in_range(
+            &with_max_inside,
+            start,
+            end
+        ));
+    }
 }
