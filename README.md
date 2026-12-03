@@ -70,11 +70,12 @@ fn App() -> Element {
 ### Web (`wasm32`, `default = []`)
 
 - **Zero `blitz` dependency**: `blitz-*` and `dioxus-native` are strictly gated behind `cfg(not(target_arch = "wasm32"))` and the opt-in `native` feature.
-- **Works out-of-the-box**: Builds directly against upstream `dioxus` (`0.8.0-alpha.4`) and `oxidase` (JS-free `web-sys` backend), with no forks or `[patch.crates-io]` overrides required.
+- **Works out-of-the-box**: Builds directly against upstream `dioxus` (`0.8.0-alpha.4`) and `oxidase` (JS-free `web-sys` backend).
 
 ### Blitz Native (opt-in `native` feature)
 
 - Enabled via `--no-default-features --features native` (or `features = ["native"]` in `Cargo.toml`), which activates `oxidase/native` targeting the downstream Blitz fork (`https://github.com/techton7/blitz.git`, consumed via pinned release tags such as `techton-main-v0.3.13`).
+- **Upstream-First Commitment**: The `techton7/blitz` fork and optional upstream patches below are strictly temporary bridges for features not yet released upstream. As soon as equivalent capabilities land in upstream `DioxusLabs/blitz`, `DioxusLabs/dioxus`, or `winit`, `monoxus` will promptly adopt them and drop the corresponding fork/patch overrides.
 - **Workspace-root `[patch.crates-io]` required**: Cargo does not propagate `[patch.crates-io]` from dependency crates (`oxidase`). Native consumer apps should add a workspace-root `[patch.crates-io]` pinning the matching `techton7/blitz` release tag:
 
 ```toml
